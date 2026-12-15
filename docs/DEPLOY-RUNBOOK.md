@@ -281,3 +281,99 @@ legítimos da mesma rede. Registros históricos no `signup_ip_registry` não for
 apagados. Não afirmar que há proteção efetiva contra contas múltiplas até
 configurar e testar rate limiting/CAPTCHA no provedor. A consulta separada
 `check_phone_exists` permanece, mas não prova titularidade do telefone.
+
+---
+
+## Conta proprietária (super_admin): trocar o endereço e recuperar acesso
+
+A conta dona é definida por **dado**, não por código: `public.system_config`, chave
+`full_access_email`. A função `public.is_full_access_email(text)` lê essa chave
+(migration `20261009120200_audit_admin_config.sql`) — o endereço **não** está mais no
+corpo da função. Os literais que ainda aparecem em migrations antigas são histórico
+imutável; não os edite.
+
+Quatro triggers protegem essa identidade e **bloqueiam o downgrade**:
+`protect_super_admin_etcsuporte`, `enforce_full_access_profile`,
+`prevent_full_access_profile_delete` e `prevent_full_access_role_downgrade`.
+
+### Trocar o endereço (operação normal)
+
+```sql
+-- 1. Confira o valor atual
+SELECT key, value, updated_at FROM public.system_config WHERE key = 'full_access_email';
+
+-- 2. Troque (não mexa em user_roles: o trigger sincroniza no próximo login)
+UPDATE public.system_config
+   SET value = 'novo-endereco@dominio.com', updated_at = now()
+ WHERE key = 'full_access_email';
+
+-- 3. Confirme que a função passou a reconhecer o novo endereço
+SELECT public.is_full_access_email('novo-endereco@dominio.com') AS novo,
+       public.is_full_access_email('endereco-antigo@dominio.com') AS antigo;
+-- Esperado: novo = true, antigo = false
+```
+
+### Se a caixa postal for perdida ou comprometida (break-glass)
+
+O caminho normal (downgrade de papel) é bloqueado pelos triggers. Como o acesso é
+resolvido por `system_config` + `user_roles`, a recuperação é por **SQL direto**, com o
+`service_role`, e exige janela de manutenção:
+
+```sql
+-- 1. Descubra quem é o dono hoje
+SELECT u.id, u.email, r.role
+  FROM auth.users u
+  JOIN public.user_roles r ON r.user_id = u.id
+ WHERE r.role = 'super_admin';
+
+-- 2. Aponte a configuração para o novo endereço (passo anterior) e garanta a
+--    conta nova em auth.users antes de remover o papel antigo.
+
+-- 3. Remova o papel do endereço comprometido. Se o trigger impedir, remova-o
+--    dentro da MESMA transação e recrie em seguida:
+BEGIN;
+  SELECT tgname FROM pg_trigger
+   WHERE tgrelid = 'public.user_roles'::regclass AND NOT tgisinternal;
+  -- DROP TRIGGER <nome> ON public.user_roles;   -- só o que bloqueia o downgrade
+  DELETE FROM public.user_roles
+   WHERE role = 'super_admin'
+     AND user_id = (SELECT id FROM auth.users WHERE lower(email) = lower('endereco-comprometido@dominio.com'));
+  -- Recrie aqui o trigger removido, com a mesma definição, e então:
+COMMIT;
+```
+
+Depois de qualquer troca: confirme `SELECT public.is_full_access_email(<novo>)` e faça
+login com a conta nova antes de encerrar o incidente.
+
+> **Por que isso importa:** o acesso total é decidido por um endereço de e-mail. Se
+> essa caixa cair (recuperação de conta, senha reutilizada, ausência de segundo fator
+> por hardware), quem a controlar herda leitura e escrita de todas as tabelas, incluindo
+> dados de cobrança. Ative segundo fator por hardware nesse endereço e mantenha este
+> procedimento escrito fora do repositório.
+
+### Segredo dedicado ao cron (`CRON_SECRET`)
+
+As funções de serviço (`sync-lottery-draws`, `alerts-scan`, `send-push`,
+`post-sync-notify`, `notify-bet-results`, `pre-draw-alert`) validam `x-service-key` em
+`supabase/functions/_shared/service-auth.ts`. A `SUPABASE_SERVICE_ROLE_KEY` continua
+aceita como caminho legado, mas o segredo dedicado deve ser preferido — a service key
+ignora todo o RLS e não deveria viver dentro de um header HTTP.
+
+```bash
+# 1. Gere e cadastre o segredo
+supabase secrets set CRON_SECRET="$(openssl rand -hex 32)"
+
+# 2. Publique as funções (a validação nova passa a preferir o segredo)
+supabase functions deploy sync-lottery-draws alerts-scan send-push \
+  post-sync-notify notify-bet-results pre-draw-alert
+
+# 3. Atualize o agendamento para enviar o segredo no header x-service-key
+#    (substitua o valor da service key pelo CRON_SECRET no comando do pg_cron)
+
+# 4. Confirme que o cron continua rodando
+SELECT jobid, status, return_message, start_time
+  FROM cron.job_run_details ORDER BY start_time DESC LIMIT 5;
+```
+
+Enquanto os passos 2 e 3 não forem ambos executados, **não** remova o fallback
+legado — a sincronização de resultados pararia.
