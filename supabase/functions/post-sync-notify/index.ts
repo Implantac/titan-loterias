@@ -8,12 +8,15 @@
 // Uso: chamado por cron ou pelo próprio sync-lottery-draws ao final.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { isServiceRequest, serviceCallKey } from "../_shared/service-auth.ts";
+import { corsFor } from "../_shared/cors.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-service-key",
-};
+/** Headers aceitos por esta função (preservados do literal original). */
+const ALLOW_HEADERS =
+  "authorization, x-client-info, apikey, content-type, x-service-key";
+
+/** CORS por requisição — ver `_shared/cors.ts`. */
+const cors = (req?: Request | null) => corsFor(req ?? null, ALLOW_HEADERS);
+
 
 const LOTTERY_IDS = [
   "megasena",
@@ -52,7 +55,7 @@ async function callFn(
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -61,7 +64,7 @@ Deno.serve(async (req) => {
     if (!isServiceRequest(req)) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
 
@@ -97,13 +100,13 @@ Deno.serve(async (req) => {
 
     return new Response(
       JSON.stringify({ ok: true, alerts: alertsRes.result, results: perLottery }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      { headers: { ...cors(req), "Content-Type": "application/json" } },
     );
   } catch (e) {
     console.error("[post-sync-notify] fatal", e);
     return new Response(JSON.stringify({ error: String(e) }), {
       status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors(req), "Content-Type": "application/json" },
     });
   }
 });

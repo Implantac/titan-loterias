@@ -1,12 +1,16 @@
+import { corsFor } from "../_shared/cors.ts";
+
+/** Headers aceitos por esta função (preservados do literal original). */
+const ALLOW_HEADERS =
+  "authorization, x-client-info, apikey, content-type";
+
+/** CORS por requisição — ver `_shared/cors.ts`. */
+const cors = (req?: Request | null) => corsFor(req ?? null, ALLOW_HEADERS);
 // Proxy público para resultados oficiais da Loteca (Caixa). Dados públicos — sem dados de usuário.
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
 const BASE = "https://servicebus2.caixa.gov.br/portaldeloterias/api/loteca";
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
   try {
     const url = new URL(req.url);
     let concurso = url.searchParams.get("concurso");
@@ -14,7 +18,7 @@ Deno.serve(async (req) => {
       try { concurso = (await req.json())?.concurso?.toString() ?? null; } catch { /* sem corpo */ }
     }
     if (concurso && !/^\d{1,5}$/.test(concurso)) {
-      return new Response(JSON.stringify({ error: "concurso inválido" }), { status: 400, headers: { ...CORS, "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ error: "concurso inválido" }), { status: 400, headers: { ...cors(req), "Content-Type": "application/json" } });
     }
     const res = await fetch(concurso ? `${BASE}/${concurso}` : BASE, { headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" } });
     if (!res.ok) throw new Error(`Caixa respondeu ${res.status}`);
@@ -31,8 +35,8 @@ Deno.serve(async (req) => {
       faixas: (d.listaRateioPremio ?? []).map((f: any) => ({ descricao: f.descricaoFaixa, ganhadores: f.numeroDeGanhadores, premio: f.valorPremio })),
       jogos,
     };
-    return new Response(JSON.stringify(body), { headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } });
+    return new Response(JSON.stringify(body), { headers: { ...cors(req), "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } });
   } catch (e) {
-    return new Response(JSON.stringify({ error: (e as Error).message }), { status: 502, headers: { ...CORS, "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ error: (e as Error).message }), { status: 502, headers: { ...cors(req), "Content-Type": "application/json" } });
   }
 });

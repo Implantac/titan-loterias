@@ -1,7 +1,11 @@
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { CORS_ALLOW_HEADERS } from "../_shared/auth.ts";
+import { corsFor } from "../_shared/cors.ts";
 import { requireUserAuth } from "../_shared/auth.ts";
 
 import { checkRateLimit, rateLimited, AI_RATE_LIMIT } from "../_shared/rate-limit.ts";
+
+/** CORS por requisição — ver `_shared/cors.ts`. */
+const cors = (req?: Request | null) => corsFor(req ?? null, CORS_ALLOW_HEADERS);
 const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
 interface RecommendationBody {
@@ -20,7 +24,7 @@ interface RecommendationBody {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
 
   try {
     // SEGURANÇA: esta função chama um gateway de IA PAGO (ai.gateway.lovable.dev).
@@ -40,7 +44,7 @@ Deno.serve(async (req) => {
     
     // Chamadas de IA custam dinheiro: limita abuso por usuário logado.
     const rl = checkRateLimit(`ai:ai-closing-recommendation:${auth.userId}`, AI_RATE_LIMIT);
-    if (!rl.allowed) return rateLimited(rl.retryAfterSec, corsHeaders);
+    if (!rl.allowed) return rateLimited(rl.retryAfterSec, cors(req));
 
     if (!LOVABLE_API_KEY) throw new Error("Missing LOVABLE_API_KEY");
 
@@ -58,7 +62,7 @@ Deno.serve(async (req) => {
     ) {
       return new Response(
         JSON.stringify({ error: "Payload inválido: input.lottery, input.baseSize e heuristic são obrigatórios." }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        { status: 400, headers: { ...cors(req), "Content-Type": "application/json" } },
       );
     }
 
@@ -97,7 +101,7 @@ Retorne APENAS um JSON: { "rationale": string[] }`;
       const text = await resp.text();
       return new Response(JSON.stringify({ error: "gateway", status: resp.status, detail: text.slice(0, 400) }), {
         status: resp.status,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
 
@@ -116,11 +120,11 @@ Retorne APENAS um JSON: { "rationale": string[] }`;
       strategy: body.heuristic.strategy,
       minHits: body.heuristic.minHits,
       maxGames: body.heuristic.maxGames,
-    }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }), { headers: { ...cors(req), "Content-Type": "application/json" } });
   } catch (e) {
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : String(e) }), {
       status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors(req), "Content-Type": "application/json" },
     });
   }
 });

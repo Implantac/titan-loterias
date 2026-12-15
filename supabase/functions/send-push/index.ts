@@ -8,12 +8,15 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 import { isServiceRequest } from "../_shared/service-auth.ts";
+import { corsFor } from "../_shared/cors.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-service-key",
-};
+/** Headers aceitos por esta função (preservados do literal original). */
+const ALLOW_HEADERS =
+  "authorization, x-client-info, apikey, content-type, x-service-key";
+
+/** CORS por requisição — ver `_shared/cors.ts`. */
+const cors = (req?: Request | null) => corsFor(req ?? null, ALLOW_HEADERS);
+
 
 const VAPID_PUBLIC = Deno.env.get("VAPID_PUBLIC_KEY")!;
 const VAPID_PRIVATE = Deno.env.get("VAPID_PRIVATE_KEY")!;
@@ -32,7 +35,7 @@ type Body = {
 };
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
 
   try {
     const payload: Body = await req.json().catch(() => ({}));
@@ -51,7 +54,7 @@ Deno.serve(async (req) => {
       if (!authHeader?.startsWith("Bearer ")) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
           status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          headers: { ...cors(req), "Content-Type": "application/json" },
         });
       }
       const anonClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
@@ -62,7 +65,7 @@ Deno.serve(async (req) => {
       if (error || !data?.claims) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
           status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          headers: { ...cors(req), "Content-Type": "application/json" },
         });
       }
       targetUserId = data.claims.sub as string;
@@ -95,7 +98,7 @@ Deno.serve(async (req) => {
     if (subsErr) throw subsErr;
     if (!subs || subs.length === 0) {
       return new Response(JSON.stringify({ sent: 0, reason: "no_subscriptions" }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
 
@@ -123,13 +126,13 @@ Deno.serve(async (req) => {
     }
 
     return new Response(JSON.stringify({ sent, removed, total: subs.length }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors(req), "Content-Type": "application/json" },
     });
   } catch (e: any) {
     console.error("[send-push] error", e);
     return new Response(JSON.stringify({ error: e?.message || "internal_error" }), {
       status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors(req), "Content-Type": "application/json" },
     });
   }
 });

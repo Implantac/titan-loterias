@@ -1,8 +1,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { requireUserAuth, corsHeaders } from "../_shared/auth.ts";
+import { requireUserAuth, CORS_ALLOW_HEADERS } from "../_shared/auth.ts";
+import { corsFor } from "../_shared/cors.ts";
 
 import { checkRateLimit, rateLimited, AI_RATE_LIMIT } from "../_shared/rate-limit.ts";
+
+/** CORS por requisição — ver `_shared/cors.ts`. */
+const cors = (req?: Request | null) => corsFor(req ?? null, CORS_ALLOW_HEADERS);
 interface ChatMessage {
   role: "user" | "assistant" | "system" | "tool";
   content: string;
@@ -116,7 +120,7 @@ async function executeToolCall(
 }
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
 
   try {
     const auth = await requireUserAuth(req, {
@@ -126,7 +130,7 @@ serve(async (req) => {
     
     // Chamadas de IA custam dinheiro: limita abuso por usuário logado.
     const rl = checkRateLimit(`ai:ai-chat:${auth.userId}`, AI_RATE_LIMIT);
-    if (!rl.allowed) return rateLimited(rl.retryAfterSec, corsHeaders);
+    if (!rl.allowed) return rateLimited(rl.retryAfterSec, cors(req));
 
     const body = await req.json().catch(() => ({}));
     const messages: ChatMessage[] = Array.isArray(body?.messages) ? body.messages : [];
@@ -136,7 +140,7 @@ serve(async (req) => {
     if (messages.length === 0) {
       return new Response(JSON.stringify({ error: "messages é obrigatório" }), {
         status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
 
@@ -144,7 +148,7 @@ serve(async (req) => {
     if (!LOVABLE_API_KEY) {
       return new Response(JSON.stringify({ error: "LOVABLE_API_KEY não configurada" }), {
         status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
 
@@ -206,18 +210,18 @@ DIRETRIZES DE RESPOSTA:
         if (status === 429) {
           return new Response(JSON.stringify({ error: "Limite de requisições excedido. Tente novamente em instantes." }), {
             status: 429,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
+            headers: { ...cors(req), "Content-Type": "application/json" },
           });
         }
         if (status === 402) {
           return new Response(JSON.stringify({ error: "Créditos de IA esgotados. Adicione créditos para continuar." }), {
             status: 402,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
+            headers: { ...cors(req), "Content-Type": "application/json" },
           });
         }
         return new Response(JSON.stringify({ error: "Erro ao conectar com o gateway de IA." }), {
           status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          headers: { ...cors(req), "Content-Type": "application/json" },
         });
       }
 
@@ -276,18 +280,18 @@ DIRETRIZES DE RESPOSTA:
     if (!finalResponse.ok || !finalResponse.body) {
       return new Response(
         JSON.stringify({ error: "Falha ao iniciar streaming final." }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        { status: 500, headers: { ...cors(req), "Content-Type": "application/json" } },
       );
     }
 
     return new Response(finalResponse.body, {
-      headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
+      headers: { ...cors(req), "Content-Type": "text/event-stream" },
     });
   } catch (e) {
     console.error("ai-chat error:", e);
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Erro desconhecido" }), {
       status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors(req), "Content-Type": "application/json" },
     });
   }
 });

@@ -1,17 +1,23 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { requireUserAuth, corsHeaders, forbidden } from "../_shared/auth.ts";
+import { requireUserAuth, CORS_ALLOW_HEADERS, forbidden } from "../_shared/auth.ts";
+import { corsFor } from "../_shared/cors.ts";
 
-const json = (body: unknown, status = 200) =>
+/** CORS por requisição — ver `_shared/cors.ts`. */
+const cors = (req?: Request | null) => corsFor(req ?? null, CORS_ALLOW_HEADERS);
+
+/** Fábrica do helper de resposta JSON, para fechar sobre o `req` do handler. */
+const makeJson = (req: Request | null) => (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...cors(req), "Content-Type": "application/json" },
   });
 
 const VALID_PLANS = ["free", "premium", "professional", "lifetime"];
 const VALID_ROLES = ["user", "moderator", "admin", "super_admin"];
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
+  const json = makeJson(req);
 
   try {
     const auth = await requireUserAuth(req, { requireAdmin: true });
@@ -51,7 +57,7 @@ Deno.serve(async (req) => {
       }
       if (fullName.length > 120) return json({ error: "Nome muito longo" }, 400);
       if (role === "super_admin" && !auth.isSuperAdmin) {
-        return forbidden("Somente Super Admin pode criar outro Super Admin");
+        return forbidden("Somente Super Admin pode criar outro Super Admin", req);
       }
 
       const { data: created, error: createErr } = await admin.auth.admin.createUser({
@@ -96,7 +102,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === "delete") {
-      if (!auth.isSuperAdmin) return forbidden("Somente Super Admin pode excluir contas");
+      if (!auth.isSuperAdmin) return forbidden("Somente Super Admin pode excluir contas", req);
       const userId = String(body?.user_id ?? "");
       if (!userId) return json({ error: "user_id obrigatório" }, 400);
       if (userId === auth.userId) return json({ error: "Você não pode excluir sua própria conta" }, 400);

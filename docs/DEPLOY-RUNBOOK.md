@@ -377,3 +377,57 @@ SELECT jobid, status, return_message, start_time
 
 Enquanto os passos 2 e 3 não forem ambos executados, **não** remova o fallback
 legado — a sincronização de resultados pararia.
+
+### Lista de origens permitidas (`ALLOWED_ORIGINS`)
+
+Todas as 21 Edge Functions respondiam `Access-Control-Allow-Origin: *`, cada uma com
+sua própria cópia do objeto de headers. Com `*`, qualquer site pode acionar, a partir do
+navegador de um usuário logado, os endpoints pagos de IA e as funções administrativas; e
+qualquer XSS em qualquer ponto do app passa a poder ler as respostas.
+
+O CORS agora vem de `supabase/functions/_shared/cors.ts`, e **`ALLOWED_ORIGINS` é a chave
+que liga o modo restrito**:
+
+| `ALLOWED_ORIGINS` | Comportamento |
+|---|---|
+| não definida (ou vazia) | `Access-Control-Allow-Origin: *` — idêntico ao anterior |
+| definida | ecoa o `Origin` **somente** se estiver na lista; caso contrário, resposta sem ACAO |
+
+```bash
+# 1. Publique as funções ANTES de configurar. Sem a variável, o comportamento é o
+#    de hoje — este deploy não pode quebrar nada.
+supabase functions deploy $(ls -d supabase/functions/*/ | xargs -n1 basename \
+  | grep -v '_shared')
+
+# 2. Teste que produção continua funcionando (ainda em modo aberto).
+
+# 3. Só então ligue o modo restrito, listando TODAS as origens do navegador:
+#    produção, previews do Lovable e a origem de desenvolvimento local.
+supabase secrets set ALLOWED_ORIGINS="https://titanloterias.lovable.app,https://<preview>.lovable.app,http://localhost:8080"
+
+# 4. Confirme o eco da origem correta e o bloqueio da origem estranha:
+curl -si -X OPTIONS https://<projeto>.supabase.co/functions/v1/ai-chat \
+  -H "Origin: https://titanloterias.lovable.app" | grep -i access-control-allow-origin
+#   → deve ecoar a origem de produção
+curl -si -X OPTIONS https://<projeto>.supabase.co/functions/v1/ai-chat \
+  -H "Origin: https://exemplo-qualquer.com" | grep -i access-control-allow-origin
+#   → não deve retornar nada
+```
+
+Origens não listadas passam a receber a resposta **sem** o header de permissão: o
+navegador bloqueia a leitura. Isso é intencional e não gera erro de servidor. Efeitos
+colaterais a considerar antes de ligar:
+
+- **Previews do Lovable** mudam de URL a cada publicação. Enquanto o modo restrito estiver
+  ligado, o app em preview só funcionará se a origem dele for incluída na lista (ou se
+  você usar um domínio fixo de preview). Se o time depende de previews, mantenha o modo
+  aberto até definir um domínio estável.
+- **`APP_ORIGIN` não liga o modo restrito de propósito** — ela já é usada pelo checkout
+  (`_shared/billing.ts`) e pode estar configurada em produção. Honrá-la aqui restringiria
+  o CORS no momento do deploy, sem ninguém pedir.
+- Chamadas servidor-a-servidor (cron, Stripe, webhooks) **não enviam `Origin`** e portanto
+  não são afetadas: CORS é regra de navegador, e essas chamadas nunca leram a resposta
+  pelo navegador. Não é preciso liberar nada para elas.
+
+Para reverter, remova a variável (`supabase secrets unset ALLOWED_ORIGINS`) — volta ao
+modo aberto sem redeploy.

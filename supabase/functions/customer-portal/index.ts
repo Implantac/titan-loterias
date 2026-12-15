@@ -1,12 +1,16 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
-import { requireUserAuth, corsHeaders } from "../_shared/auth.ts";
+import { requireUserAuth, CORS_ALLOW_HEADERS } from "../_shared/auth.ts";
+import { corsFor } from "../_shared/cors.ts";
 import { allowedOrigin } from "../_shared/billing.ts";
+
+/** CORS por requisição — ver `_shared/cors.ts`. */
+const cors = (req?: Request | null) => corsFor(req ?? null, CORS_ALLOW_HEADERS);
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: cors(req) });
   }
 
   const auth = await requireUserAuth(req);
@@ -15,7 +19,7 @@ serve(async (req) => {
   try {
     if (auth.isSuperAdmin || auth.plan === "lifetime") {
       return new Response(JSON.stringify({ plan: "lifetime", subscribed: true, url: null }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
 
@@ -30,7 +34,7 @@ serve(async (req) => {
     if (profileError) throw new Error("Billing binding unavailable");
     if (!profile?.stripe_customer_id) {
       return new Response(JSON.stringify({ error: "Conta de pagamento não vinculada. Contate o suporte." }), {
-        status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 409, headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
 
@@ -40,13 +44,13 @@ serve(async (req) => {
     });
 
     return new Response(JSON.stringify({ url: portalSession.url }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors(req), "Content-Type": "application/json" },
     });
   } catch (error) {
     console.error("customer-portal error:", error);
     const msg = "Unable to open billing portal";
     return new Response(JSON.stringify({ error: msg }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors(req), "Content-Type": "application/json" },
       status: 500,
     });
   }

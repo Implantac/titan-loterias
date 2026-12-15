@@ -4,11 +4,14 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCachedAnalysis, setCachedAnalysis } from "../_shared/ai-cache.ts";
 
 import { checkRateLimit, rateLimited, AI_RATE_LIMIT } from "../_shared/rate-limit.ts";
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+import { corsFor } from "../_shared/cors.ts";
+
+/** Headers aceitos por esta função (preservados do literal original). */
+const ALLOW_HEADERS =
+  "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version";
+
+/** CORS por requisição — ver `_shared/cors.ts`. */
+const cors = (req?: Request | null) => corsFor(req ?? null, ALLOW_HEADERS);
 
 const PRIMES_25 = new Set([2, 3, 5, 7, 11, 13, 17, 19, 23]);
 
@@ -341,7 +344,7 @@ function generateWheeling(baseNums: number[], pick: number, maxCombos: number): 
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: cors(req) });
   }
 
   try {
@@ -350,7 +353,7 @@ serve(async (req) => {
     
     // Chamadas de IA custam dinheiro: limita abuso por usuário logado.
     const rl = checkRateLimit(`ai:ai-lottery-predict:${auth.userId}`, AI_RATE_LIMIT);
-    if (!rl.allowed) return rateLimited(rl.retryAfterSec, corsHeaders);
+    if (!rl.allowed) return rateLimited(rl.retryAfterSec, cors(req));
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
@@ -470,7 +473,7 @@ Responda APENAS com JSON:
           count: fallbackBets.length,
           analysis: "Apostas mantidas com base estatística (IA temporariamente indisponível).",
           quality: { avgScore, scores: scores.map((s: any) => s.score), details: scores.map((s: any) => s.details), grade },
-        }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }), { headers: { ...cors(req), "Content-Type": "application/json" } });
       }
 
       const aiData = await aiResponse.json();
@@ -499,7 +502,7 @@ Responda APENAS com JSON:
       });
 
       return new Response(JSON.stringify({ success: true, improvements }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
 
@@ -508,7 +511,7 @@ Responda APENAS com JSON:
     const cached = await getCachedAnalysis(supabase, lottery_id, "ai-lottery-predict", cacheInput, 4);
     if (cached) {
       return new Response(JSON.stringify({ ...cached, fromCache: true }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
 
@@ -898,18 +901,18 @@ Para cada aposta, aplique TODOS os 10 pilares profissionais e garanta que TODOS 
           fallback: true,
         };
         return new Response(JSON.stringify(fallbackData), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          headers: { ...cors(req), "Content-Type": "application/json" },
         });
       }
       // If even fallback fails, return error
       if (aiResponse.status === 429) {
         return new Response(JSON.stringify({ error: "Limite de requisições excedido. Tente novamente em instantes." }), {
-          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 429, headers: { ...cors(req), "Content-Type": "application/json" },
         });
       }
       if (aiResponse.status === 402) {
         return new Response(JSON.stringify({ error: "Créditos de IA esgotados." }), {
-          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 402, headers: { ...cors(req), "Content-Type": "application/json" },
         });
       }
       throw new Error("Erro na análise de IA");
@@ -971,14 +974,14 @@ Para cada aposta, aplique TODOS os 10 pilares profissionais e garanta que TODOS 
     await setCachedAnalysis(supabase, lottery_id, "ai-lottery-predict", cacheInput, responseData, 4);
 
     return new Response(JSON.stringify(responseData), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors(req), "Content-Type": "application/json" },
     });
 
   } catch (e) {
     console.error("Prediction error:", e);
     return new Response(
       JSON.stringify({ success: false, error: e instanceof Error ? e.message : "Erro desconhecido" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      { status: 500, headers: { ...cors(req), "Content-Type": "application/json" } }
     );
   }
 });

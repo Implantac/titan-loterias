@@ -3,13 +3,17 @@ import { requireUserAuth } from "../_shared/auth.ts";
 import { getSupabaseAdmin, getCachedAnalysis, setCachedAnalysis } from "../_shared/ai-cache.ts";
 
 import { checkRateLimit, rateLimited, AI_RATE_LIMIT } from "../_shared/rate-limit.ts";
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+import { corsFor } from "../_shared/cors.ts";
+
+/** Headers aceitos por esta função (preservados do literal original). */
+const ALLOW_HEADERS =
+  "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version";
+
+/** CORS por requisição — ver `_shared/cors.ts`. */
+const cors = (req?: Request | null) => corsFor(req ?? null, ALLOW_HEADERS);
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
 
   try {
     const auth = await requireUserAuth(req, { allowedPlans: ["premium", "professional", "lifetime"] });
@@ -17,7 +21,7 @@ serve(async (req) => {
     
     // Chamadas de IA custam dinheiro: limita abuso por usuário logado.
     const rl = checkRateLimit(`ai:ai-autonomous-learning:${auth.userId}`, AI_RATE_LIMIT);
-    if (!rl.allowed) return rateLimited(rl.retryAfterSec, corsHeaders);
+    if (!rl.allowed) return rateLimited(rl.retryAfterSec, cors(req));
 
     const { report, lotteryName, pick, totalNumbers } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
@@ -29,7 +33,7 @@ serve(async (req) => {
     const cached = await getCachedAnalysis(supabase, lotteryId, "ai-autonomous-learning", cacheInput, 6);
     if (cached) {
       return new Response(JSON.stringify({ ...cached, fromCache: true }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
 
@@ -362,12 +366,12 @@ Análises baseadas em estatísticas históricas. Não há garantia de ganho fina
     await setCachedAnalysis(supabase, lotteryId, "ai-autonomous-learning", cacheInput, responseData, 6);
 
     return new Response(JSON.stringify(responseData), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors(req), "Content-Type": "application/json" },
     });
   } catch (error) {
     console.error("Error:", error);
     return new Response(JSON.stringify({ error: "Internal server error" }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 500, headers: { ...cors(req), "Content-Type": "application/json" },
     });
   }
 });

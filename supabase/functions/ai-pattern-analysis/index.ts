@@ -2,6 +2,14 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { requireUserAuth } from "../_shared/auth.ts";
 import { getSupabaseAdmin, getCachedAnalysis, setCachedAnalysis } from "../_shared/ai-cache.ts";
 import { checkRateLimit, rateLimited, AI_RATE_LIMIT } from "../_shared/rate-limit.ts";
+import { corsFor } from "../_shared/cors.ts";
+
+/** Headers aceitos por esta função (preservados do literal original). */
+const ALLOW_HEADERS =
+  "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version";
+
+/** CORS por requisição — ver `_shared/cors.ts`. */
+const cors = (req?: Request | null) => corsFor(req ?? null, ALLOW_HEADERS);
 import {
   FEW_SHOT_PROMPT_BLOCK,
   runEnsembleOrSingle,
@@ -12,15 +20,10 @@ import {
   gatewayErrorResponse,
 } from "../_shared/ai-enhance.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: cors(req) });
   }
 
   try {
@@ -29,7 +32,7 @@ serve(async (req) => {
     
     // Chamadas de IA custam dinheiro: limita abuso por usuário logado.
     const rl = checkRateLimit(`ai:ai-pattern-analysis:${auth.userId}`, AI_RATE_LIMIT);
-    if (!rl.allowed) return rateLimited(rl.retryAfterSec, corsHeaders);
+    if (!rl.allowed) return rateLimited(rl.retryAfterSec, cors(req));
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
@@ -43,7 +46,7 @@ serve(async (req) => {
     const cached = await getCachedAnalysis(supabase, lotteryId, "ai-pattern-analysis", cacheInput, 6);
     if (cached) {
       return new Response(JSON.stringify({ ...cached, fromCache: true }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
 
@@ -156,7 +159,7 @@ Para as 10 melhores e 5 piores dezenas:
     // (#1) Ensemble (opt-in via env AI_ENSEMBLE=1) ou single-call
     const ensemble = await runEnsembleOrSingle(LOVABLE_API_KEY, systemPrompt, userPrompt);
     if (!ensemble.analysis) {
-      const errResp = gatewayErrorResponse(ensemble.rateLimited ? 429 : ensemble.creditsExhausted ? 402 : 500, corsHeaders);
+      const errResp = gatewayErrorResponse(ensemble.rateLimited ? 429 : ensemble.creditsExhausted ? 402 : 500, cors(req));
       if (errResp) return errResp;
       throw new Error("Erro na análise de IA");
     }
@@ -180,14 +183,14 @@ Para as 10 melhores e 5 piores dezenas:
     await setCachedAnalysis(supabase, lotteryId, "ai-pattern-analysis", cacheInput, responseData, 6);
 
     return new Response(JSON.stringify(responseData), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors(req), "Content-Type": "application/json" },
     });
 
   } catch (e) {
     console.error("Pattern analysis error:", e);
     return new Response(
       JSON.stringify({ success: false, error: e instanceof Error ? e.message : "Erro desconhecido" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      { status: 500, headers: { ...cors(req), "Content-Type": "application/json" } }
     );
   }
 });

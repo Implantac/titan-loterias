@@ -1,12 +1,16 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
-import { requireUserAuth, corsHeaders } from "../_shared/auth.ts";
+import { requireUserAuth, CORS_ALLOW_HEADERS } from "../_shared/auth.ts";
+import { corsFor } from "../_shared/cors.ts";
 import { PRODUCT_TO_PLAN, LIFETIME_PRICE_ID } from "../_shared/billing.ts";
+
+/** CORS por requisição — ver `_shared/cors.ts`. */
+const cors = (req?: Request | null) => corsFor(req ?? null, CORS_ALLOW_HEADERS);
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: cors(req) });
   }
 
   const auth = await requireUserAuth(req);
@@ -21,7 +25,7 @@ serve(async (req) => {
   if (!auth.email) {
     return new Response(
       JSON.stringify({ error: "Conta sem e-mail associado. Adicione um e-mail no seu perfil para gerenciar o plano." }),
-      { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      { status: 400, headers: { ...cors(req), "Content-Type": "application/json" } },
     );
   }
 
@@ -29,7 +33,7 @@ serve(async (req) => {
     // Admins/super admins (per user_roles table) bypass Stripe sync entirely.
     if (auth.isAdmin) {
       return new Response(JSON.stringify({ plan: auth.plan, subscribed: auth.plan !== "free" }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
 
@@ -44,11 +48,11 @@ serve(async (req) => {
     if (!profile.stripe_customer_id) {
       if (auth.plan !== "free") {
         return new Response(JSON.stringify({ error: "Conta de pagamento não vinculada. Contate o suporte." }), {
-          status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 409, headers: { ...cors(req), "Content-Type": "application/json" },
         });
       }
       return new Response(JSON.stringify({ plan: "free", subscribed: false }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
     const customerId = profile.stripe_customer_id;
@@ -100,12 +104,12 @@ serve(async (req) => {
       subscribed: detectedPlan !== "free",
       subscription_end: subscriptionEnd,
     }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors(req), "Content-Type": "application/json" },
     });
   } catch (error) {
     console.error("check-subscription error:", error);
     return new Response(JSON.stringify({ error: "Unable to verify subscription" }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors(req), "Content-Type": "application/json" },
       status: 500,
     });
   }

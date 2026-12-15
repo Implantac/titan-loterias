@@ -5,20 +5,28 @@
 // public callers cannot probe or trigger future versions of this endpoint.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { isServiceRequest } from "../_shared/service-auth.ts";
+import { corsFor } from "../_shared/cors.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-service-key",
+/** Headers aceitos por esta função (preservados do literal original). */
+const ALLOW_HEADERS =
+  "authorization, x-client-info, apikey, content-type, x-service-key";
+
+/** CORS por requisição — ver `_shared/cors.ts`. */
+const cors = (req?: Request | null) => ({
+  ...corsFor(req ?? null, ALLOW_HEADERS),
+  // Preservado do literal original: estas funções devolvem JSON sem repetir
+  // o Content-Type em cada resposta.
   "Content-Type": "application/json",
-};
+});
+
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
   if (req.method !== "POST" || !isServiceRequest(req)) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: corsHeaders });
+    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: cors(req) });
   }
   // Scheduled invocations succeed without sending anything; there is no
   // trustworthy next-draw timestamp to compare against the clock.
   return new Response(JSON.stringify({ success: true, notified: 0, suspended: true,
-    reason: "verified_upcoming_draw_schedule_unavailable" }), { headers: corsHeaders });
+    reason: "verified_upcoming_draw_schedule_unavailable" }), { headers: cors(req) });
 });

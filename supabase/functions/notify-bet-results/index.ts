@@ -11,12 +11,15 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { SIMPLE_RESULT_RULES, isSimpleResultLottery, countSavedGameMatches } from "../_shared/result-comparison.ts";
 import { isServiceRequest, serviceCallKey } from "../_shared/service-auth.ts";
+import { corsFor } from "../_shared/cors.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-service-key",
-};
+/** Headers aceitos por esta função (preservados do literal original). */
+const ALLOW_HEADERS =
+  "authorization, x-client-info, apikey, content-type, x-service-key";
+
+/** CORS por requisição — ver `_shared/cors.ts`. */
+const cors = (req?: Request | null) => corsFor(req ?? null, ALLOW_HEADERS);
+
 
 
 async function firePush(
@@ -52,7 +55,7 @@ async function firePush(
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -68,7 +71,7 @@ Deno.serve(async (req) => {
     if (!isSimpleResultLottery(lotteryId)) {
       return new Response(JSON.stringify({ error: "invalid lottery_id" }), {
         status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
 
@@ -81,7 +84,7 @@ Deno.serve(async (req) => {
       if (!authHeader?.startsWith("Bearer ")) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
           status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          headers: { ...cors(req), "Content-Type": "application/json" },
         });
       }
       const anonClient = createClient(supabaseUrl, anonKey, {
@@ -92,7 +95,7 @@ Deno.serve(async (req) => {
       if (error || !data?.claims?.sub) {
         return new Response(JSON.stringify({ error: "Invalid token" }), {
           status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          headers: { ...cors(req), "Content-Type": "application/json" },
         });
       }
       scopedUserId = data.claims.sub as string;
@@ -112,7 +115,7 @@ Deno.serve(async (req) => {
     if (!draw) {
       return new Response(JSON.stringify({ error: "draw not found" }), {
         status: 404,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
     concurso = draw.concurso;
@@ -139,7 +142,7 @@ Deno.serve(async (req) => {
 
     if (!bets || bets.length === 0) {
       return new Response(JSON.stringify({ ok: true, concurso, checked: 0, pushed: 0, roi_updated: 0 }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
 
@@ -220,13 +223,13 @@ Deno.serve(async (req) => {
         pushed, 
         roi_updated: 0 
       }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      { headers: { ...cors(req), "Content-Type": "application/json" } },
     );
   } catch (e) {
     console.error("[notify-bet-results] fatal", e);
     return new Response(JSON.stringify({ error: String(e) }), {
       status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors(req), "Content-Type": "application/json" },
     });
   }
 });

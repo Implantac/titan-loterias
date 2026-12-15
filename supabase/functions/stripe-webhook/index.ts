@@ -4,11 +4,15 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { PRODUCT_TO_PLAN, LIFETIME_PRICE_ID, PLAN_RANK } from "../_shared/billing.ts";
+import { corsFor } from "../_shared/cors.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, stripe-signature",
-};
+/** Headers aceitos por esta função (preservados do literal original). */
+const ALLOW_HEADERS =
+  "authorization, x-client-info, apikey, content-type, stripe-signature";
+
+/** CORS por requisição — ver `_shared/cors.ts`. */
+const cors = (req?: Request | null) => corsFor(req ?? null, ALLOW_HEADERS);
+
 
 const log = (step: string, details?: unknown) => {
   const suffix = details ? ` - ${JSON.stringify(details)}` : "";
@@ -79,13 +83,13 @@ async function syncPlanByCustomer(customerId: string, plan: string, eventId: str
 }
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
 
   if (!stripe || !webhookSecret) {
     log("ERROR missing config", { hasStripeKey: !!stripe, hasWebhookSecret: !!webhookSecret });
     return new Response(
       JSON.stringify({ error: "Webhook not configured. Set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET." }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      { status: 500, headers: { ...cors(req), "Content-Type": "application/json" } },
     );
   }
 
@@ -94,7 +98,7 @@ serve(async (req) => {
     log("ERROR missing signature");
     return new Response(JSON.stringify({ error: "Missing stripe-signature" }), {
       status: 400,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors(req), "Content-Type": "application/json" },
     });
   }
 
@@ -107,7 +111,7 @@ serve(async (req) => {
     log("ERROR signature verification failed", { message: (err as Error).message });
     return new Response(JSON.stringify({ error: "Invalid signature" }), {
       status: 400,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors(req), "Content-Type": "application/json" },
     });
   }
 
@@ -127,13 +131,13 @@ serve(async (req) => {
       log("event already processed — skipping", { id: event.id });
       return new Response(JSON.stringify({ received: true, duplicate: true }), {
         status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
   } catch {
     // Without a reliable event ledger, acknowledge nothing: Stripe can retry.
     return new Response(JSON.stringify({ error: "Webhook event ledger unavailable" }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 500, headers: { ...cors(req), "Content-Type": "application/json" },
     });
   }
 
@@ -188,7 +192,7 @@ serve(async (req) => {
       log("ERROR plan sync failed — returning 500 so Stripe retries", { id: event.id });
       return new Response(JSON.stringify({ error: "Plan sync failed; retry scheduled" }), {
         status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
 
@@ -203,13 +207,13 @@ serve(async (req) => {
 
     return new Response(JSON.stringify({ received: true }), {
       status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors(req), "Content-Type": "application/json" },
     });
   } catch (err) {
     log("ERROR handler failed", { message: (err as Error).message });
     return new Response(JSON.stringify({ error: "Handler failed" }), {
       status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors(req), "Content-Type": "application/json" },
     });
   }
 });
