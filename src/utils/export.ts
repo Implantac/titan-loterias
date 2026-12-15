@@ -1,11 +1,37 @@
 import * as XLSX from "xlsx";
 
+/**
+ * Caracteres que, no início de uma célula, fazem o Excel/Sheets interpretar o
+ * conteúdo como fórmula (`=`), soma (`+`/`-`) ou comando externo (`@`).
+ */
+const FORMULA_PREFIXES = "=+-@";
+
+/**
+ * Primeiro caractere "visível" do texto — ignora espaços e caracteres de
+ * controle (que planilhas descartam ao interpretar a célula).
+ *
+ * Implementado como laço, e não como regex, porque a regex equivalente
+ * (`/^[\s\u0000-\u001f]*[=+\-@]/u`) dispara a regra `no-control-regex` do
+ * ESLint — que era o único erro de lint do projeto e derrubava `npm run lint`.
+ */
+function firstVisibleChar(text: string): string {
+  for (const char of text) {
+    const code = char.codePointAt(0) ?? 0;
+    if (code < 0x20 || /\s/u.test(char)) continue;
+    return char;
+  }
+  return "";
+}
+
 /** Prevent user-supplied labels from becoming formulas when opened in a spreadsheet. */
 export function safeSpreadsheetCell(value: unknown): string | number | boolean {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "boolean") return value;
   const text = String(value ?? "");
-  return /^[\s\u0000-\u001f]*[=+\-@]/u.test(text) ? `'${text}` : text;
+  const lead = firstVisibleChar(text);
+  // `lead` vazio (texto em branco) não é prefixo de fórmula: sem esta guarda,
+  // `FORMULA_PREFIXES.includes("")` seria `true` e toda célula vazia ganharia `'`.
+  return lead !== "" && FORMULA_PREFIXES.includes(lead) ? `'${text}` : text;
 }
 
 export function serializeCsv(rows: unknown[][]): string {
