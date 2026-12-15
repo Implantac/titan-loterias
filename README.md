@@ -14,8 +14,8 @@ acompanha ROI — sempre sobre o histórico oficial de concursos.
 | Camada | Tecnologia |
 |---|---|
 | Frontend | React 18 · Vite 5 · TypeScript · Tailwind · shadcn/ui · TanStack Query |
-| Estado/dados | Supabase (Postgres + Auth + RLS) · TanStack Query · 7 Web Workers |
-| Backend | 21 Supabase Edge Functions (Deno) |
+| Estado/dados | Supabase (Postgres + Auth + RLS) · TanStack Query · 7 arquivos de Web Worker |
+| Backend | 21 Edge Functions (Deno) — ver a nota sobre funções geradas/desativadas abaixo |
 | Pagamentos | Stripe (Checkout, Billing Portal, Webhooks) |
 | PWA | vite-plugin-pwa (Workbox) |
 | Observabilidade | Sentry · web-vitals |
@@ -66,10 +66,19 @@ Os IDs de produto/preço do Stripe têm fallback em
 | `npm run dev` | Servidor de desenvolvimento |
 | `npm run build` | Build de produção (com heap elevado — ver abaixo) |
 | `npm run preview` | Serve o build localmente |
-| `npm test` | Vitest (80 testes) |
+| `npm test` | Vitest (77 arquivos, 306 testes) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint 9 (flat config) |
 | `npm run test:e2e` | Playwright contra a URL publicada |
+
+**Sobre os números deste README:** a contagem de testes é verificada no CI — se ela
+divergir, o número aqui está errado. Das 21 Edge Functions, duas não são código de
+aplicação: `mcp/index.ts` é **gerado automaticamente** por `@lovable.dev/mcp-js` (não edite)
+e `signup-guard` é um *stub* deliberado que sempre responde
+`{"allowed":true,"suspended":true}` (o limitador por IP foi suspenso — ver o comentário no
+próprio arquivo). E dos 7 arquivos em `src/workers/`, `monte-carlo.worker.ts` e
+`montecarlo.worker.ts` são implementações diferentes, usadas por telas diferentes: não são
+o mesmo arquivo renomeado.
 
 **Sobre o heap do build:** o bundle tem chunks acima de 1 MB e estoura o heap padrão do
 Node (~944 MB) com `Ineffective mark-compacts near heap limit`. Por isso o script `build`
@@ -185,7 +194,8 @@ src/
   components/  UI (246 componentes)
   pages/       40 páginas
   hooks/       efeitos colaterais de dados
-  workers/     7 Web Workers para cálculo pesado
+  workers/     7 arquivos de Web Worker (monte-carlo.worker e montecarlo.worker
+               são dois Monte Carlo distintos — ver a nota abaixo)
   lib/         utilitários (incl. draw-date, o parser de datas de concurso)
 supabase/
   functions/   21 Edge Functions

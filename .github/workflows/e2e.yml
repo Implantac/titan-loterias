@@ -1,10 +1,15 @@
 name: E2E Tests
 
+# Os testes E2E rodam contra a URL JÁ PUBLICADA (produção) e o cenário
+# autenticado SALVA jogos no portfólio da conta de teste — ou seja, cada
+# execução grava linhas no banco de produção. Por isso eles NÃO rodam mais
+# automaticamente em todo push/PR: passam a ser disparo manual (ou por um
+# ambiente de staging, quando existir).
+#
+# Para executar: Actions → "E2E Tests" → Run workflow, informando `base_url`
+# apontando para o ambiente desejado. Enquanto não houver staging, prefira
+# rodar contra um preview do Lovable em vez da produção.
 on:
-  push:
-    branches: ["**"]
-  pull_request:
-    branches: ["**"]
   workflow_dispatch:
     inputs:
       base_url:
