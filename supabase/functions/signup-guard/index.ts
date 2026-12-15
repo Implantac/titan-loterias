@@ -1,4 +1,5 @@
 import { corsFor } from "../_shared/cors.ts";
+import { signupGateResponse } from "../_shared/product-policy.ts";
 
 /** Headers aceitos por esta função (preservados do literal original). */
 const ALLOW_HEADERS =
@@ -21,5 +22,6 @@ Deno.serve((req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
   if (req.method !== "POST")
     return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: cors(req) });
-  return new Response(JSON.stringify({ allowed: true, suspended: true }), { headers: cors(req) });
+  // Política de cadastro por IP suspensa — ver `_shared/product-policy.ts`.
+  return new Response(JSON.stringify(signupGateResponse()), { headers: cors(req) });
 });

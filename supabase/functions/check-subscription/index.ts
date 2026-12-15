@@ -5,6 +5,7 @@ import { requireUserAuth, CORS_ALLOW_HEADERS } from "../_shared/auth.ts";
 import { corsFor } from "../_shared/cors.ts";
 import { PRODUCT_TO_PLAN, LIFETIME_PRICE_ID, PLAN_RANK } from "../_shared/billing.ts";
 import { customerIdFromProfile } from "../_shared/billing-customer.ts";
+import { persistOrThrow } from "../_shared/billing-guard.ts";
 import {
   bestActiveSubscription,
   resolveCustomerPlan,
@@ -103,9 +104,14 @@ serve(async (req) => {
       },
     });
 
-    const { error: updateError } = await supabaseClient.from("profiles")
-      .update({ plan: detectedPlan }).eq("id", auth.userId);
-    if (updateError) throw new Error("Could not persist verified subscription plan");
+    await persistOrThrow(
+      async () =>
+        await supabaseClient
+          .from("profiles")
+          .update({ plan: detectedPlan })
+          .eq("id", auth.userId),
+      "Could not persist verified subscription plan",
+    );
 
     return new Response(JSON.stringify({
       plan: detectedPlan,

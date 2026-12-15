@@ -5,6 +5,14 @@ import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { PRODUCT_TO_PLAN, LIFETIME_PRICE_ID, PLAN_RANK } from "../_shared/billing.ts";
 import {
+  profileLookupByCustomer,
+  isUniqueBinding,
+} from "../_shared/billing-customer.ts";
+import {
+  eventDecision,
+  shouldFailOnRecordError,
+} from "../_shared/billing-guard.ts";
+import {
   resolveCustomerPlan,
   isPaidOneTimeCheckout,
   lineItemsContainLifetime,
@@ -64,13 +72,14 @@ async function computePlanForCustomer(customerId: string): Promise<DetectedPlan>
 /** A Stripe customer must already be bound to exactly one authenticated profile. */
 type PlanSyncResult = "ok" | "missing" | "error";
 async function syncPlanByCustomer(customerId: string, plan: string, eventId: string): Promise<PlanSyncResult> {
+  const lookup = profileLookupByCustomer(customerId);
   const { error, count } = await admin.from("profiles")
-    .update({ plan }, { count: "exact" }).eq("stripe_customer_id", customerId);
+    .update({ plan }, { count: "exact" }).eq(lookup.column, lookup.value);
   if (error) {
     log("profile plan update failed", { eventId });
     return "error";
   }
-  if (count !== 1) {
+  if (!isUniqueBinding(count)) {
     // Never assign a paid plan based on a mutable email. Flag unmatched events
     // for a manual, audited reconciliation before acknowledging delivery.
     const { error: recErr } = await admin.from("webhook_events").upsert({
@@ -129,8 +138,10 @@ serve(async (req) => {
       .select("id")
       .eq("event_id", event.id)
       .maybeSingle();
-    if (lookupError) throw new Error("Webhook event lookup unavailable");
-    if (already) {
+    const decision = eventDecision({ data: already, error: lookupError });
+    if (decision.kind === "ledger-unavailable")
+      throw new Error("Webhook event lookup unavailable");
+    if (decision.kind === "skip-duplicate") {
       log("event already processed — skipping", { id: event.id });
       return new Response(JSON.stringify({ received: true, duplicate: true }), {
         status: 200,
@@ -205,7 +216,7 @@ serve(async (req) => {
       processed_at: new Date().toISOString(),
     });
     // Duplicate delivery may race the lookup; the first delivery already recorded it.
-    if (recordError && recordError.code !== "23505")
+    if (shouldFailOnRecordError(recordError))
       throw new Error("Could not record processed webhook event");
 
     return new Response(JSON.stringify({ received: true }), {

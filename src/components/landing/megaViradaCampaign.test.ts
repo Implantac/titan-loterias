@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync, statSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { isMegaViradaCampaignActive, MEGA_VIRADA_2026_SOURCE } from './megaViradaCampaign';
 
@@ -14,15 +14,12 @@ describe('campanha Mega da Virada 2026', () => {
     expect(isMegaViradaCampaignActive(new Date('2027-01-01T12:00:00-03:00'))).toBe(false);
     expect(isMegaViradaCampaignActive(new Date('invalid'))).toBe(false);
   });
-  it('oferece vídeo leve, silencioso e controle acessível', () => {
-    const component = readFileSync(resolve(process.cwd(), 'src/components/landing/MegaViradaBanner.tsx'), 'utf8');
+  it('mantém o vídeo leve o bastante para carregar em rede móvel', () => {
+    // Propriedade de ARQUIVO estático: peso do asset, não comportamento de
+    // componente. O resto (mudo, inline, controle acessível, poster) é verificado
+    // renderizando em tests/ui/mega-virada.test.tsx.
     const file = resolve(process.cwd(), 'public/media/mega-virada-2026.mp4');
     expect(statSync(file).size).toBeLessThan(2_000_000);
-    expect(component).toContain('muted');
-    expect(component).toContain('playsInline');
-    expect(component).toContain('prefers-reduced-motion: reduce');
-    expect(component).toContain('Pausar vídeo da Mega da Virada');
-    expect(component).toContain('poster="/media/mega-virada-2026-poster.jpg"');
   });
   it('aponta para notícia oficial', () => {
     expect(MEGA_VIRADA_2026_SOURCE).toMatch(/^https:\/\/caixanoticias\.caixa\.gov\.br\//);

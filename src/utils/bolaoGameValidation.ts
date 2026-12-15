@@ -20,3 +20,15 @@ export function isValidSimpleBolaoGame(game: unknown, lottery: LotteryConfig): g
 export function normalizeGeneratedSimpleBolaoGame(game: number[], lottery: LotteryConfig): number[] {
   return lottery.id === "lotomania" ? game.map(n => n === 100 ? 0 : n) : game;
 }
+
+/**
+ * Todos os jogos gerados precisam ser válidos para o volante da modalidade.
+ *
+ * A regra é tudo-ou-nada de propósito: apresentar e salvar só uma parte produz
+ * um histórico misturado, em que jogos de outra modalidade parecem ter sido
+ * gerados com sucesso.
+ */
+export function allGamesValidForLottery(games: readonly unknown[], lottery: LotteryConfig): boolean {
+  if (games.length === 0) return false;
+  return games.every((game) => isValidSimpleBolaoGame(game, lottery));
+}

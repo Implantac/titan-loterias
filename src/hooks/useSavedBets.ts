@@ -1,5 +1,5 @@
 import { LOTTERIES } from "@/data/lotteries";
-import { isValidSimpleBolaoGame } from "@/utils/bolaoGameValidation";
+import { buildSavedBetPayload } from "@/utils/savedBetPayload";
 import { useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -48,22 +48,15 @@ export function useSavedBets(lotteryId: string) {
       if (!user) throw new Error("Usuário não autenticado");
 
       const lottery = LOTTERIES.find(l => l.id === lotteryId);
-      if (!lottery || !isValidSimpleBolaoGame(bet?.numbers, lottery))
-        throw new Error("Formato de jogo simples não suportado para salvar nesta modalidade. Use o planejador específico quando disponível.");
+      const built = buildSavedBetPayload(bet, lottery, user.id);
+      // Recusa antes de qualquer escrita.
+      if (!built.ok) throw new Error(built.reason);
 
       if (savedBets.length >= limit) {
         throw new Error(`Limite de ${limit} jogos atingido.`);
       }
 
-      const { error } = await supabase.from("saved_bets").insert({
-        user_id: user.id,
-        lottery_id: lotteryId,
-        numbers: bet.numbers,
-        strategy: bet.strategy || null,
-        score: bet.score || null,
-        grade: bet.grade || null,
-        label: bet.label || null,
-      });
+      const { error } = await supabase.from("saved_bets").insert(built.payload);
 
       if (error) throw error;
     },

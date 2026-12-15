@@ -42,3 +42,28 @@ export function isBindingConfirmed(
 ): boolean {
   return storedCustomerId === expectedCustomerId;
 }
+
+/**
+ * Coluna usada para achar o perfil a partir de um evento do Stripe.
+ *
+ * É SEMPRE o customer id. O e-mail do Stripe é um dado mutável e controlado
+ * pelo pagador: usá-lo como chave atribuiria plano pago à conta errada.
+ */
+export const PROFILE_LOOKUP_COLUMN = "stripe_customer_id" as const;
+
+export function profileLookupByCustomer(customerId: string): {
+  column: typeof PROFILE_LOOKUP_COLUMN;
+  value: string;
+} {
+  return { column: PROFILE_LOOKUP_COLUMN, value: customerId };
+}
+
+/**
+ * O update por customer id tem de afetar EXATAMENTE uma linha. Zero significa
+ * que não há vínculo (o evento precisa de reconciliação manual); mais de uma
+ * significa customer duplicado entre perfis — em nenhum dos casos o plano pode
+ * ser aplicado em silêncio.
+ */
+export function isUniqueBinding(affectedRows: number | null | undefined): boolean {
+  return affectedRows === 1;
+}

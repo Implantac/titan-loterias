@@ -7,6 +7,7 @@ import { useState } from "react";
 import { createCheckoutSession } from "@/modules/subscriptions/application/subscriptionService";
 import { toast } from "sonner";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { checkoutOutcome } from "@/lib/checkoutFeedback";
 import { PlanFAQ } from "@/components/plans/PlanFAQ";
 import { PlanTrustBar } from "@/components/plans/PlanTrustBar";
 import { usePlanAccess } from "@/hooks/usePlanAccess";
@@ -29,15 +30,13 @@ export default function PlanosPage() {
     setLoadingPlan(planId);
     try {
       const result = await createCheckoutSession(planId, session.access_token);
-      if (result?.url) {
-        window.location.assign(result.url);
+      const outcome = checkoutOutcome(result);
+      if (outcome.kind === "redirect") {
+        window.location.assign(outcome.url);
         return;
       }
-      if (result?.subscribed && result.plan === "lifetime") {
-        toast.info("Seu acesso vitalício já está ativo.");
-      } else {
-        toast.error("Não foi possível abrir o checkout. Nenhuma compra foi confirmada; tente novamente ou contate o suporte.");
-      }
+      if (outcome.kind === "already-active") toast.info(outcome.message);
+      else toast.error(outcome.message);
     } catch (e: any) {
       toast.error("Erro ao iniciar checkout: " + (e.message || "Tente novamente"));
     } finally {

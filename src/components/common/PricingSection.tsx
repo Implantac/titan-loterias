@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
+import { planSelectionTarget } from "@/lib/planIntent";
 import { Badge } from "@/components/ui/badge";
 import { prefetchRoute } from "@/lib/routePrefetch";
 
@@ -11,8 +12,8 @@ export function PricingSection() {
   const navigate = useNavigate();
 
   const handleSelectPlan = (planType: "annual" | "lifetime") => {
-    const destination = `/planos?interest=${planType}`;
-    navigate(session ? destination : `/login?next=${encodeURIComponent(destination)}`);
+    const target = planSelectionTarget(planType, Boolean(session));
+    navigate(target.to);
   };
 
   const annualFeatures = [

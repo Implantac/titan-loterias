@@ -8,7 +8,8 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { isValidSimpleBolaoGame, normalizeGeneratedSimpleBolaoGame } from "@/utils/bolaoGameValidation";
+import { allGamesValidForLottery, isValidSimpleBolaoGame, normalizeGeneratedSimpleBolaoGame } from "@/utils/bolaoGameValidation";
+import { generatorInstanceKey } from "@/utils/generatorInstance";
 import { useSavedBets } from "@/hooks/useSavedBets";
 import { useGenerationHistory } from "@/hooks/useGenerationHistory";
 import { runIntelligentPipeline } from "@/ai/knowledge/strategiesLibrary";
@@ -33,7 +34,7 @@ import { useEffect } from "react";
 
 const GeradorPage = () => {
   const { config } = useLotteryContext();
-  return <GeradorPageForLottery key={config.id} />;
+  return <GeradorPageForLottery key={generatorInstanceKey(config.id)} />;
 };
 
 const GeradorPageForLottery = () => {
@@ -141,7 +142,7 @@ const GeradorPageForLottery = () => {
             pipeline: result.pipeline
           };
         });
-        if (!processedResults.every(item => isValidSimpleBolaoGame(item.numbers, config))) {
+        if (!allGamesValidForLottery(processedResults.map(item => item.numbers), config)) {
           toast.error("A estratégia gerou jogos incompatíveis com o volante desta modalidade. Nenhum jogo foi apresentado ou salvo.");
           return;
         }

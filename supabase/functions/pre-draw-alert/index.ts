@@ -6,6 +6,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { isServiceRequest } from "../_shared/service-auth.ts";
 import { corsFor } from "../_shared/cors.ts";
+import { preDrawAlertResponse } from "../_shared/product-policy.ts";
 
 /** Headers aceitos por esta função (preservados do literal original). */
 const ALLOW_HEADERS =
@@ -27,6 +28,6 @@ serve(async (req) => {
   }
   // Scheduled invocations succeed without sending anything; there is no
   // trustworthy next-draw timestamp to compare against the clock.
-  return new Response(JSON.stringify({ success: true, notified: 0, suspended: true,
+  return new Response(JSON.stringify({ ...preDrawAlertResponse(),
     reason: "verified_upcoming_draw_schedule_unavailable" }), { headers: cors(req) });
 });
