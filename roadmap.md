@@ -1,5 +1,12 @@
 # Roadmap — Evolução comercial Titan
 
+## Revisão ponta a ponta — 15/12/2026
+- [ ] Auditar rotas, telas, estados de erro e uso em celular
+- [ ] Auditar motores estatísticos, preços, seeds e testes
+- [ ] Auditar acesso, pagamentos, dados e funções do backend
+- [ ] Executar testes, checagens e fluxos reais no navegador
+- [ ] Corrigir falhas claras validadas e registrar pendências externas
+
 - [x] Fase 1 — Auditoria (docs/TITAN_AUDIT.md) + remoção de rótulos enganosos
 - [x] Fase 2 — Core: LotteryDefinition única, Data Health Check (P0), seeds nos geradores
 - [ ] Fase 3 — Produto: (feito: atalhos, jogos recentes e plano no cockpit)  Gerador, Estatísticas, Fechamentos, Histórico, Jogos salvos
