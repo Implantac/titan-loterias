@@ -3,9 +3,11 @@
 // Body: { test?: boolean, user_id?: string, title?, body?, url?, category?, tag?, image? }
 // Auth:
 //   - When called by a signed-in user with test=true or no user_id → sends to caller
-//   - When called with x-service-key = SUPABASE_SERVICE_ROLE_KEY → fan-out to user_id
+//   - When called with x-service-key = CRON_SECRET (ou SUPABASE_SERVICE_ROLE_KEY,
+//     legado) → fan-out to user_id
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import { isServiceRequest } from "../_shared/service-auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -34,7 +36,6 @@ Deno.serve(async (req) => {
 
   try {
     const payload: Body = await req.json().catch(() => ({}));
-    const serviceKeyHeader = req.headers.get("x-service-key");
     const serviceRole = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 
@@ -42,7 +43,7 @@ Deno.serve(async (req) => {
 
     let targetUserId: string | null = null;
 
-    if (serviceKeyHeader && serviceKeyHeader === serviceRole && payload.user_id) {
+    if (isServiceRequest(req) && payload.user_id) {
       targetUserId = payload.user_id;
     } else {
       // Authenticated caller path

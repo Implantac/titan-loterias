@@ -3,7 +3,8 @@
 //
 // Modos:
 //   1) Autenticado (usuário logado, sem body ou {}) → varre APENAS os alert_configs do próprio usuário.
-//   2) Service key (x-service-key = SUPABASE_SERVICE_ROLE_KEY) → cron / fan-out global.
+//   2) Service key (x-service-key = CRON_SECRET, ou SUPABASE_SERVICE_ROLE_KEY
+//      como legado) → cron / fan-out global.
 //
 // Fluxo:
 //   - Para cada (user_id, lottery_id) com enabled=true:
@@ -12,6 +13,7 @@
 //     - Chama send-push (service-role) com os alertas ativos daquele usuário
 //     - Atualiza last_concurso
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { isServiceRequest, serviceCallKey } from "../_shared/service-auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -218,7 +220,7 @@ async function firePush(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-service-key": serviceRole,
+        "x-service-key": serviceCallKey(),
         Authorization: `Bearer ${serviceRole}`,
       },
       body: JSON.stringify({
@@ -251,8 +253,7 @@ Deno.serve(async (req) => {
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
     const admin = createClient(supabaseUrl, serviceRole);
 
-    const serviceKeyHeader = req.headers.get("x-service-key");
-    const isServiceCall = serviceKeyHeader && serviceKeyHeader === serviceRole;
+    const isServiceCall = isServiceRequest(req);
 
     // Identifica usuários alvo
     let scopedUserId: string | null = null;

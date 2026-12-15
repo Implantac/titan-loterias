@@ -3,9 +3,11 @@
 //   1) Chama alerts-scan (fan-out global) — dispara triggers estatísticos
 //   2) Chama notify-bet-results para o último concurso — notifica apostadores premiados
 //
-// Autenticação: apenas service-role (x-service-key = SUPABASE_SERVICE_ROLE_KEY).
+// Autenticação: apenas chamador de serviço (x-service-key = CRON_SECRET, ou
+// SUPABASE_SERVICE_ROLE_KEY como legado). Ver `_shared/service-auth.ts`.
 // Uso: chamado por cron ou pelo próprio sync-lottery-draws ao final.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { isServiceRequest, serviceCallKey } from "../_shared/service-auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -35,7 +37,7 @@ async function callFn(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-service-key": serviceRole,
+        "x-service-key": serviceCallKey(),
         Authorization: `Bearer ${serviceRole}`,
       },
       body: JSON.stringify(body),
@@ -56,8 +58,7 @@ Deno.serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceRole = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-    const key = req.headers.get("x-service-key");
-    if (!key || key !== serviceRole) {
+    if (!isServiceRequest(req)) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

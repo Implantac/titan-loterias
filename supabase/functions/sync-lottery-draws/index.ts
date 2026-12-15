@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserAuth } from "../_shared/auth.ts";
+import { isServiceRequest, serviceCallKey } from "../_shared/service-auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -104,15 +105,11 @@ serve(async (req) => {
   try {
     // Duas formas de invocar:
     //   1) Usuário logado (JWT) — sync manual disparado pela interface.
-    //   2) x-service-key = SUPABASE_SERVICE_ROLE_KEY — chamado pelo pg_cron.
+    //   2) x-service-key = CRON_SECRET (preferido) ou SUPABASE_SERVICE_ROLE_KEY
+    //      (legado) — chamado pelo pg_cron. Ver `_shared/service-auth.ts`.
     // Sem o caminho (2) a sincronização só acontecia quando alguém abria o app,
     // e a base ficava 2-3 concursos atrasada em todas as modalidades.
-    const serviceKeyHeader = req.headers.get("x-service-key");
-    const serviceRoleEnv = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-    const isServiceCall =
-      !!serviceKeyHeader && !!serviceRoleEnv && serviceKeyHeader === serviceRoleEnv;
-
-    if (!isServiceCall) {
+    if (!isServiceRequest(req)) {
       const auth = await requireUserAuth(req);
       if (auth instanceof Response) return auth;
     }
@@ -326,7 +323,7 @@ serve(async (req) => {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "x-service-key": serviceRole,
+            "x-service-key": serviceCallKey(),
             Authorization: `Bearer ${serviceRole}`,
           },
           body: JSON.stringify({ lotteries: lotteriesWithNew }),

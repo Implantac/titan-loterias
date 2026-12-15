@@ -10,6 +10,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { SIMPLE_RESULT_RULES, isSimpleResultLottery, countSavedGameMatches } from "../_shared/result-comparison.ts";
+import { isServiceRequest, serviceCallKey } from "../_shared/service-auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -32,7 +33,7 @@ async function firePush(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-service-key": serviceRole,
+        "x-service-key": serviceCallKey(),
         Authorization: `Bearer ${serviceRole}`,
       },
       body: JSON.stringify({
@@ -72,8 +73,7 @@ Deno.serve(async (req) => {
     }
 
     // Determina escopo (self vs service)
-    const serviceKeyHeader = req.headers.get("x-service-key");
-    const isService = serviceKeyHeader && serviceKeyHeader === serviceRole;
+    const isService = isServiceRequest(req);
     let scopedUserId: string | null = null;
 
     if (!isService) {

@@ -4,6 +4,7 @@
 // users about a draw that may not be scheduled. Keep the service-key gate so
 // public callers cannot probe or trigger future versions of this endpoint.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { isServiceRequest } from "../_shared/service-auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -13,8 +14,7 @@ const corsHeaders = {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-  if (req.method !== "POST" || !Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ||
-      req.headers.get("x-service-key") !== Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")) {
+  if (req.method !== "POST" || !isServiceRequest(req)) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: corsHeaders });
   }
   // Scheduled invocations succeed without sending anything; there is no

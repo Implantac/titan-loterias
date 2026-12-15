@@ -66,7 +66,7 @@ Os IDs de produto/preço do Stripe têm fallback em
 | `npm run dev` | Servidor de desenvolvimento |
 | `npm run build` | Build de produção (com heap elevado — ver abaixo) |
 | `npm run preview` | Serve o build localmente |
-| `npm test` | Vitest (77 arquivos, 306 testes) |
+| `npm test` | Vitest (78 arquivos, 318 testes) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint 9 (flat config) |
 | `npm run test:e2e` | Playwright contra a URL publicada |
