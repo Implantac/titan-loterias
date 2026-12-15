@@ -34,3 +34,31 @@ export function hashStringToSeed(str: string): number {
 }
 
 
+
+/**
+ * Embaralha um array **no lugar** com Fisher-Yates (cada permutação tem a mesma
+ * probabilidade).
+ *
+ * Não use `.sort(() => Math.random() - 0.5)`: além de enviesado, ele viola o
+ * contrato do comparador — a especificação não garante que os elementos sejam
+ * realmente comparados, e a V8 pode deixá-los sem mover. O resultado é que a
+ * mesma chamada pode devolver ordens diferentes conforme o motor e o tamanho do
+ * array.
+ *
+ * `rand` recebe um gerador `() => número em [0,1)`, então o chamador pode passar
+ * `createXorshift32(seed).next` para obter saída reproduzível.
+ */
+export function shuffleInPlace<T>(items: T[], rand: () => number = Math.random): T[] {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    const tmp = items[i];
+    items[i] = items[j];
+    items[j] = tmp;
+  }
+  return items;
+}
+
+/** Versão de `shuffleInPlace` que não altera o array de entrada. */
+export function shuffled<T>(items: readonly T[], rand: () => number = Math.random): T[] {
+  return shuffleInPlace([...items], rand);
+}
