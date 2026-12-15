@@ -15,6 +15,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { isServiceRequest, serviceCallKey } from "../_shared/service-auth.ts";
 import { corsFor } from "../_shared/cors.ts";
+import { LOTTERY_UNIVERSE } from "../_shared/lottery-universe.ts";
+import { isPushDelivered, shouldAdvanceCursor } from "../_shared/alert-delivery.ts";
 
 /** Headers aceitos por esta função (preservados do literal original). */
 const ALLOW_HEADERS =
@@ -41,14 +43,6 @@ type Draw = {
 
 // Apenas universos 1..N de dezenas simples; Lotomania (00..99) e Super Sete
 // (colunas posicionais) exigem modelos distintos e ficam fora desta análise.
-const LOTTERY_UNIVERSE: Record<string, { total: number; pick: number; name: string }> = {
-  megasena: { total: 60, pick: 6, name: "Mega-Sena" },
-  lotofacil: { total: 25, pick: 15, name: "Lotofácil" },
-  quina: { total: 80, pick: 5, name: "Quina" },
-  duplasena: { total: 50, pick: 6, name: "Dupla Sena" },
-  timemania: { total: 80, pick: 7, name: "Timemania" },
-  diadesorte: { total: 31, pick: 7, name: "Dia de Sorte" },
-};
 
 type Alert = {
   category: "results" | "system" | "draws";
@@ -240,7 +234,7 @@ async function firePush(
       return false;
     }
     const result = await res.json().catch(() => null);
-    return typeof result?.sent === "number" && result.sent > 0;
+    return isPushDelivered(res.ok, result);
   } catch (e) {
     console.warn("[alerts-scan] push error", e);
     return false;
@@ -330,12 +324,13 @@ Deno.serve(async (req) => {
       );
 
       if (newestConcurso > (cfg.last_concurso ?? 0)) {
-        let allDelivered = true;
+        const deliveries: boolean[] = [];
         for (const alert of alerts) {
           const delivered = await firePush(supabaseUrl, serviceRole, cfg.user_id, alert);
+          deliveries.push(delivered);
           if (delivered) totalAlerts++;
-          else allDelivered = false;
         }
+        const allDelivered = shouldAdvanceCursor(deliveries);
         // Avoid permanently marking a draw as notified when delivery failed.
         // No subscriptions means the user cannot receive pushes; leave cursor
         // unchanged so enabling push later can still trigger the newest draw.

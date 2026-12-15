@@ -4,6 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { requireUserAuth, CORS_ALLOW_HEADERS } from "../_shared/auth.ts";
 import { corsFor } from "../_shared/cors.ts";
 import { allowedOrigin } from "../_shared/billing.ts";
+import { customerIdFromProfile } from "../_shared/billing-customer.ts";
 
 /** CORS por requisição — ver `_shared/cors.ts`. */
 const cors = (req?: Request | null) => corsFor(req ?? null, CORS_ALLOW_HEADERS);
@@ -32,14 +33,15 @@ serve(async (req) => {
     const { data: profile, error: profileError } = await admin.from("profiles")
       .select("stripe_customer_id").eq("id", auth.userId).single();
     if (profileError) throw new Error("Billing binding unavailable");
-    if (!profile?.stripe_customer_id) {
+    const customerId = customerIdFromProfile(profile);
+    if (!customerId) {
       return new Response(JSON.stringify({ error: "Conta de pagamento não vinculada. Contate o suporte." }), {
         status: 409, headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
 
     const portalSession = await stripe.billingPortal.sessions.create({
-      customer: profile.stripe_customer_id,
+      customer: customerId,
       return_url: `${allowedOrigin(req.headers.get("origin"))}/planos`,
     });
 

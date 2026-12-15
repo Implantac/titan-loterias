@@ -3,10 +3,25 @@ import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { requireUserAuth, CORS_ALLOW_HEADERS } from "../_shared/auth.ts";
 import { corsFor } from "../_shared/cors.ts";
-import { PRODUCT_TO_PLAN, LIFETIME_PRICE_ID } from "../_shared/billing.ts";
+import { PRODUCT_TO_PLAN, LIFETIME_PRICE_ID, PLAN_RANK } from "../_shared/billing.ts";
+import { customerIdFromProfile } from "../_shared/billing-customer.ts";
+import {
+  bestActiveSubscription,
+  resolveCustomerPlan,
+  isPaidOneTimeCheckout,
+  lineItemsContainLifetime,
+  type BillingCatalog,
+} from "../_shared/plan-detection.ts";
 
 /** CORS por requisição — ver `_shared/cors.ts`. */
 const cors = (req?: Request | null) => corsFor(req ?? null, CORS_ALLOW_HEADERS);
+
+/** Catálogo do Stripe injetado na detecção de plano (ver `_shared/plan-detection.ts`). */
+const BILLING_CATALOG: BillingCatalog = {
+  productToPlan: PRODUCT_TO_PLAN,
+  planRank: PLAN_RANK,
+  lifetimePriceId: LIFETIME_PRICE_ID,
+};
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -45,7 +60,8 @@ serve(async (req) => {
     const { data: profile, error: profileError } = await supabaseClient.from("profiles")
       .select("stripe_customer_id").eq("id", auth.userId).single();
     if (profileError || !profile) throw new Error("Billing binding unavailable");
-    if (!profile.stripe_customer_id) {
+    const customerId = customerIdFromProfile(profile);
+    if (!customerId) {
       if (auth.plan !== "free") {
         return new Response(JSON.stringify({ error: "Conta de pagamento não vinculada. Contate o suporte." }), {
           status: 409, headers: { ...cors(req), "Content-Type": "application/json" },
@@ -55,45 +71,37 @@ serve(async (req) => {
         headers: { ...cors(req), "Content-Type": "application/json" },
       });
     }
-    const customerId = profile.stripe_customer_id;
     const subscriptions = await stripe.subscriptions.list({
       customer: customerId,
       status: "active",
       limit: 10,
     });
 
-    let detectedPlan = "free";
-    let subscriptionEnd: string | null = null;
+    const { subscription: chosenSub } = bestActiveSubscription(
+      subscriptions.data,
+      BILLING_CATALOG,
+    );
+    const subscriptionEnd: string | null = chosenSub?.current_period_end
+      ? new Date(chosenSub.current_period_end * 1000).toISOString()
+      : null;
 
-    if (subscriptions.data.length > 0) {
-      for (const sub of subscriptions.data) {
-        const productId = sub.items.data[0].price.product as string;
-        const plan = PRODUCT_TO_PLAN[productId];
-        if (plan === "professional" || (plan === "premium" && detectedPlan === "free")) {
-          detectedPlan = plan;
-          subscriptionEnd = new Date(sub.current_period_end * 1000).toISOString();
-        }
-      }
-    }
-
-    if (detectedPlan !== "lifetime") {
-      const sessions = await stripe.checkout.sessions.list({
-        customer: customerId,
-        limit: 100,
-      });
-      for (const session of sessions.data) {
-        if (session.payment_status === "paid" && session.mode === "payment") {
+    // Só pula a varredura quando o plano já é vitalício: ter assinatura
+    // profissional ativa NÃO pode esconder um vitalício já pago.
+    const detectedPlan = await resolveCustomerPlan(subscriptions.data, {
+      catalog: BILLING_CATALOG,
+      scanForLifetimePurchase: async () => {
+        const sessions = await stripe.checkout.sessions.list({
+          customer: customerId,
+          limit: 100,
+        });
+        for (const session of sessions.data) {
+          if (!isPaidOneTimeCheckout(session)) continue;
           const lineItems = await stripe.checkout.sessions.listLineItems(session.id);
-          for (const item of lineItems.data) {
-            if (item.price?.id === LIFETIME_PRICE_ID) {
-              detectedPlan = "lifetime";
-              break;
-            }
-          }
+          if (lineItemsContainLifetime(lineItems.data, LIFETIME_PRICE_ID)) return true;
         }
-        if (detectedPlan === "lifetime") break;
-      }
-    }
+        return false;
+      },
+    });
 
     const { error: updateError } = await supabaseClient.from("profiles")
       .update({ plan: detectedPlan }).eq("id", auth.userId);

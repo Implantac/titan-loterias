@@ -9,7 +9,8 @@
 // A tag identifica a comparação; não é recibo ou controle de entrega financeira.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { SIMPLE_RESULT_RULES, isSimpleResultLottery, countSavedGameMatches } from "../_shared/result-comparison.ts";
+import { SIMPLE_RESULT_RULES, isSimpleResultLottery } from "../_shared/result-comparison.ts";
+import { aggregateBetResults } from "../_shared/bet-result-summary.ts";
 import { isServiceRequest, serviceCallKey } from "../_shared/service-auth.ts";
 import { corsFor } from "../_shared/cors.ts";
 
@@ -150,40 +151,13 @@ Deno.serve(async (req) => {
     const alertMin = info.alertMin;
 
     // Agrupa por usuário apenas para comparação e push; não grava ROI.
-    const byUser = new Map<string, { 
-      hits: number; 
-      best: number; 
-      totalWinners: number; 
-      games: number; 
-      bestLabel?: string;
-      betIds: string[];
-    }>();
-
-    let validCount = 0;
-    for (const bet of bets) {
-      const hits = countSavedGameMatches(lotteryId, bet.numbers, draw.numbers);
-      if (hits === null) continue;
-
-      const entry = byUser.get(bet.user_id) || { 
-        hits: 0, 
-        best: 0, 
-        totalWinners: 0, 
-        games: 0, 
-        betIds: [] 
-      };
-      
-      entry.games += 1;
-      entry.betIds.push(bet.id);
-      
-      if (hits > entry.best) {
-        entry.best = hits;
-        entry.bestLabel = bet.label || undefined;
-      }
-      
-      if (hits >= alertMin) entry.totalWinners += 1;
-      
-      byUser.set(bet.user_id, entry);
-    }
+    // Jogos salvos não comprovam apostas, despesas nem prêmios recebidos.
+    const { validCount, byUser } = aggregateBetResults(
+      lotteryId,
+      bets,
+      draw.numbers,
+      alertMin,
+    );
 
     let pushed = 0;
 

@@ -4,6 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { requireUserAuth, CORS_ALLOW_HEADERS } from "../_shared/auth.ts";
 import { corsFor } from "../_shared/cors.ts";
 import { PLAN_PRICES, allowedOrigin } from "../_shared/billing.ts";
+import { customerIdFromProfile, needsCustomerCreation, isBindingConfirmed } from "../_shared/billing-customer.ts";
 
 /** CORS por requisição — ver `_shared/cors.ts`. */
 const cors = (req?: Request | null) => corsFor(req ?? null, CORS_ALLOW_HEADERS);
@@ -47,17 +48,20 @@ serve(async (req) => {
     const { data: profile, error: profileError } = await admin.from("profiles")
       .select("stripe_customer_id").eq("id", auth.userId).single();
     if (profileError || !profile) throw new Error("Billing binding unavailable");
-    let customerId: string = profile.stripe_customer_id;
-    if (!customerId) {
+    let customerId = customerIdFromProfile(profile);
+    if (needsCustomerCreation(profile)) {
+      // O e-mail entra apenas como ATRIBUTO do cliente novo; nunca como busca.
       const customer = await stripe.customers.create({ email: auth.email, metadata: { user_id: auth.userId } },
         { idempotencyKey: `titan-customer-${auth.userId}` });
       const { data: bound, error: bindError } = await admin.from("profiles")
         .update({ stripe_customer_id: customer.id }).eq("id", auth.userId)
         .is("stripe_customer_id", null).select("stripe_customer_id").single();
-      if (bindError || bound?.stripe_customer_id !== customer.id)
+      // O update condicional pode afetar zero linhas sem erro: confirme o vínculo.
+      if (bindError || !isBindingConfirmed(bound?.stripe_customer_id, customer.id))
         throw new Error("Could not bind Stripe customer to account");
       customerId = customer.id;
     }
+    if (!customerId) throw new Error("Could not bind Stripe customer to account");
 
     const session = await stripe.checkout.sessions.create({
       customer: customerId,

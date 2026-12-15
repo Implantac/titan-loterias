@@ -4,6 +4,13 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { PRODUCT_TO_PLAN, LIFETIME_PRICE_ID, PLAN_RANK } from "../_shared/billing.ts";
+import {
+  resolveCustomerPlan,
+  isPaidOneTimeCheckout,
+  lineItemsContainLifetime,
+  type BillingCatalog,
+  type DetectedPlan,
+} from "../_shared/plan-detection.ts";
 import { corsFor } from "../_shared/cors.ts";
 
 /** Headers aceitos por esta função (preservados do literal original). */
@@ -28,34 +35,30 @@ const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const stripe = stripeKey ? new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" }) : null;
 const admin = createClient(supabaseUrl, supabaseServiceKey, { auth: { persistSession: false } });
 
-async function computePlanForCustomer(customerId: string): Promise<"free" | "premium" | "professional" | "lifetime"> {
+const BILLING_CATALOG: BillingCatalog = {
+  productToPlan: PRODUCT_TO_PLAN,
+  planRank: PLAN_RANK,
+  lifetimePriceId: LIFETIME_PRICE_ID,
+};
+
+async function computePlanForCustomer(customerId: string): Promise<DetectedPlan> {
   if (!stripe) return "free";
 
-  let detected: "free" | "premium" | "professional" | "lifetime" = "free";
-
-  // Active subscriptions → highest ranked plan
   const subs = await stripe.subscriptions.list({ customer: customerId, status: "active", limit: 10 });
-  for (const sub of subs.data) {
-    const productId = sub.items.data[0]?.price.product as string | undefined;
-    if (!productId) continue;
-    const plan = PRODUCT_TO_PLAN[productId];
-    if (plan && PLAN_RANK[plan] > PLAN_RANK[detected]) detected = plan;
-  }
 
-  // Lifetime one-time purchases
-  if (detected !== "lifetime") {
-    const sessions = await stripe.checkout.sessions.list({ customer: customerId, limit: 100 });
-    for (const session of sessions.data) {
-      if (session.payment_status !== "paid" || session.mode !== "payment") continue;
-      const items = await stripe.checkout.sessions.listLineItems(session.id);
-      if (items.data.some((li) => li.price?.id === LIFETIME_PRICE_ID)) {
-        detected = "lifetime";
-        break;
+  return resolveCustomerPlan(subs.data, {
+    catalog: BILLING_CATALOG,
+    scanForLifetimePurchase: async () => {
+      const sessions = await stripe!.checkout.sessions.list({ customer: customerId, limit: 100 });
+      for (const session of sessions.data) {
+        // Sessão não paga ou de assinatura nunca conta como compra vitalícia.
+        if (!isPaidOneTimeCheckout(session)) continue;
+        const items = await stripe!.checkout.sessions.listLineItems(session.id);
+        if (lineItemsContainLifetime(items.data, LIFETIME_PRICE_ID)) return true;
       }
-    }
-  }
-
-  return detected;
+      return false;
+    },
+  });
 }
 
 /** A Stripe customer must already be bound to exactly one authenticated profile. */
