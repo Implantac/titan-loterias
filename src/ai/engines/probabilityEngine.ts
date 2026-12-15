@@ -140,7 +140,7 @@ export function stressTestGame(
 
   // 3. Structural diversity
   const sorted = [...game].sort((a, b) => a - b);
-  const gaps = [];
+  const gaps: number[] = [];
   for (let i = 1; i < sorted.length; i++) gaps.push(sorted[i] - sorted[i - 1]);
   const avgGap = gaps.reduce((a, b) => a + b, 0) / gaps.length;
   const idealGap = (rules.totalNumbers - 1) / (game.length - 1);

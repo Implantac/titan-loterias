@@ -2,7 +2,7 @@ export function downloadCSV(data: any[], filename: string) {
   if (data.length === 0) return;
   
   const headers = Object.keys(data[0]);
-  const csvRows = [];
+  const csvRows: string[] = [];
   
   // Header row
   csvRows.push(headers.join(','));

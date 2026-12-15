@@ -37,7 +37,7 @@ export function NotificationsPanel() {
     }
   };
 
-  const handleAction = (url?: string) => {
+  const handleAction = (url?: string | null) => {
     if (url) {
       window.location.href = url;
     }

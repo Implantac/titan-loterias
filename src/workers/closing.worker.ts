@@ -7,7 +7,7 @@
 // Importa direto dos módulos concretos (não do barrel) para evitar arrastar
 // dependências de browser (ex.: cliente do backend que usa localStorage) para o worker.
 import { generateClosing } from "@/engine/closing/core/ClosingEngine";
-import type { ClosingRequest, ClosingStrategy } from "@/engine/closing/core/types";
+import type { ClosingRequest, ClosingResult, ClosingStrategy } from "@/engine/closing/core/types";
 
 type InMsg =
   | { type: "generate"; id: string; request: ClosingRequest }
@@ -24,7 +24,7 @@ self.addEventListener("message", async (e: MessageEvent<InMsg>) => {
       post({ id: msg.id, type: "progress", stage: "done", current: 1, total: 1 });
       post({ id: msg.id, type: "done", ok: true, result });
     } else if (msg.type === "compare") {
-      const results = [];
+      const results: ClosingResult[] = [];
       const total = msg.strategies.length;
       for (let i = 0; i < total; i++) {
         const s = msg.strategies[i];

@@ -37,7 +37,9 @@ export function ClosingROISimulatorPanel({ result }: Props) {
     });
   }, [ran, config.id, result, drawsWithPrizes, windowSize]);
 
-  const positive = sim && sim.roiPercent >= 0;
+  // Boolean explícito: `sim && ...` produzia `boolean | null`, e o card de
+  // estatística só aceita `highlight?: boolean`.
+  const positive = (sim?.roiPercent ?? 0) >= 0;
 
   return (
     <Card>

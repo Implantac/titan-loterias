@@ -22,7 +22,7 @@ export function BetGenerator({ stats, config, onSaveBet }: Props) {
   const generate = (count: number) => {
     setGenerating(true);
     setTimeout(() => {
-      const newBets = [];
+      const newBets: Array<{ numbers: number[]; quality: ReturnType<typeof evaluateBetQuality> }> = [];
       for (let i = 0; i < count; i++) {
         const numbers = generateSmartBet(stats, config.pick);
         const quality = evaluateBetQuality(numbers, stats, config, draws);

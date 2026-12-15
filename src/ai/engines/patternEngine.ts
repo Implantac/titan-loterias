@@ -95,7 +95,7 @@ export function computePatternProfile(
   }
 
   // Dispersal
-  const gaps = [];
+  const gaps: number[] = [];
   for (let i = 1; i < sorted.length; i++) gaps.push(sorted[i] - sorted[i - 1]);
   const avgGap = gaps.length > 0 ? gaps.reduce((a, b) => a + b, 0) / gaps.length : 1;
   const idealGap = (rules.totalNumbers - 1) / (rules.pick - 1);

@@ -6,6 +6,7 @@
  */
 
 import { NumberStats } from "@/engine/stats/statistics";
+import { shuffled } from "@/ai/core/rng";
 import { LotteryConfig, DrawResult } from "@/data/lotteries";
 import type {
   AutonomousReport,
@@ -218,15 +219,17 @@ export function generatePatternAnalysis(
       .map((f) => `**${String(f.number).padStart(2, "0")}** (momentum: ${f.momentum.toFixed(1)})`)
       .join(", ") + `\n\n`;
   }
-  if (report.cooccurrenceMatrix?.length > 0) {
+  const cooccurrenceMatrix = report.cooccurrenceMatrix ?? [];
+  if (cooccurrenceMatrix.length > 0) {
     md += `### 🔗 Pares Frequentes\n`;
-    report.cooccurrenceMatrix.slice(0, 8).forEach((c) => {
+    cooccurrenceMatrix.slice(0, 8).forEach((c) => {
       md += `- **(${String(c.num1).padStart(2, "0")}, ${String(c.num2).padStart(2, "0")})**: ${c.count}x (lift: ${c.lift?.toFixed(2) || "N/A"})\n`;
     });
     md += `\n`;
   }
-  if (report.cycleDetection?.length > 0) {
-    const overdue = report.cycleDetection.filter((c) => c.status === "overdue");
+  const cycleDetection = report.cycleDetection ?? [];
+  if (cycleDetection.length > 0) {
+    const overdue = cycleDetection.filter((c) => c.status === "overdue");
     if (overdue.length > 0) {
       md += `### ⏰ Dezenas Atrasadas (Overdue)\n`;
       md += overdue
@@ -766,10 +769,9 @@ export function generateNativeBets(
     }));
 
     if (profile.topBias < 0.4) {
-      const extras = allNums
-        .filter((n) => !pool.find((p) => p.number === n))
-        .sort(() => Math.random() - 0.5)
-        .slice(0, Math.floor(config.pick * 0.3));
+      const extras = shuffled(
+        allNums.filter((n) => !pool.find((p) => p.number === n)),
+      ).slice(0, Math.floor(config.pick * 0.3));
       extras.forEach((n) => pool.push({ number: n, weight: 2 }));
     }
 

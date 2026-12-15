@@ -35,7 +35,7 @@ export function exportToPdf(options: ExportOptions): void {
     ).join("");
 
   const rows = bets.map((bet, i) => {
-    const meta = [];
+    const meta: string[] = [];
     if (bet.strategy) meta.push(escapeHtml(bet.strategy));
     if (bet.grade) meta.push(`<strong>${bet.grade}</strong>`);
     if (bet.score != null) meta.push(`${bet.score}pts`);

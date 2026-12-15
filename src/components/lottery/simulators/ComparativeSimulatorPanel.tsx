@@ -122,7 +122,7 @@ export function ComparativeSimulatorPanel({ stats, config, draws }: Props) {
         const consistency = avgHits > 0 ? Math.max(0, Math.min(100, Math.round((1 - Math.sqrt(variance) / avgHits) * 100))) : 0;
 
         // AI Analysis injection
-        const reasons = [];
+        const reasons: string[] = [];
         if (avgHits > config.pick * 0.5) reasons.push("Desempenho histórico acima da média");
         if (consistency > 70) reasons.push("Alta consistência de resultados");
         if (bestHit >= config.pick - 2) reasons.push("Potencial de premiação máxima detectado");

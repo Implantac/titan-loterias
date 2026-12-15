@@ -96,7 +96,7 @@ export function getDefaultExtremeConfig(config: LotteryConfig, draws: DrawResult
   // Compute repeat range from history (wider tolerance)
   let repMin = 0, repMax = config.pick;
   if (draws.length > 1) {
-    const reps = [];
+    const reps: number[] = [];
     for (let i = 0; i < Math.min(200, draws.length - 1); i++) {
       const rep = draws[i].numbers.filter(n => draws[i + 1].numbers.includes(n)).length;
       reps.push(rep);
