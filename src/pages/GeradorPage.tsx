@@ -425,6 +425,8 @@ const GeradorPageForLottery = () => {
                           <Button
                             variant="outline"
                             size="icon"
+                            title="Salvar jogo"
+                            aria-label="Salvar jogo"
                             disabled={!isValidSimpleBolaoGame(res.numbers, config)}
                             onClick={() => {
                               void saveBet({ numbers: res.numbers, strategy: res.strategy, score: res.score, grade: res.grade });

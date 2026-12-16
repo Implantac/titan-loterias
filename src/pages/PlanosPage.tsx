@@ -37,8 +37,13 @@ export default function PlanosPage() {
       }
       if (outcome.kind === "already-active") toast.info(outcome.message);
       else toast.error(outcome.message);
-    } catch (e: any) {
-      toast.error("Erro ao iniciar checkout: " + (e.message || "Tente novamente"));
+    } catch (e: unknown) {
+      // O texto cru do provedor ("Edge Function returned a non-2xx status code")
+      // não orienta ninguém; fica no console e o usuário vê o que fazer.
+      console.error("Checkout error:", e);
+      toast.error("Não foi possível iniciar o pagamento", {
+        description: "Nenhuma compra foi iniciada. Tente novamente em instantes ou fale com o suporte.",
+      });
     } finally {
       setLoadingPlan(null);
     }
@@ -48,7 +53,22 @@ export default function PlanosPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 md:px-6 pt-6 pb-20">
-      {(interest === "annual" || interest === "lifetime") && <p className="rounded-lg border border-primary/30 p-3 text-sm text-muted-foreground" role="status">Você veio para avaliar o {interest === "annual" ? "plano anual com renovação automática" : "acesso vitalício de pagamento único"}. Confira as condições abaixo antes de escolher; nenhuma compra foi iniciada.</p>}
+      {(interest === "annual" || interest === "lifetime") && (
+        <div className="rounded-lg border border-primary/30 p-3 text-sm text-muted-foreground space-y-2" role="status">
+          <p>
+            Você veio para avaliar o {interest === "annual" ? "plano anual com renovação automática" : "acesso vitalício de pagamento único"}. Confira as condições abaixo antes de escolher; nenhuma compra foi iniciada.
+          </p>
+          <Button
+            size="sm"
+            className="gap-2"
+            onClick={() => handleCheckout(interest)}
+            disabled={loadingPlan !== null}
+          >
+            {loadingPlan === interest ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
+            Continuar com este plano
+          </Button>
+        </div>
+      )}
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -15 }}

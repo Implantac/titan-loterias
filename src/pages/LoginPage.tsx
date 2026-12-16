@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Zap, Loader2, Mail, Lock, ArrowRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { mapAuthError } from "@/lib/authErrors";
 import { motion } from "framer-motion";
 
 // Only accept same-origin relative paths as post-login redirect targets.
@@ -50,7 +51,7 @@ export default function LoginPage() {
       console.error("Login error:", error);
       toast({ 
         title: "Erro ao entrar", 
-        description: error.message || "Verifique suas credenciais.", 
+        description: mapAuthError(error.message), 
         variant: "destructive" 
       });
     } finally {

@@ -9,6 +9,25 @@ const NotFound = () => {
 
   useEffect(() => {
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);
+    // A SPA responde HTTP 200 para rotas inexistentes; título e noindex evitam
+    // que buscadores indexem a página de erro com o título da landing.
+    document.title = "404 · Página não encontrada — Titan Loterias";
+    const existente = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    const conteudoAnterior = existente?.content;
+    if (!existente) {
+      const meta = document.createElement("meta");
+      meta.name = "robots";
+      meta.content = "noindex, nofollow";
+      document.head.appendChild(meta);
+    } else {
+      existente.content = "noindex, nofollow";
+    }
+    return () => {
+      const meta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+      if (!meta) return;
+      if (conteudoAnterior === undefined) meta.remove();
+      else meta.content = conteudoAnterior;
+    };
   }, [location.pathname]);
 
   return (

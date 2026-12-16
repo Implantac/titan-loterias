@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Zap, Loader2, Mail, Lock, User, ArrowRight, Phone } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { mapAuthError } from "@/lib/authErrors";
 import { motion } from "framer-motion";
 
 function safeNext(raw: string | null): string {
@@ -22,6 +23,7 @@ export default function SignupPage() {
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [aceiteTermos, setAceiteTermos] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
   const [urlParams] = useSearchParams();
@@ -39,13 +41,17 @@ export default function SignupPage() {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!aceiteTermos) {
+      toast({ title: "Aceite os termos", description: "Para criar a conta, leia e aceite os Termos de Uso e a Política de Privacidade.", variant: "destructive" });
+      return;
+    }
     const cleanPhone = phone.replace(/\D/g, "");
     if (cleanPhone.length < 10 || cleanPhone.length > 11) {
       toast({ title: "Telefone inválido", description: "Informe um número com DDD (10 ou 11 dígitos).", variant: "destructive" });
       return;
     }
-    if (password.length < 6) {
-      toast({ title: "Senha fraca", description: "A senha deve ter no mínimo 6 caracteres.", variant: "destructive" });
+    if (password.length < 8) {
+      toast({ title: "Senha fraca", description: "A senha deve ter no mínimo 8 caracteres.", variant: "destructive" });
       return;
     }
 
@@ -81,7 +87,7 @@ export default function SignupPage() {
     setLoading(false);
 
     if (error) {
-      toast({ title: "Erro ao cadastrar", description: error.message, variant: "destructive" });
+      toast({ title: "Erro ao cadastrar", description: mapAuthError(error.message), variant: "destructive" });
     } else {
       // Se o auto-confirm estiver ligado ou não for necessária confirmação, 
       // o Supabase pode retornar uma sessão imediatamente.
@@ -139,6 +145,7 @@ export default function SignupPage() {
               initial={{ scale: 0.9 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+              className="mx-auto"
             >
               <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto overflow-hidden border-2 border-primary/40 shadow-xl shadow-primary/20">
                 <img src="/logo.png" alt="Titan Loterias" className="w-full h-full object-cover" />
@@ -216,13 +223,31 @@ export default function SignupPage() {
                   <Input
                     id="password"
                     type="password"
-                    placeholder="Mínimo 6 caracteres"
+                    placeholder="Mínimo 8 caracteres"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="pl-10"
+                    minLength={8}
                     required
                   />
                 </div>
+                <p className="text-xs text-muted-foreground">Mínimo de 8 caracteres.</p>
+              </div>
+              <div className="flex items-start gap-2 pt-1">
+                <input
+                  id="aceite-termos"
+                  type="checkbox"
+                  checked={aceiteTermos}
+                  onChange={(e) => setAceiteTermos(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-input accent-primary"
+                  required
+                />
+                <Label htmlFor="aceite-termos" className="text-xs font-normal text-muted-foreground leading-snug">
+                  Li e concordo com os{" "}
+                  <Link to="/termos" target="_blank" className="text-primary underline underline-offset-2">Termos de Uso</Link>
+                  {" "}e com a{" "}
+                  <Link to="/privacidade" target="_blank" className="text-primary underline underline-offset-2">Política de Privacidade</Link>.
+                </Label>
               </div>
             </CardContent>
             <CardFooter className="flex flex-col gap-3 pt-2">
