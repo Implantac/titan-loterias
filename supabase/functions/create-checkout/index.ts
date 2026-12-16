@@ -77,8 +77,23 @@ serve(async (req) => {
       status: 200,
     });
   } catch (error) {
+    const raw = error instanceof Error ? error.message : String(error);
     console.error("create-checkout error:", error);
-    return new Response(JSON.stringify({ error: "Unable to create checkout session" }), {
+    // Diagnóstico observável sem dashboard: o chamador autenticado recebe o
+    // motivo mapeado na própria resposta (o front mostra a mensagem amigável;
+    // `detail` serve para diagnóstico). Nenhum segredo compõe essas mensagens —
+    // o Stripe nunca devolve a chave em erro, e IDs de preço não são sensíveis.
+    const mapeado =
+      raw.includes("Invalid API Key") || raw.includes("authenticator")
+        ? "Configuração de pagamento inválida: STRIPE_SECRET_KEY ausente ou incorreta no servidor."
+        : raw.includes("No such price")
+          ? "Preço não encontrado na conta Stripe do servidor (price_id inválido para o modo ativo)."
+          : raw.includes("Billing binding unavailable") || raw.includes("bind Stripe")
+            ? "Não foi possível vincular o cliente de cobrança à conta. Tente novamente."
+            : raw.includes("Invalid plan")
+              ? "Plano inválido para compra."
+              : "Unable to create checkout session";
+    return new Response(JSON.stringify({ error: mapeado, detail: raw }), {
       headers: { ...cors(req), "Content-Type": "application/json" },
       status: 500,
     });
