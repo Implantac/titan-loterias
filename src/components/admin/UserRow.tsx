@@ -11,6 +11,12 @@ interface UserRowProps {
   isUpdating: boolean;
   onUpdatePlan: (userId: string, plan: string) => void;
   onUpdateRole: (userId: string, role: string) => void;
+  /**
+   * `super_admin` é o papel de topo: só outro super_admin pode concedê-lo. A
+   * trava de verdade está nas policies de `user_roles` (migração
+   * 20261216120300); aqui a opção some para não oferecer o que vai ser negado.
+   */
+  canPromoteToSuperAdmin?: boolean;
   onToggleBlock: (userId: string, blocked: boolean) => void;
   onViewDetails: (profile: Profile) => void;
   planLabels: Record<string, string>;
@@ -25,6 +31,7 @@ export function UserRow({
   isUpdating,
   onUpdatePlan,
   onUpdateRole,
+  canPromoteToSuperAdmin = false,
   onToggleBlock,
   onViewDetails,
   planLabels,
@@ -93,7 +100,11 @@ export function UserRow({
               <SelectItem value="user">Usuário</SelectItem>
               <SelectItem value="moderator">Moderador</SelectItem>
               <SelectItem value="admin">Admin</SelectItem>
-              <SelectItem value="super_admin">Super Admin</SelectItem>
+              {/* Mantém o item quando já é o papel da linha, senão o Select
+                  ficaria sem valor correspondente para exibir. */}
+              {(canPromoteToSuperAdmin || role === "super_admin") && (
+                <SelectItem value="super_admin">Super Admin</SelectItem>
+              )}
             </SelectContent>
           </Select>
           <Button

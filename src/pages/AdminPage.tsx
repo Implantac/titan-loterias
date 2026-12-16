@@ -463,6 +463,7 @@ export default function AdminPage() {
                           isUpdating={updating === p.id}
                           onUpdatePlan={updatePlan}
                           onUpdateRole={updateRole}
+                          canPromoteToSuperAdmin={isSuperAdmin}
                           onToggleBlock={toggleBlock}
                           onViewDetails={setDetailUser}
                           planLabels={PLAN_LABELS}
