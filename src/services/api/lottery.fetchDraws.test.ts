@@ -9,6 +9,8 @@ const state = {
   calls: [] as Array<{ from: number; to: number; withCount: boolean }>,
   inFlight: 0,
   maxInFlight: 0,
+  /** Quantas vezes a fila foi reiniciada do zero = rodadas sequenciais. */
+  rounds: 0,
   latencyMs: 20,
 };
 
@@ -20,6 +22,7 @@ vi.mock("@/integrations/supabase/client", () => {
       select: () => api,
       range: async (from: number, to: number) => {
         state.calls.push({ from, to, withCount: opts.withCount });
+        if (state.inFlight === 0) state.rounds += 1;
         state.inFlight += 1;
         state.maxInFlight = Math.max(state.maxInFlight, state.inFlight);
         await new Promise((r) => setTimeout(r, state.latencyMs));
@@ -52,6 +55,7 @@ beforeEach(() => {
   state.calls = [];
   state.inFlight = 0;
   state.maxInFlight = 0;
+  state.rounds = 0;
   state.latencyMs = 20;
 });
 
@@ -93,16 +97,20 @@ describe("fetchDraws — paginação", () => {
     expect(state.maxInFlight).toBeGreaterThan(1); // prova que é paralelo
   });
 
-  it("é mais rápido que a paginação sequencial equivalente", async () => {
+  it("não busca as 8 páginas uma de cada vez", async () => {
     state.rows = makeRows(7135);
     state.latencyMs = 30;
-    const t0 = Date.now();
     await fetchDraws("quina", 8000);
-    const elapsed = Date.now() - t0;
 
-    // 8 páginas: sequencial seria ~240ms; com 4 em voo, ~2 rodadas (~60-90ms).
+    // ANTES este teste media o tempo de parede (`elapsed < 200ms`) e era
+    // intermitente: numa máquina carregada a medição estourava mesmo com a
+    // paginação correta. Agora a propriedade é verificada de forma lógica:
+    // 8 páginas em no máximo 2 rodadas de paralelismo, com no máximo 4 em voo.
+    // Sequencial seria 8 rodadas.
     expect(state.calls).toHaveLength(8);
-    expect(elapsed).toBeLessThan(200);
+    expect(state.rounds).toBeLessThanOrEqual(2);
+    expect(state.maxInFlight).toBeLessThanOrEqual(4);
+    expect(state.maxInFlight).toBeGreaterThan(1);
   });
 
   it("pede o total (count exact) só na primeira página", async () => {
