@@ -4,6 +4,7 @@ import { requireUserAuth, CORS_ALLOW_HEADERS } from "../_shared/auth.ts";
 import { corsFor } from "../_shared/cors.ts";
 
 import { checkRateLimit, rateLimited, AI_RATE_LIMIT } from "../_shared/rate-limit.ts";
+import { buildProviderMessages } from "../_shared/chat-messages.ts";
 
 /** CORS por requisição — ver `_shared/cors.ts`. */
 const cors = (req?: Request | null) => corsFor(req ?? null, CORS_ALLOW_HEADERS);
@@ -182,10 +183,9 @@ DIRETRIZES DE RESPOSTA:
 - Nunca prometa vitória. Reforce: "loterias são jogos de azar — jogue com responsabilidade".`;
 
     // Loop de execução com tool calling (máx 4 rodadas)
-    const chatMessages: ChatMessage[] = [
-      { role: "system", content: systemPrompt },
-      ...messages.map((m) => ({ role: m.role, content: String(m.content ?? "") })),
-    ];
+    // O papel vem do cliente: `buildProviderMessages` descarta qualquer `system`
+    // para o prompt do servidor não ser substituído. Ver `_shared/chat-messages.ts`.
+    const chatMessages = buildProviderMessages(systemPrompt, messages);
 
     // Fase 1: loop não-stream para resolver tool calls (máx 4 rodadas)
     for (let round = 0; round < 4; round++) {
