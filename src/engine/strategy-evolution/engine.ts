@@ -359,7 +359,7 @@ export function runStrategyLab(
   const evalDraws = sortedDraws.slice(trainCount);
 
   // Compute stats ONLY from Train data to avoid future data leakage
-  const trainStats = computeFrequencyStats(trainDraws, config.numbers);
+  const trainStats = computeFrequencyStats([...trainDraws].reverse(), config.numbers);
 
   // Generate games and backtest each strategy on Eval data
   const results: { def: StrategyDefinition; metrics: StrategyMetrics; games: number[][] }[] = [];

@@ -8,6 +8,7 @@ import { customerIdFromProfile } from "../_shared/billing-customer.ts";
 import { persistOrThrow } from "../_shared/billing-guard.ts";
 import {
   bestActiveSubscription,
+  subscriptionEndIso,
   resolveCustomerPlan,
   isPaidOneTimeCheckout,
   lineItemsContainLifetime,
@@ -82,9 +83,7 @@ serve(async (req) => {
       subscriptions.data,
       BILLING_CATALOG,
     );
-    const subscriptionEnd: string | null = chosenSub?.current_period_end
-      ? new Date(chosenSub.current_period_end * 1000).toISOString()
-      : null;
+    const subscriptionEnd = subscriptionEndIso(chosenSub);
 
     // Só pula a varredura quando o plano já é vitalício: ter assinatura
     // profissional ativa NÃO pode esconder um vitalício já pago.

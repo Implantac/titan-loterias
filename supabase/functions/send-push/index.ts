@@ -9,6 +9,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 import { isServiceRequest } from "../_shared/service-auth.ts";
 import { corsFor } from "../_shared/cors.ts";
+import { isTrustedPushEndpoint } from "../_shared/push-endpoint.ts";
 
 /** Headers aceitos por esta função (preservados do literal original). */
 const ALLOW_HEADERS =
@@ -71,6 +72,11 @@ Deno.serve(async (req) => {
       targetUserId = data.claims.sub as string;
     }
 
+    if (!targetUserId) throw new Error("Missing notification owner");
+    const { data: profile, error: profileError } = await admin.from("profiles").select("blocked").eq("id", targetUserId).single();
+    if (profileError || !profile) throw new Error("Unable to verify notification account");
+    if (profile.blocked) return new Response(JSON.stringify({ error: "Conta suspensa" }), { status: 403, headers: { ...cors(req), "Content-Type": "application/json" } });
+
     const category = payload.category || "system";
     const notif = payload.test
       ? {
@@ -92,7 +98,7 @@ Deno.serve(async (req) => {
     const { data: subs, error: subsErr } = await admin
       .from("push_subscriptions")
       .select("id, endpoint, p256dh, auth, categories, enabled")
-      .eq("user_id", targetUserId!)
+      .eq("user_id", targetUserId)
       .eq("enabled", true);
 
     if (subsErr) throw subsErr;
@@ -104,7 +110,9 @@ Deno.serve(async (req) => {
 
     let sent = 0;
     let removed = 0;
+    let rejected = 0;
     for (const s of subs) {
+      if (!isTrustedPushEndpoint(s.endpoint)) { rejected++; continue; }
       const cats = (s.categories || {}) as Record<string, boolean>;
       if (cats[notif.category] === false) continue;
       try {
@@ -125,7 +133,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return new Response(JSON.stringify({ sent, removed, total: subs.length }), {
+    return new Response(JSON.stringify({ sent, removed, rejected, total: subs.length }), {
       headers: { ...cors(req), "Content-Type": "application/json" },
     });
   } catch (e: any) {

@@ -14,14 +14,23 @@ export default function ResetPasswordPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
+  const [checking, setChecking] = useState(true);
   const navigate = useNavigate();
   const { toast } = useToast();
 
   useEffect(() => {
-    const hash = window.location.hash;
-    if (hash.includes("type=recovery")) {
-      setReady(true);
-    }
+    let active = true;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (active && event === "PASSWORD_RECOVERY" && session) setReady(true);
+    });
+    // The SDK may already have consumed and removed the recovery fragment.
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      setReady(!error && !!data.session);
+    }).catch(() => { if (active) setReady(false); }).finally(() => {
+      if (active) setChecking(false);
+    });
+    return () => { active = false; subscription.unsubscribe(); };
   }, []);
 
   const handleUpdate = async (e: React.FormEvent) => {
@@ -31,14 +40,14 @@ export default function ResetPasswordPage() {
       return;
     }
     setLoading(true);
-    const { error } = await supabase.auth.updateUser({ password });
-    setLoading(false);
-    if (error) {
-      toast({ title: "Erro", description: error.message, variant: "destructive" });
-    } else {
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
       toast({ title: "Senha atualizada!", description: "Você já pode entrar com a nova senha." });
       navigate("/login");
-    }
+    } catch (error) {
+      toast({ title: "Erro", description: error instanceof Error ? error.message : "Não foi possível atualizar a senha. Tente novamente.", variant: "destructive" });
+    } finally { setLoading(false); }
   };
 
   return (
@@ -59,7 +68,7 @@ export default function ResetPasswordPage() {
         </div>
 
         <Card className="border-border/30 glass-card">
-          {!ready ? (
+          {checking ? <CardContent className="flex justify-center p-8" role="status"><Loader2 className="h-6 w-6 animate-spin" aria-label="Verificando link" /></CardContent> : !ready ? (
             <CardHeader className="text-center">
               <div className="w-14 h-14 rounded-2xl bg-destructive/10 border border-destructive/20 flex items-center justify-center mx-auto mb-3">
                 <ShieldAlert className="w-7 h-7 text-destructive" />

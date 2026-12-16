@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2, RefreshCw, Trophy } from "lucide-react";
-import { LOTECA_MATCHES, LOTECA_PRICE, lotecaCombos, lotecaHits, normalizeLoteca, LOTECA_CAIXA_URL, type LotecaPick } from "@/engine/loteca";
+import { LOTECA_MATCHES, LOTECA_PRICE, lotecaCombos, lotecaHits, normalizeLoteca, parseLotecaResult, LOTECA_CAIXA_URL, type LotecaPick } from "@/engine/loteca";
 
 interface Jogo { seq: number; casa: string; fora: string; golsCasa: number | null; golsFora: number | null; resultado: LotecaPick | null; data: string; dia: string }
 interface Resultado {
@@ -24,18 +24,19 @@ export default function LotecaPage() {
 
   const load = useCallback(async (num?: string) => {
     setLoading(true); setError(null);
+    setData(null);
     try {
       // 1) portal oficial da Caixa direto do navegador; 2) função de backend como reserva
       try {
         const r = await fetch(num ? `${LOTECA_CAIXA_URL}/${num}` : LOTECA_CAIXA_URL, { headers: { Accept: "application/json" } });
         if (!r.ok) throw new Error(`Caixa ${r.status}`);
-        setData(normalizeLoteca(await r.json()) as Resultado);
+        setData(parseLotecaResult(normalizeLoteca(await r.json())));
         return;
       } catch { /* tenta a reserva */ }
       const { data: d, error: e } = await supabase.functions.invoke("loteca-results", { body: num ? { concurso: num } : {} });
       if (e) throw e;
       if (d?.error) throw new Error(d.error);
-      setData(d as Resultado);
+      setData(parseLotecaResult(d));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Falha ao carregar resultado");
     } finally { setLoading(false); }
@@ -96,10 +97,10 @@ export default function LotecaPage() {
                     const on = picks[i].includes(o);
                     const right = j?.resultado === o;
                     return (
-                      <button key={o} type="button" aria-pressed={on} aria-label={`Jogo ${i + 1} palpite ${o}`} onClick={() => toggle(i, o)}
+                      <Button key={o} type="button" variant="outline" size="icon" aria-pressed={on} aria-label={`Jogo ${i + 1} palpite ${o}`} onClick={() => toggle(i, o)}
                         className={`h-8 w-8 rounded-md border font-mono text-xs transition-colors ${on ? "bg-primary text-primary-foreground border-primary" : "border-border hover:bg-muted"} ${right ? "ring-2 ring-accent" : ""}`}>
                         {o}
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>

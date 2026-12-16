@@ -314,10 +314,10 @@ export default function LotofacilPremiumPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {[
-                    { icon: Zap, text: "Sincronização global concluída. Dataset Loto indexado com sucesso.", type: "success", time: "10:42" },
-                    { icon: Brain, text: "USE AI detectou anomalias no quadrante moldura externa.", type: "info", time: "10:38" },
-                    { icon: Target, text: "Ciclo de convergência #512 em estágio final. Processando...", type: "warning", time: "10:35" },
-                    { icon: Activity, text: "Recalibrando Efficiency Score para o próximo concurso.", type: "info", time: "10:30" },
+                    { icon: Database, text: `${draws.length} concursos carregados de ${config.name}.`, type: "info", time: "Histórico disponível" },
+                    { icon: RefreshCw, text: syncing ? "Atualização de resultados em andamento." : "Nenhuma atualização em andamento.", type: "info", time: "Estado atual" },
+                    { icon: Target, text: draws[0] ? `Último concurso carregado: ${draws[0].concurso}.` : "Sem resultados carregados.", type: "info", time: "Último resultado" },
+                    { icon: Activity, text: "Padrões históricos não preveem os próximos sorteios.", type: "info", time: "Limitação estatística" },
                   ].map((feed, i) => (
                     <div key={i} className="flex items-center gap-4 p-4 rounded-2xl bg-secondary/10 border border-border/40 group hover:border-primary/40 hover:bg-secondary/20 transition-all cursor-default relative overflow-hidden">
                       <div className={`p-2 rounded-xl bg-background/60 border border-border/40 shrink-0 group-hover:scale-110 group-hover:shadow-[0_0_10px_rgba(var(--primary-rgb),0.2)] transition-all`}>
@@ -452,42 +452,18 @@ export default function LotofacilPremiumPage() {
                 <CardContent className="space-y-4">
                   <div className="p-4 rounded-xl bg-background/50 border border-accent/10">
                     <p className="text-sm font-medium leading-relaxed italic text-foreground/90">
-                      "O modelo de regressão não-linear aponta para uma concentração de 
-                      dezenas na moldura (pares) para o próximo concurso. A saturação 
-                      de ciclo sugere que os números [05, 12, 18, 24] têm 84% de chance 
-                      de reaparecer."
+                      {draws.length} concursos de {config.name} estão disponíveis para análise histórica.
+                      Frequência, atraso e distribuição descrevem o passado; não estabelecem a chance de reaparecimento de uma dezena.
                     </p>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <p className="text-[10px] font-black text-muted-foreground uppercase">Confiança do Motor</p>
-                      <div className="flex items-center gap-2">
-                        <div className="flex-1 h-1.5 rounded-full bg-accent/10 border border-accent/20 overflow-hidden">
-                          <div className="h-full bg-accent animate-pulse" style={{ width: '87%' }} />
-                        </div>
-                        <span className="text-xs font-black text-accent">87%</span>
-                      </div>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-[10px] font-black text-muted-foreground uppercase">Qualidade dos Dados</p>
-                      <div className="flex items-center gap-2">
-                        <div className="flex-1 h-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 overflow-hidden">
-                          <div className="h-full bg-emerald-500" style={{ width: '99%' }} />
-                        </div>
-                        <span className="text-xs font-black text-emerald-500">99%</span>
-                      </div>
-                    </div>
                   </div>
                 </CardContent>
               </Card>
               <div className="p-6 rounded-2xl bg-gradient-to-br from-primary/10 via-background to-secondary/10 border border-primary/20">
-                <h4 className="text-xs font-black uppercase tracking-widest text-primary mb-4">Mapeamento de Tendências</h4>
+                <h4 className="text-xs font-black uppercase tracking-widest text-primary mb-4">Composição do último concurso carregado</h4>
                 <div className="space-y-4">
                   {[
-                    { label: "Dezenas da Moldura", val: 9, max: 15, color: "bg-primary" },
-                    { label: "Dezenas do Miolo", val: 6, max: 9, color: "bg-accent" },
-                    { label: "Números Primos", val: 5, max: 9, color: "bg-emerald-500" },
-                    { label: "Sequência Fibbonaci", val: 4, max: 7, color: "bg-orange-500" },
+                    { label: "Números pares", val: draws[0]?.numbers.filter(n => n % 2 === 0).length ?? 0, max: draws[0]?.numbers.length ?? 1, color: "bg-primary" },
+                    { label: "Números ímpares", val: draws[0]?.numbers.filter(n => n % 2 !== 0).length ?? 0, max: draws[0]?.numbers.length ?? 1, color: "bg-accent" },
                   ].map(item => (
                     <div key={item.label} className="space-y-1.5">
                       <div className="flex justify-between text-[10px] font-black uppercase tracking-tighter">

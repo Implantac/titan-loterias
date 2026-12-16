@@ -40,7 +40,7 @@ serve(async (req) => {
 
     const supabase = await getSupabaseAdmin();
     const lotteryId = lotteryName?.toLowerCase().replace(/\s+/g, "").replace(/á/g, "a") || "unknown";
-    const cacheInput = { lotteryName, totalGenerated, totalEvaluated, topScore: topGames[0]?.score };
+    const cacheInput = { version: 2, userId: auth.userId, lotteryName, lotteryPick, lotteryNumbers, totalGenerated, totalEvaluated, topGames, patternInsights, distributionSummary };
     const cached = await getCachedAnalysis(supabase, lotteryId, "ai-massive-simulation", cacheInput, 6);
     if (cached) {
       return new Response(JSON.stringify({ ...cached, fromCache: true }), {

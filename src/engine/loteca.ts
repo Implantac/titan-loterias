@@ -1,6 +1,18 @@
 // Loteca: 14 jogos, palpite 1 (coluna 1), X (empate), 2 (coluna 2) por jogo.
 // Preço = aposta simples × 2^duplos × 3^triplos.
+import { z } from "zod";
 export type LotecaPick = "1" | "X" | "2";
+const lotecaResultSchema = z.object({
+  concurso: z.number().int().positive(), data: z.string(), acumulado: z.boolean(),
+  proximoConcurso: z.number().int(), dataProximo: z.string(), estimativaProximo: z.number().finite().nonnegative(),
+  faixas: z.array(z.object({ descricao: z.string(), ganhadores: z.number().nonnegative(), premio: z.number().finite().nonnegative() })),
+  jogos: z.array(z.object({ seq: z.number().int(), casa: z.string(), fora: z.string(), golsCasa: z.number().nullable(), golsFora: z.number().nullable(), resultado: z.enum(["1", "X", "2"]).nullable(), data: z.string(), dia: z.string() })),
+});
+export function parseLotecaResult(value: unknown) {
+  const result = lotecaResultSchema.safeParse(value);
+  if (!result.success) throw new Error("Resposta oficial da Loteca incompleta ou inválida. Tente novamente.");
+  return result.data;
+}
 export const LOTECA_MATCHES = 14;
 export const LOTECA_PRICE = 4.0;
 

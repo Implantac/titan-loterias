@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { requireUserAuth, CORS_ALLOW_HEADERS } from "../_shared/auth.ts";
 import { corsFor } from "../_shared/cors.ts";
 
@@ -80,7 +80,7 @@ const TOOLS = [
 async function executeToolCall(
   name: string,
   args: Record<string, unknown>,
-  admin: ReturnType<typeof createClient>,
+  admin: SupabaseClient,
 ): Promise<unknown> {
   if (name === "get_top_numbers") {
     const { data, error } = await admin.rpc("get_top_numbers", {

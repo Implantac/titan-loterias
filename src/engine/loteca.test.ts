@@ -1,7 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { lotecaCombos, lotecaHits, type LotecaPick } from "./loteca";
+import { lotecaCombos, lotecaHits, parseLotecaResult, type LotecaPick } from "./loteca";
 
 describe("loteca", () => {
+  it("recusa respostas incompletas antes da renderização", () => {
+    expect(() => parseLotecaResult({ concurso: 123 })).toThrow("incompleta ou inválida");
+    expect(() => parseLotecaResult(null)).toThrow("incompleta ou inválida");
+  });
   it("simple bet costs R$ 4", () => {
     const p: LotecaPick[][] = Array.from({ length: 14 }, () => ["1"]);
     expect(lotecaCombos(p)).toMatchObject({ apostas: 1, custo: 4 });

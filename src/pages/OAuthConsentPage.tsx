@@ -38,6 +38,7 @@ export default function OAuthConsentPage() {
   useEffect(() => {
     let active = true;
     (async () => {
+      try {
       if (!authorizationId) {
         setError("Parâmetro authorization_id ausente.");
         return;
@@ -60,12 +61,16 @@ export default function OAuthConsentPage() {
         setError(err.message);
         return;
       }
+      if (!data) throw new Error("A autorização não foi encontrada. Solicite um novo link.");
       const immediate = data?.redirect_url ?? data?.redirect_to;
       if (immediate && !data?.client) {
         window.location.href = immediate;
         return;
       }
       setDetails(data);
+      } catch (error) {
+        if (active) setError(error instanceof Error ? error.message : "Não foi possível consultar esta autorização. Tente novamente.");
+      }
     })();
     return () => {
       active = false;
@@ -74,6 +79,7 @@ export default function OAuthConsentPage() {
 
   async function decide(approve: boolean) {
     setBusy(true);
+    try {
     const { data, error: err } = approve
       ? await oauthApi.approveAuthorization(authorizationId)
       : await oauthApi.denyAuthorization(authorizationId);
@@ -89,6 +95,9 @@ export default function OAuthConsentPage() {
       return;
     }
     window.location.href = target;
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Não foi possível concluir a autorização. Tente novamente.");
+    } finally { setBusy(false); }
   }
 
   if (error) {

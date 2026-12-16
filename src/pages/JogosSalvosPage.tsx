@@ -31,7 +31,7 @@ const DRAW_RANGE_OPTIONS = [
 
 const JogosSalvosPage = () => {
   const { selectedLottery, config } = useLotteryContext();
-  const { savedBets, loading, deleteBet } = useSavedBets(selectedLottery);
+  const { savedBets, loading, error, refetch, deleteBet } = useSavedBets(selectedLottery);
   const { draws } = useLotteryContext();
   const [drawRange, setDrawRange] = useState("10");
   const [exportCaixaOpen, setExportCaixaOpen] = useState(false);
@@ -55,6 +55,13 @@ const JogosSalvosPage = () => {
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
+  }
+
+  if (error) {
+    return <div className="space-y-4" role="alert">
+      <PageHeader title="Jogos Salvos" description="Não foi possível carregar seus jogos. Nenhum jogo foi removido." icon={Bookmark} />
+      <Button variant="outline" onClick={() => void refetch()}>Tentar novamente</Button>
+    </div>;
   }
 
   const buildExportRows = () => {

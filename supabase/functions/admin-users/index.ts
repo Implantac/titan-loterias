@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserAuth, CORS_ALLOW_HEADERS, forbidden } from "../_shared/auth.ts";
 import { corsFor } from "../_shared/cors.ts";
+import { canManageAdministrativeTarget } from "../_shared/admin-target.ts";
 
 /** CORS por requisição — ver `_shared/cors.ts`. */
 const cors = (req?: Request | null) => corsFor(req ?? null, CORS_ALLOW_HEADERS);
@@ -33,12 +34,13 @@ Deno.serve(async (req) => {
     const action = String(body?.action ?? "");
 
     const logAction = async (act: string, targetUserId: string | null, details: unknown) => {
-      await admin.from("admin_audit_logs").insert({
+      const { error } = await admin.from("admin_audit_logs").insert({
         admin_id: auth.userId,
         action: act,
         target_user_id: targetUserId,
         details: details as never,
       });
+      if (error) throw new Error("Não foi possível registrar a operação administrativa");
     };
 
     if (action === "create") {
@@ -56,8 +58,8 @@ Deno.serve(async (req) => {
         return json({ error: "A senha deve ter entre 8 e 72 caracteres" }, 400);
       }
       if (fullName.length > 120) return json({ error: "Nome muito longo" }, 400);
-      if (role === "super_admin" && !auth.isSuperAdmin) {
-        return forbidden("Somente Super Admin pode criar outro Super Admin", req);
+      if (!canManageAdministrativeTarget(auth.isSuperAdmin, [role])) {
+        return forbidden("Somente Super Admin pode criar contas administrativas", req);
       }
 
       const { data: created, error: createErr } = await admin.auth.admin.createUser({
@@ -72,14 +74,23 @@ Deno.serve(async (req) => {
 
       const uid = created.user.id;
 
-      await admin.from("profiles").update({
+      const { data: profile, error: profileError } = await admin.from("profiles").update({
         full_name: fullName || null,
         phone_number: phone,
         plan,
-      }).eq("id", uid);
+      }).eq("id", uid).select("id").single();
+
+      if (profileError || !profile) {
+        const { error: cleanupError } = await admin.auth.admin.deleteUser(uid);
+        return json({ error: cleanupError ? "Conta criada parcialmente. Contate o suporte antes de tentar novamente." : "Falha ao configurar a conta. Tente novamente." }, 500);
+      }
 
       if (role !== "user") {
-        await admin.from("user_roles").insert({ user_id: uid, role });
+        const { error: roleError } = await admin.from("user_roles").insert({ user_id: uid, role });
+        if (roleError) {
+          const { error: cleanupError } = await admin.auth.admin.deleteUser(uid);
+          return json({ error: cleanupError ? "Conta criada parcialmente. Contate o suporte antes de tentar novamente." : "Falha ao configurar permissões. Tente novamente." }, 500);
+        }
       }
 
       await logAction("user_created", uid, { email, plan, role });
@@ -94,6 +105,11 @@ Deno.serve(async (req) => {
         return json({ error: "A senha deve ter entre 8 e 72 caracteres" }, 400);
       }
 
+      const { data: roles, error: rolesError } = await admin.from("user_roles").select("role").eq("user_id", userId);
+      if (rolesError) return json({ error: "Não foi possível verificar as permissões da conta" }, 500);
+      if (!canManageAdministrativeTarget(auth.isSuperAdmin, (roles ?? []).map(row => row.role))) {
+        return forbidden("Somente Super Admin pode redefinir senhas administrativas", req);
+      }
       const { error } = await admin.auth.admin.updateUserById(userId, { password });
       if (error) return json({ error: error.message }, 400);
 

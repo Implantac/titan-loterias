@@ -61,22 +61,26 @@ export function runBacktest(
   generator: BetGenerator,
   options: { lotteryId: string; lookback?: number } = { lotteryId: "megasena" },
 ): BacktestMetrics {
-  const lookback = Math.min(options.lookback ?? 200, Math.max(0, draws.length - 1));
+  const orderedDraws = [...draws].sort((a, b) => b.concurso - a.concurso);
+  const lookback = Math.min(options.lookback ?? 200, Math.max(0, orderedDraws.length - 1));
   const profile = getLotteryProfile(options.lotteryId);
 
   const distribution: Record<number, number> = {};
   let totalHits = 0;
   let maxHits = 0;
   let premiumCount = 0;
+  let drawsEvaluated = 0;
   const premiumThreshold = Math.max(1, profile.pick - 2);
 
   // draws[0] costuma ser o mais recente; usamos os `lookback` primeiros como alvos
   for (let i = 0; i < lookback; i++) {
-    const target = draws[i];
+    const target = orderedDraws[i];
     if (!target?.numbers?.length) continue;
-    const history = draws.slice(i + 1); // apenas sorteios anteriores ao alvo
+    const history = orderedDraws.slice(i + 1).filter(d => d.concurso < target.concurso);
+    if (!history.length) continue;
     const bet = generator(history, i);
     if (!bet?.length) continue;
+    drawsEvaluated++;
 
     const hits = countHits(bet, target.numbers);
     totalHits += hits;
@@ -85,7 +89,6 @@ export function runBacktest(
     if (hits >= premiumThreshold) premiumCount++;
   }
 
-  const drawsEvaluated = lookback;
   const avgHits = drawsEvaluated > 0 ? totalHits / drawsEvaluated : 0;
   const premiumHitRate = drawsEvaluated > 0 ? premiumCount / drawsEvaluated : 0;
   const qualityScore = Math.round((avgHits / profile.pick) * 100);

@@ -24,6 +24,21 @@ function makeMegaDraws(n: number): DrawResult[] {
 }
 
 describe("backtestRunner", () => {
+  it("usa somente concursos anteriores independentemente da ordem de entrada", () => {
+    const original = makeMegaDraws(12);
+    for (const input of [original, [...original].reverse(), [...original.slice(6), ...original.slice(0, 6)]]) {
+      const result = runBacktest(input, (history, index) => {
+        const target = original[index];
+        expect(history.every(d => d.concurso < target.concurso)).toBe(true);
+        return [1, 2, 3, 4, 5, 6];
+      }, { lotteryId: "megasena", lookback: 8 });
+      expect(result.drawsEvaluated).toBe(8);
+    }
+  });
+
+  it("não inclui jogos vazios no denominador dos resultados", () => {
+    expect(runBacktest(makeMegaDraws(10), () => [], { lotteryId: "megasena" }).drawsEvaluated).toBe(0);
+  });
   it("countHits conta interseção correta", () => {
     expect(countHits([1, 2, 3, 4, 5, 6], [1, 2, 7, 8, 9, 10])).toBe(2);
     expect(countHits([], [1, 2, 3])).toBe(0);

@@ -31,7 +31,15 @@ export interface BillingCatalog {
 
 export interface SubscriptionLike {
   current_period_end?: number;
-  items?: { data?: Array<{ price?: { product?: unknown } | null }> };
+  items?: { data?: Array<{ current_period_end?: number; price?: { product?: unknown } | null }> };
+}
+
+/** Basil moved the billing period to subscription items; retain legacy support. */
+export function subscriptionEndIso(sub: SubscriptionLike | null): string | null {
+  const timestamp = sub?.items?.data?.[0]?.current_period_end ?? sub?.current_period_end;
+  if (typeof timestamp !== "number" || !Number.isFinite(timestamp)) return null;
+  const date = new Date(timestamp * 1000);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
 export interface CheckoutSessionLike {

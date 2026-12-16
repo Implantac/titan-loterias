@@ -2,7 +2,7 @@ import { GameSimilarityEngine } from '../portfolio/GameSimilarityEngine';
 import { PortfolioEngine, PortfolioInput, PortfolioOutput } from '../portfolio/PortfolioEngine';
 import { BenchmarkEngine, StrategyBenchmarkResult } from '../stats/benchmark-engine';
 import { AblationEngine, AblationImpact } from '../evidence/ablation-engine';
-import { DrawResult, LotteryConfig } from '@/data/lotteries';
+import { DrawResult, LotteryConfig, LOTTERIES } from '@/data/lotteries';
 import { NumberStats, computeFrequencyStats } from '../stats/statistics';
 
 /**
@@ -26,6 +26,8 @@ export class QuantMasterOrchestrator {
 
     // 2. Executa benchmark se houver jogos selecionados
     let benchmark: StrategyBenchmarkResult | undefined;
+    const lotteryConfig = LOTTERIES.find(lottery => lottery.id === input.lotteryId);
+    if (!lotteryConfig) throw new Error(`Modalidade desconhecida: ${input.lotteryId}`);
     if (portfolio.selectedGames.length > 0) {
       // Usamos a média histórica se fornecida, ou calculamos uma baseada nos draws recentes
       const performanceToCompare = historicalAvgHits || 0;
@@ -33,7 +35,7 @@ export class QuantMasterOrchestrator {
       benchmark = await BenchmarkEngine.runBenchmark(
         'current-portfolio',
         'Carteira Titan',
-        { pick: 15, numbers: 25, id: input.lotteryId, name: 'Lotofácil' } as LotteryConfig,
+        lotteryConfig,
         draws,
         portfolio.selectedGames,
         performanceToCompare

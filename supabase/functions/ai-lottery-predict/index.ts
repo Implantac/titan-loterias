@@ -565,8 +565,8 @@ Responda APENAS com JSON:
     // Transition matrix
     const transitions: Record<number, Record<number, number>> = {};
     for (let i = 0; i < Math.min(draws.length - 1, 50); i++) {
-      const curr = new Set(draws[i].numbers || []);
-      const next = new Set(draws[i + 1].numbers || []);
+      const curr = new Set<number>(draws[i].numbers || []);
+      const next = new Set<number>(draws[i + 1].numbers || []);
       for (const n of curr) {
         if (!transitions[n]) transitions[n] = {};
         for (const m of next) {

@@ -23,7 +23,7 @@ export default function PlanosPage() {
 
   const handleCheckout = async (planId: "lifetime" | "annual") => {
     if (!session) {
-      navigate("/login");
+      navigate(`/login?next=${encodeURIComponent(`/planos?interest=${planId}`)}`);
       return;
     }
 
