@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Activity, RefreshCw, Trophy, Loader2 } from "lucide-react";
 import { useEnginePerformance } from "@/hooks/useEnginePerformance";
+import { LOTTERIES } from "@/data/lotteries";
 
 interface Props {
   lotteryId?: string;
@@ -19,6 +20,9 @@ interface Props {
 export function EnginePerformancePanel({ lotteryId }: Props) {
   const { rows, presetSummary, loading, refresh, evaluatePending } =
     useEnginePerformance(lotteryId);
+  // Acertos esperados por acaso nesta modalidade (pick sorteadas em numbers).
+  const cfg = LOTTERIES.find((l) => l.id === lotteryId);
+  const expectedByChance = cfg ? (cfg.pick * cfg.pick) / cfg.numbers : null;
 
   useEffect(() => {
     // Ao montar, avalia lotes pendentes automaticamente.
@@ -32,13 +36,13 @@ export function EnginePerformancePanel({ lotteryId }: Props) {
         <div>
           <CardTitle className="flex items-center gap-2 text-base">
             <Activity className="h-4 w-4 text-primary" />
-            Performance do Motor
+            Registro dos lotes gerados
             <Badge variant="outline" className="ml-1 text-[10px]">
               {rows.length} lotes registrados
             </Badge>
           </CardTitle>
           <p className="text-xs text-muted-foreground mt-1">
-            Acertos por preset ao longo dos concursos — o Titan aprende quais configurações performam melhor.
+            Acertos passados dos lotes registrados, comparados ao esperado por acaso. Registro passado não prevê desempenho futuro nem indica configuração melhor.
           </p>
         </div>
         <div className="flex gap-2">
@@ -50,7 +54,7 @@ export function EnginePerformancePanel({ lotteryId }: Props) {
       <CardContent className="space-y-3">
         {presetSummary.length === 0 ? (
           <p className="text-sm text-muted-foreground italic">
-            Nenhum lote registrado ainda. Rode o Caça-Jackpot para começar a coletar métricas.
+            Nenhum lote registrado ainda. Gere um lote estrutural no Gerador para começar o registro.
           </p>
         ) : (
           <div className="space-y-2">
@@ -78,9 +82,9 @@ export function EnginePerformancePanel({ lotteryId }: Props) {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase text-muted-foreground">Lift</p>
+                    <p className="text-[10px] uppercase text-muted-foreground">vs acaso (passado)</p>
                     <p className="font-mono tabular-nums text-sm font-semibold text-primary">
-                      {(p.avgHits / ((15/25)*15)).toFixed(2)}x
+                      {expectedByChance ? `${(p.avgHits / expectedByChance).toFixed(2)}x` : "—"}
                     </p>
                   </div>
                   <div>
@@ -90,7 +94,7 @@ export function EnginePerformancePanel({ lotteryId }: Props) {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase text-muted-foreground">Prêmios</p>
+                    <p className="text-[10px] uppercase text-muted-foreground">Faixas atingidas</p>
                     <p className="font-mono tabular-nums text-sm font-semibold">
                       {Object.values(p.tierHits).reduce((s, v) => s + v, 0)}
                     </p>

@@ -353,7 +353,7 @@ export class NativeLotteryAgent {
       }
     } else {
       if (maxGames >= 24) {
-        lines.push(`1. **Recomendação Principal:** Fechamento de **18 dezenas em 24 jogos** (R$ ${(24 * price).toFixed(2).replace(".", ",")}). Excelente para bolões!`);
+        lines.push(`1. **Recomendação Principal:** Fechamento de **18 dezenas em 24 jogos** (R$ ${(24 * price).toFixed(2).replace(".", ",")}). Custo dividido entre participantes do bolão.`);
       } else {
         lines.push(`1. **Recomendação Principal:** Gere **${maxGames} jogos com o Filtro Anti-Divisão (Split-Avoidance)** para não concentrar números em datas de aniversário.`);
       }

@@ -91,17 +91,20 @@ describe("generateByStrategy — reprodutibilidade", () => {
     }
   });
 
-  it("STRATEGIES inclui os modelos de posicionamento para cobertura com nomes de marketing", () => {
+  it("STRATEGIES mantém ids legados mas exibe rótulos honestos das heurísticas", () => {
     const positioningIds = ["quantum", "randomForest", "xgboost", "lstm", "bayesian", "markov_model"];
     const ids = STRATEGIES.map(s => s.id);
     for (const pId of positioningIds) {
       expect(ids).toContain(pId);
     }
 
-    // Verifica que os nomes de posicionamento esperados estão presentes
-    expect(STRATEGIES.find(s => s.id === "quantum")?.label).toContain("Quantum");
-    expect(STRATEGIES.find(s => s.id === "randomForest")?.label).toContain("Random Forest");
-    expect(STRATEGIES.find(s => s.id === "xgboost")?.label).toContain("XGBoost");
-    expect(STRATEGIES.find(s => s.id === "lstm")?.label).toContain("LSTM");
+    // Rótulos dizem o que a heurística é; nomes de ML/quântica são proibidos.
+    expect(STRATEGIES.find(s => s.id === "quantum")?.label).toBe("Padrões Multi-Dimensionais");
+    expect(STRATEGIES.find(s => s.id === "randomForest")?.label).toBe("Frequência e Tendência");
+    expect(STRATEGIES.find(s => s.id === "xgboost")?.label).toBe("Multi-Fatorial Estatístico");
+    expect(STRATEGIES.find(s => s.id === "lstm")?.label).toBe("Padrões Temporais");
+    for (const s of STRATEGIES) {
+      expect(s.label).not.toMatch(/Quantum|LSTM|XGBoost|Random Forest|Rede Neural/i);
+    }
   });
 });

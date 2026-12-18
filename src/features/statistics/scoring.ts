@@ -61,7 +61,7 @@ export function calculateGameScore(
   );
 
   const insights: string[] = [];
-  if (parityScore > 90) insights.push("Equilíbrio par/ímpar excelente.");
+  if (parityScore > 90) insights.push("Equilíbrio par/ímpar próximo de metade.");
   if (freqScore > 90) insights.push("Mix de frequências altamente otimizado.");
   if (cycleScore > 80) insights.push("Dezenas com alta maturidade de ciclo.");
   if (avgTrend > 5) insights.push("Forte momentum de tendência positiva.");

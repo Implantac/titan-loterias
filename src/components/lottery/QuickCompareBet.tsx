@@ -5,7 +5,7 @@
  * ver instantaneamente:
  *   - Alinhamento ao perfil vencedor recente (centroide estatístico)
  *   - Similaridade ao dezenas frequentes (dezenas mais votadas pelo motor)
- *   - Verdito qualitativo (Excelente / Bom / Aceitável / Fraco)
+ *   - Similaridade composta com pesos explícitos, sem selo de qualidade
  */
 import { useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

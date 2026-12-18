@@ -71,7 +71,7 @@ export const LOTOFACIL_WORKSHEET_PRESETS: WorksheetMatrixPreset[] = [
     mode: "base",
     baseCount: 19,
     gameCount: 5,
-    description: "Fechamento econômico de 19 dezenas em apenas 5 jogos com excelente relação custo-benefício.",
+    description: "Fechamento de 19 dezenas em 5 jogos (custo baixo; cobertura condicional à base, validar a meta).",
     statisticalCoverage: "~35%",
     minPrizeChance: "Média se 15 na base",
   },

@@ -2,8 +2,8 @@
  * JackpotConfidencePanel
  * -----------------------------------------------------------------------------
  * Combina duas leituras de "estado" em torno da estratégia jackpot:
- *   1. Regime atual (HOT/COLD/NEUTRAL) via HMM leve sobre o histórico.
- *   2. Confiança Bayesiana da estratégia — média posterior + IC 90%.
+ *   1. Regime descritivo do recorte recente via heurística (frequência/repetição/entropia).
+ *   2. Registro histórico dos resultados lançados — média posterior Beta + IC 90% (não é probabilidade futura).
  *
  * O usuário pode registrar o resultado do Top #1 contra o último sorteio para
  * atualizar o posterior (α/β) e evoluir a confiança da estratégia ao longo do
