@@ -68,3 +68,19 @@ describe("shuffleInPlace / shuffled", () => {
     expect(shuffled([42], Math.random)).toEqual([42]);
   });
 });
+
+describe("xorshift32 seed 0 e seeds derivadas", () => {
+  it("seed 0 não trava em zero", async () => {
+    const { createXorshift32: create } = await import("./rng");
+    const rng = create(0);
+    const values = Array.from({ length: 100 }, () => rng.next());
+    expect(values.some((v) => v !== 0)).toBe(true);
+    expect(new Set(values).size).toBeGreaterThan(90);
+  });
+
+  it("deriveSeed/freshSeed são únicas em rajada", async () => {
+    const { deriveSeed, freshSeed } = await import("./rng");
+    expect(new Set(Array.from({ length: 5000 }, (_, i) => deriveSeed(99, i))).size).toBe(5000);
+    expect(new Set(Array.from({ length: 5000 }, () => freshSeed())).size).toBe(5000);
+  });
+});

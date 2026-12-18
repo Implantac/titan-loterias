@@ -10,8 +10,9 @@ export interface Rng {
 
 /** xorshift32 deterministic RNG */
 export function createXorshift32(seed: number): Rng {
-  // force to uint32
-  let s = seed >>> 0;
+  // force to uint32; seed 0 é ponto fixo do xorshift (travaria em 0 para
+  // sempre), então é remapeada para uma constante não-nula.
+  let s = (seed >>> 0) || 0x9e3779b9;
   return {
     next: () => {
       // xorshift32
@@ -61,4 +62,29 @@ export function shuffleInPlace<T>(items: T[], rand: () => number = Math.random):
 /** Versão de `shuffleInPlace` que não altera o array de entrada. */
 export function shuffled<T>(items: readonly T[], rand: () => number = Math.random): T[] {
   return shuffleInPlace([...items], rand);
+}
+
+/** Finalizador splitmix32 — bijetivo em 32 bits. */
+function splitmix32(x: number): number {
+  let z = x >>> 0;
+  z = Math.imul(z ^ (z >>> 16), 0x21f0aaad);
+  z = Math.imul(z ^ (z >>> 15), 0x735a2d97);
+  return (z ^ (z >>> 15)) >>> 0;
+}
+
+/** Seed do item `index` de uma rajada; distinta para cada índice. */
+export function deriveSeed(baseSeed: number, index: number): number {
+  return splitmix32((baseSeed >>> 0) ^ Math.imul(index + 1, 0x9e3779b1));
+}
+
+const freshBase = (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0;
+let freshCounter = 0;
+
+/**
+ * Seed nova e única por chamada (contador monotônico), mesmo em rajada no
+ * mesmo milissegundo — `Date.now()` puro colidia e duplicava jogos.
+ */
+export function freshSeed(): number {
+  freshCounter = (freshCounter + 1) >>> 0;
+  return splitmix32((freshBase + Math.imul(freshCounter, 0x9e3779b9)) >>> 0);
 }

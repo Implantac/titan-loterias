@@ -1,5 +1,5 @@
 import { NumberStats, generateSmartBet } from "@/engine/stats/statistics";
-import { makeRng, shuffleWith } from './rng';
+import { makeRng, shuffleWith, deriveSeed, freshSeed } from './rng';
 import { LotteryConfig } from "@/data/lotteries";
 import { getConsensusRanking, runAllModels } from "@/engine/ai/ml-models";
 
@@ -146,7 +146,9 @@ export function generateByStrategy(
   options?: { seed?: number }
 ): number[] {
   const pick = config.pick;
-  const rng = makeRng(options?.seed ?? (Date.now() % 4294967296));
+  // Sem seed: seed única por chamada (contador), nunca Date.now() em ms —
+  // chamadas em rajada no mesmo milissegundo duplicavam o jogo.
+  const rng = makeRng(options?.seed ?? freshSeed());
 
   switch (strategy) {
     case "hot": {
@@ -512,12 +514,12 @@ export function generateWithSplitAvoidance(
 ): { bet: number[]; attempts: number; flags: number; fellBack: boolean } {
   const maxAttempts = options.maxAttempts ?? 12;
   const maxFlags = options.maxFlags ?? 0;
-  const base = options.seed ?? 0;
-  let bet = generateByStrategy(strategy, stats, config, undefined, { seed: base + 1 });
+  const base = options.seed ?? freshSeed();
+  let bet = generateByStrategy(strategy, stats, config, undefined, { seed: deriveSeed(base, 0) });
   let flags = countPopularPatterns(bet, options.lastDraw);
 
   for (let i = 1; i < maxAttempts && flags > maxFlags; i++) {
-    const candidate = generateByStrategy(strategy, stats, config, undefined, { seed: base + i + 1 });
+    const candidate = generateByStrategy(strategy, stats, config, undefined, { seed: deriveSeed(base, i) });
     const f = countPopularPatterns(candidate, options.lastDraw);
     if (f < flags) { bet = candidate; flags = f; }
   }

@@ -9,7 +9,7 @@ import { evaluateBetQuality, BetQualityReport } from "@/engine/stats/bet-quality
 
 export type RiskLevel = "conservative" | "moderate" | "aggressive";
 
-import { makeRng } from '../rng';
+import { makeRng, freshSeed } from '../rng';
 
 export interface GeneticConfig {
   populationSize: number;
@@ -130,7 +130,7 @@ export function runGeneticAlgorithm(
   const risk = geneticConfig.riskLevel || "moderate";
   // Sem seed cai em Math.random() (comportamento antigo). Com seed o resultado
   // é reproduzível, como exige o AGENTS.md.
-  const rng = makeRng(geneticConfig.seed ?? (Date.now() % 4294967296));
+  const rng = makeRng(geneticConfig.seed ?? freshSeed());
   const preset = RISK_PRESETS[risk];
   
   const cfg: GeneticConfig = {

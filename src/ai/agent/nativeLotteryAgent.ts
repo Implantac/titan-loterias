@@ -14,7 +14,7 @@ import { NumberStats } from "@/engine/stats/statistics";
 import { getLotteryRules, PRIMES, FIBONACCI, LOTOFACIL_FRAME } from "../knowledge/lotteriesKnowledge";
 import { generateGames } from "../generators/universalGameGenerator";
 import { detectIntent } from "../intent/detectIntent";
-import { createXorshift32, hashStringToSeed } from "../core/rng";
+import { createXorshift32, deriveSeed, freshSeed, hashStringToSeed } from "../core/rng";
 import { ScoredGame } from "../core/aiTypes";
 import { LOTTERY_BET_COST } from "@/engine/betting-budget";
 import { scoreGame } from "../engines/rankingEngine";
@@ -196,7 +196,8 @@ export class NativeLotteryAgent {
       const quantity = parsedIntent.quantity || 3;
       const riskProfile = parsedIntent.riskProfile || "balanced";
 
-      const seed = hashStringToSeed(`${lotteryId}::agent::${Date.now()}::${input}`);
+      // Seed única por chamada: Date.now() em ms duplicava jogos em rajada.
+      const seed = deriveSeed(hashStringToSeed(`${lotteryId}::agent::${input}`), freshSeed());
       const rng = createXorshift32(seed);
 
       generatedGames = generateGames({

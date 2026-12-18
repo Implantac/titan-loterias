@@ -14,7 +14,7 @@ import { simulateGames } from "../engines/simulationEngine";
 import { analyzeHistory } from "../engines/statisticsEngine";
 import { rankGames } from "../engines/rankingEngine";
 
-import { createXorshift32, hashStringToSeed } from "../core/rng";
+import { createXorshift32, deriveSeed, freshSeed, hashStringToSeed } from "../core/rng";
 
 import { explainWheeling, explainSimulation, explainAnalysis, explainStrategy } from "../explainability/explainEngine";
 import { AI_CONFIG } from "../core/aiConfig";
@@ -117,7 +117,7 @@ export class NativeAIOrchestrator {
       filters: intent.filters,
       stats,
       draws,
-      rng: createXorshift32(hashStringToSeed(`${lotteryId}::generate::${intent.quantity}::${intent.rawInput}`)),
+      rng: createXorshift32(deriveSeed(hashStringToSeed(`${lotteryId}::generate::${intent.quantity}::${intent.rawInput}`), freshSeed())),
       userProfile,
     });
 
@@ -197,7 +197,7 @@ export class NativeAIOrchestrator {
     const games = generateGames({
       lotteryId, count: Math.min(intent.quantity, 20),
       riskProfile: intent.riskProfile, filters: intent.filters, stats, draws,
-      rng: createXorshift32(hashStringToSeed(`${lotteryId}::simulate::${intent.quantity}::${intent.rawInput}`)),
+      rng: createXorshift32(deriveSeed(hashStringToSeed(`${lotteryId}::simulate::${intent.quantity}::${intent.rawInput}`), freshSeed())),
       userProfile,
     });
 

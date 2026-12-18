@@ -1,4 +1,4 @@
-import { createXorshift32, hashStringToSeed } from "../core/rng";
+import { createXorshift32, deriveSeed, freshSeed, hashStringToSeed } from "../core/rng";
 import { distStats } from "@/engine/lotofacil/profile";
 /**
  * Biblioteca de Estratégias Profissionais
@@ -1105,7 +1105,8 @@ export function runIntelligentPipeline(
   draws: DrawResult[],
   lotteryId: string,
   strategyId: string,
-  gameCount: number = 10
+  gameCount: number = 10,
+  options?: { seed?: number }
 ): IntelligentPipelineResult {
   const rules = getLotteryRules(lotteryId);
   const pipeline: { step: string; detail: string; count: number }[] = [];
@@ -1137,8 +1138,10 @@ export function runIntelligentPipeline(
   pipeline.push({ step: "Candidatos", detail: `${strategy.candidateNumbers.length} números selecionados`, count: strategy.candidateNumbers.length });
 
   // Etapa 4 — Criar combinações com filtros (pool ampliado p/ filtro histórico)
-  // Seed fixa (loteria + estratégia + último concurso + quantidade) => mesmo resultado para a mesma entrada.
-  const seeded = createXorshift32(hashStringToSeed(`${lotteryId}:${strategyId}:${draws[0]?.concurso ?? 0}:${gameCount}`));
+  // Com seed explícita: reproduzível (auditoria). Sem seed: única por chamada,
+  // para gerar de novo não devolver exatamente os mesmos jogos.
+  const baseSeed = hashStringToSeed(`${lotteryId}:${strategyId}:${draws[0]?.concurso ?? 0}:${gameCount}`);
+  const seeded = createXorshift32(options?.seed ?? deriveSeed(baseSeed, freshSeed()));
   const rawGames = generateFilteredCombinations(strategy, rules.pick, Math.max(gameCount * 30, gameCount + 10), rules, draws, () => seeded.next());
   pipeline.push({ step: "Combinações", detail: `${rawGames.length} jogos brutos`, count: rawGames.length });
 

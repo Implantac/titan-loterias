@@ -38,6 +38,13 @@ describe("generateByStrategy — reprodutibilidade", () => {
     expect(g).toHaveLength(15);
   });
 
+  it("rajada sem seed não duplica jogos (seed única por chamada)", () => {
+    const games = Array.from({ length: 50 }, () =>
+      generateByStrategy("hot", stats, config).join(","));
+    // Antes: seed = Date.now() em ms ⇒ ~2 jogos únicos em 50 chamadas.
+    expect(new Set(games).size).toBeGreaterThanOrEqual(45);
+  });
+
   it("o jogo respeita pick, intervalo, unicidade e ordenação", () => {
     for (const seed of [1, 2, 3]) {
       const g = generateByStrategy("hot", stats, config, undefined, { seed });
