@@ -33,6 +33,7 @@ interface Props {
 }
 
 const STRATEGY_LABEL: Record<ClosingStrategy, string> = {
+  scenario_cover: "Econômico (cenários-K)",
   greedy: "Guloso",
   hill_climbing: "Hill Climbing",
   simulated_annealing: "SA",

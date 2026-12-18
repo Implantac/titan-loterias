@@ -18,6 +18,7 @@ import { formatCurrency, formatNumber } from "@/utils/formatters";
 import { cn } from "@/lib/utils";
 
 const STRATEGY_LABELS: Record<ClosingStrategy, string> = {
+  scenario_cover: "Econômico (cenários-K)",
   greedy: "Guloso",
   hill_climbing: "Hill Climbing",
   simulated_annealing: "Simulated Annealing",

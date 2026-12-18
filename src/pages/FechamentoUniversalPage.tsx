@@ -52,7 +52,8 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 const STRATEGY_LABELS: Record<ClosingStrategy, string> = {
-  greedy: "Guloso (Chvátal)",
+  scenario_cover: "Econômico (mesma garantia, menos jogos)",
+  greedy: "Tradicional (guloso)",
   hill_climbing: "Hill Climbing",
   simulated_annealing: "Simulated Annealing",
   genetic: "Algoritmo Genético",
@@ -64,7 +65,7 @@ const STRATEGY_LABELS: Record<ClosingStrategy, string> = {
   hybrid: "Híbrido",
 };
 
-const COMPARE_SET: ClosingStrategy[] = ["greedy", "hill_climbing", "simulated_annealing", "genetic", "covering_design"];
+const COMPARE_SET: ClosingStrategy[] = ["scenario_cover", "greedy", "hill_climbing", "simulated_annealing", "genetic", "covering_design"];
 
 const FechamentoUniversalPage = () => {
   const { config } = useLotteryContext();
@@ -78,7 +79,7 @@ const FechamentoUniversalPage = () => {
   const [maxGames, setMaxGames] = useState<number>(0);
   const [ticketPrice, setTicketPrice] = useState<number>(LOTTERY_BET_COST[config.id] ?? 0);
   useEffect(() => setTicketPrice(LOTTERY_BET_COST[config.id] ?? 0), [config.id]);
-  const [strategy, setStrategy] = useState<ClosingStrategy>("greedy");
+  const [strategy, setStrategy] = useState<ClosingStrategy>("scenario_cover");
   const [generating, setGenerating] = useState(false);
   const [comparing, setComparing] = useState(false);
   const [result, setResult] = useState<ClosingResult | null>(null);
@@ -302,6 +303,12 @@ const FechamentoUniversalPage = () => {
                   ))}
                 </SelectContent>
               </Select>
+              <p className="text-xs text-muted-foreground mt-1">
+                Econômico (recomendado): mesma garantia condicional — se {pick} dezenas sorteadas
+                estiverem na sua base, pelo menos um jogo acerta {minHits} — com muito menos jogos.
+                Use “Comparar estratégias” para ver jogos e custo lado a lado. Nenhum fechamento
+                altera a probabilidade do sorteio.
+              </p>
             </div>
 
             {bounds && (
