@@ -45,6 +45,9 @@ export function generateGames(
   stats: NumberStats[],
   mode: "random" | "balanced" | "frequency" | "delayed" | "ai"
 ): GameEntry[] {
+  if (!["megasena", "lotofacil", "quina", "lotomania", "duplasena"].includes(config.id)) {
+    throw new Error(`${config.name} não é suportada por este simulador: exige colunas, trevos ou campos adicionais.`);
+  }
   const games: GameEntry[] = [];
   const seen = new Set<string>();
   const modeLabels: Record<string, string> = {
@@ -184,10 +187,12 @@ export function runHistoricalSimulation(
         matchedNumbers: matched,
       });
 
-      // Check prize tiers
+      // Faixa exata: um jogo com 15 acertos não conta também nas faixas de
+      // 14/13/12/11 (a contagem em cascata inflava "premiações").
       for (const tier of prizeTiers) {
-        if (hits >= tier.hits) {
+        if (hits === tier.hits) {
           prizeCount[tier.label] = (prizeCount[tier.label] || 0) + 1;
+          break;
         }
       }
     }
@@ -235,7 +240,9 @@ export function runHistoricalSimulation(
     : 0;
 
   // Generate insights
-  const insights: string[] = [];
+  const insights: string[] = [
+    "⚠️ Conferência descritiva in-sample: jogos gerados com estatísticas atuais conferidos nos mesmos sorteios passados. Não é backtest walk-forward nem prevê sorteio futuro.",
+  ];
   if (results.length > 0) {
     const best = results[0];
     insights.push(`🏆 Melhor jogo: "${best.label}" com score ${best.score}/100 e máximo de ${best.bestHits} acertos`);

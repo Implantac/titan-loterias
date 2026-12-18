@@ -9,8 +9,6 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BacktestDashboard } from "@/components/lab/backtest/BacktestDashboard";
-import { runBacktest, BacktestResult } from "@/engine/strategy-lab/backtest-engine";
 import { LOTTERY_BET_COST } from "@/engine/betting-budget";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -38,7 +36,6 @@ import { EvidenceEngine } from "@/engine/evidence/EvidenceEngine";
 import { StressTestEngine, StressTestResult } from "@/engine/evidence/StressTestEngine";
 import { runFrequencyTrendScore } from "@/engine/ai/ml-models";
 
-import { generateRandomGames } from "@/engine/stats/baseline-benchmark";
 import {
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
   BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip,
@@ -70,14 +67,12 @@ export default function StrategyLabPage() {
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [activeTab, setActiveTab] = useState("ranking");
-  const [backtestResults, setBacktestResults] = useState<BacktestResult[]>([]);
   const [showDetails, setShowDetails] = useState<string | null>(null);
   const [_detailStrategy, _setDetailStrategy] = useState<RankingEntry | null>(null);
   const [_isDetailDialogOpen, _setIsDetailDialogOpen] = useState(false);
   const [labHistory, setLabHistory] = useState<{ timestamp: number; winner: string; score: number }[]>([]);
   const [configOpen, setConfigOpen] = useState(true);
   const [customDrawRange, setCustomDrawRange] = useState<[number, number] | null>(null);
-  const [enableShuffledBacktest, setEnableShuffledBacktest] = useState(true);
   const [ablationResults, setAblationResults] = useState<AblationImpact[]>([]);
   const [runningAblation, setRunningAblation] = useState(false);
   const [monteCarloIterations, setMonteCarloIterations] = useState<number>(100000);
@@ -182,37 +177,8 @@ export default function StrategyLabPage() {
           }, ...prev].slice(0, 10));
         }
 
-        const testWindowSize = 200; // Aumentado para maior significância
-        const randomGames = generateRandomGames(config, gamesPerStrategy);
-        const randomBacktest = runBacktest(
-          "random_baseline",
-          "Random Baseline (Sorteio Puro)",
-          randomGames,
-          draws.slice(-testWindowSize),
-          config,
-          LOTTERY_BET_COST[config.id] || 3.5,
-          1000,
-          false // Don't shuffle random
-        );
-
-        const backtests: BacktestResult[] = res.generatedGames.map(sg => {
-          return runBacktest(
-            sg.strategyId,
-            sg.strategyName,
-            sg.games,
-            draws.slice(-testWindowSize),
-            config,
-            LOTTERY_BET_COST[config.id] || 3.5,
-            1000, 
-            enableShuffledBacktest
-          );
-        });
-
-        // Add random baseline and sort
-        const finalBacktests = [randomBacktest, ...backtests].sort((a, b) => b.metrics.roi - a.metrics.roi);
-        setBacktestResults(finalBacktests);
         toast.success(`${formatNumber(res.rankings.length)} estratégias testadas em ${formatNumber(res.elapsedMs)}ms`);
-        setActiveTab("backtest");
+        setActiveTab("ranking");
       } catch (err) {
         console.error(err);
         toast.error("Erro ao executar laboratório");
@@ -623,28 +589,6 @@ export default function StrategyLabPage() {
 
                     <Separator className="bg-border/30" />
 
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="text-[9px] font-black uppercase tracking-widest text-primary border-primary/20 bg-primary/5">Integrity Guard</Badge>
-                      </div>
-                      <div className="flex items-start gap-4">
-                        <Checkbox 
-                          id="shuffled-backtest" 
-                          checked={enableShuffledBacktest}
-                          onCheckedChange={(checked) => setEnableShuffledBacktest(!!checked)}
-                          className="mt-1"
-                        />
-                        <div className="space-y-1">
-                          <label htmlFor="shuffled-backtest" className="text-xs font-black uppercase tracking-wider cursor-pointer text-foreground flex items-center gap-2">
-                            Shuffled Backtest (Integridade Temporal)
-                            <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 text-[8px] font-bold">RECOMENDADO</Badge>
-                          </label>
-                          <p className="text-[10px] text-muted-foreground leading-relaxed italic">
-                            Embaralha a ordem dos sorteios para detectar se a estratégia realmente captura tendências temporais ou se apenas deu sorte em números frequentes (combate o overfitting).
-                          </p>
-                        </div>
-                      </div>
-                    </div>
                   </div>
                   </div>
                 </div>
@@ -1064,7 +1008,20 @@ export default function StrategyLabPage() {
                 </TabsContent>
 
                 <TabsContent value="backtest" className="mt-6 space-y-6">
-                  <BacktestDashboard results={backtestResults} />
+                  <Card className="bg-card/40 border-border/40">
+                    <CardContent className="p-6 space-y-2">
+                      <p className="font-bold text-foreground">Backtest legado desativado</p>
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                        O backtest anterior conferia jogos fixos, gerados com o histórico completo,
+                        nos mesmos sorteios (leitura in-sample), com prêmios de tabela inventada e um
+                        teste &quot;shuffled&quot; que não media nada — embaralhar a ordem dos sorteios não
+                        muda o total de acertos de jogos fixos. Ele foi removido em vez de continuar
+                        exibindo ROI fabricado. A avaliação válida é o backtest walk-forward/held-out
+                        oficial, que gera cada jogo só com concursos anteriores ao alvo; desempenho
+                        passado, mesmo assim, não prevê sorteio futuro.
+                      </p>
+                    </CardContent>
+                  </Card>
                 </TabsContent>
 
                 <TabsContent value="bestgames" className="mt-4 space-y-4">

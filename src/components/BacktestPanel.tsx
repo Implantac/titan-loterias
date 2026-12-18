@@ -161,7 +161,7 @@ export function BacktestPanel({ stats, config, draws }: Props) {
                         <span>Média: <strong className="text-foreground">{r.avgHits}</strong></span>
                         <span>Melhor: <strong className="text-foreground">{r.bestHit}</strong></span>
                         <span>Win: <strong className="text-primary">{r.winRate}%</strong></span>
-                        <span>ROI: <strong className="text-foreground">{r.profit}x</strong></span>
+                        <span>ROI: <strong className="text-foreground">{r.profit === null ? "sem rateio oficial" : `${r.profit}x`}</strong></span>
                         <span className="hidden sm:inline">Série+: <strong>{r.streaks.bestWin}</strong></span>
                         <span className="hidden sm:inline">Série-: <strong>{r.streaks.worstLoss}</strong></span>
                       </div>

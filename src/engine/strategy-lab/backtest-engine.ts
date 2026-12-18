@@ -1,6 +1,7 @@
 import { DrawResult, LotteryConfig } from "@/data/lotteries";
 import { StrategyMetrics } from "./metrics";
 import { analyzeEvidence } from "@/engine/stats/evidence-engine";
+import { matchBetAgainstDraw } from "@/utils/lottery-utils";
 
 export interface BacktestResult {
   strategyId: string;
@@ -10,23 +11,27 @@ export interface BacktestResult {
     concurso: number;
     hits: number;
     isPrize: boolean;
+    /** Custo acumulado (negativo). Não é patrimônio: sem rateio oficial
+     *  por concurso, prêmio e ROI não são calculáveis — e não inventamos. */
     equity: number;
   }[];
 }
 
-export interface LabAnalysis {
-  drawdown: number;
-  ruinProbability: number;
-  roi: number;
-  sharpeRatio: number;
-  expectedValue: number;
-  volatility: number;
-  maxConsecutiveLosses: number;
-}
+/** Faixa mínima premiada por modalidade (só para contar "premiou", sem valor). */
+const MIN_PRIZE_HITS: Record<string, number> = {
+  megasena: 4, lotofacil: 11, quina: 2, lotomania: 15, duplasena: 3,
+  timemania: 3, diadesorte: 4, supersete: 3, maismilionaria: 2,
+};
 
 /**
- * Executa um Walk-Forward Backtest rigoroso.
- * Garante que o modelo só tenha acesso a dados do passado em cada passo temporal.
+ * Conferência descritiva de jogos FIXOS contra sorteios passados.
+ *
+ * Não é backtest walk-forward: os jogos chegam prontos (gerados com o
+ * histórico que o chamador tinha) e são conferidos nos mesmos sorteios —
+ * leitura in-sample, não evidência de desempenho futuro. Para avaliação
+ * sem lookahead use o backtest oficial (engine/validation/backtestRunner,
+ * held-out). O antigo "shuffled test" foi removido: embaralhar a ordem dos
+ * sorteios não muda o total de acertos de jogos fixos, logo não media nada.
  */
 export function runBacktest(
   strategyId: string,
@@ -36,74 +41,33 @@ export function runBacktest(
   config: LotteryConfig,
   ticketCost: number,
   initialBankroll: number = 1000,
-  enableShuffledTest: boolean = false
 ): BacktestResult {
-  const history: BacktestResult["history"] = [];
-  let currentBankroll = initialBankroll;
-  
-  // Prize logic based on official lottery rules
-  const prizeLogic: Record<string, (hits: number) => number> = {
-    lotofacil: (h) => h === 15 ? 1500000 : h === 14 ? 1500 : h === 13 ? 30 : h === 12 ? 12 : h === 11 ? 6 : 0,
-    megasena: (h) => h === 6 ? 30000000 : h === 5 ? 45000 : h === 4 ? 1000 : 0,
-    quina: (h) => h === 5 ? 500000 : h === 4 ? 8000 : h === 3 ? 150 : h === 2 ? 4 : 0,
-  };
-
-  const getPrize = prizeLogic[config.id] || ((h: number) => h >= config.pick - 2 ? 10 : 0);
-
-  // Sort draws by number ascending for backtest timeline
+  const minPrize = MIN_PRIZE_HITS[config.id] ?? Math.max(1, config.pick - 2);
   const sortedDraws = [...draws].sort((a, b) => a.concurso - b.concurso);
 
-  let totalSpent = 0;
-  let totalWon = 0;
+  const history: BacktestResult["history"] = [];
+  let cumulativeCost = 0;
   const hitCounts: Record<number, number> = {};
-  
+
   for (const draw of sortedDraws) {
-    const drawSet = new Set(draw.numbers);
-    let drawWon = 0;
     let drawHits = 0;
-    
+    let isPrize = false;
     for (const game of games) {
-      const hits = game.filter(n => drawSet.has(n)).length;
-      const prize = getPrize(hits);
-      
-      drawWon += prize;
+      const { hits } = matchBetAgainstDraw(game, draw.numbers, config.id);
       drawHits = Math.max(drawHits, hits);
       hitCounts[hits] = (hitCounts[hits] || 0) + 1;
+      if (hits >= minPrize || (config.id === "lotomania" && hits === 0)) isPrize = true;
     }
-    
-    totalSpent += games.length * ticketCost;
-    totalWon += drawWon;
-    currentBankroll = currentBankroll - (games.length * ticketCost) + drawWon;
-    
+    cumulativeCost += games.length * ticketCost;
     history.push({
       concurso: draw.concurso,
       hits: drawHits,
-      isPrize: drawWon > 0,
-      equity: currentBankroll
+      isPrize,
+      equity: initialBankroll - cumulativeCost,
     });
   }
 
-  const roi = totalSpent > 0 ? (totalWon - totalSpent) / totalSpent : 0;
-  
-  // Calculate Drawdown
-  let peak = initialBankroll;
-  let maxDrawdown = 0;
-  for (const h of history) {
-    if (h.equity > peak) peak = h.equity;
-    const dd = (peak - h.equity) / peak;
-    if (dd > maxDrawdown) maxDrawdown = dd;
-  }
-
-  // Calculate Volatility and Sharpe Ratio
-  const returns = history.map((h, i) => {
-    const prevEquity = i === 0 ? initialBankroll : history[i - 1].equity;
-    return (h.equity - prevEquity) / prevEquity;
-  });
-  const avgReturn = returns.reduce((a, b) => a + b, 0) / returns.length;
-  const variance = returns.reduce((a, b) => a + Math.pow(b - avgReturn, 2), 0) / returns.length;
-  const volatility = Math.sqrt(variance);
-  
-  // Max consecutive losses
+  const totalSpent = cumulativeCost;
   let maxConsecutiveLosses = 0;
   let currentLossStreak = 0;
   for (const h of history) {
@@ -115,63 +79,25 @@ export function runBacktest(
     }
   }
 
-  const ruinCount = history.filter(h => h.equity <= 0).length;
-  const ruinProbability = history.length > 0 ? ruinCount / history.length : 0;
-
-  const totalObservedHits = Object.entries(hitCounts).reduce((acc, [hits, count]) => acc + (Number(hits) * count), 0);
+  const totalObservedHits = Object.entries(hitCounts)
+    .reduce((acc, [hits, count]) => acc + Number(hits) * count, 0);
   const evidence = analyzeEvidence(totalObservedHits, games, sortedDraws, config, 10000);
 
-  // --- Shuffled Backtest (Integrity Check) ---
-  let shuffledLift: number | undefined;
-  let signalIntegrity: number | undefined;
-
-  if (enableShuffledTest) {
-    // Shuffling the temporal dimension to detect false signals and overfitting
-    const shuffledDraws = [...sortedDraws].sort(() => Math.random() - 0.5);
-    let shuffledHits = 0;
-    
-    for (const draw of shuffledDraws) {
-      const drawSet = new Set(draw.numbers);
-      for (const game of games) {
-        shuffledHits += game.filter(n => drawSet.has(n)).length;
-      }
-    }
-    
-    const shuffledEvidence = analyzeEvidence(shuffledHits, games, shuffledDraws, config, 10000);
-    shuffledLift = shuffledEvidence.lift;
-    
-    // Integrity: If real lift is higher than shuffled lift, it indicates temporal pattern detection.
-    // If they are similar, the strategy might be exploiting static frequency or just being lucky.
-    const realExcess = Math.max(0, evidence.lift - 1);
-    const shuffledExcess = Math.max(0, (shuffledLift || 1) - 1);
-    
-    signalIntegrity = realExcess > 0 
-      ? Math.max(0, Math.min(1, realExcess / (realExcess + shuffledExcess + 0.0001)))
-      : 1;
-  }
-
   const metrics: StrategyMetrics = {
-    roi,
-    drawdown: maxDrawdown * 100,
-    ruinProbability: ruinProbability * 100,
+    roi: null,
+    drawdown: 0,
+    ruinProbability: 0,
     avgHits: history.reduce((s, h) => s + h.hits, 0) / (history.length || 1),
     totalSpent,
-    totalWon,
-    winRate: (history.filter(h => h.isPrize).length / (history.length || 1)) * 100,
-    volatility: volatility * 100,
+    totalWon: null,
+    winRate: (history.filter((h) => h.isPrize).length / (history.length || 1)) * 100,
+    volatility: 0,
     maxConsecutiveLosses,
     lift: evidence.lift,
     pValue: evidence.pValue,
     isSignificant: evidence.isSignificant,
     confidenceInterval: evidence.confidenceInterval,
-    shuffledLift,
-    signalIntegrity
   };
 
-  return {
-    strategyId,
-    strategyName,
-    metrics,
-    history
-  };
+  return { strategyId, strategyName, metrics, history };
 }

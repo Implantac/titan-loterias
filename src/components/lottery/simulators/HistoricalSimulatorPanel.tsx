@@ -122,7 +122,13 @@ export function HistoricalSimulatorPanel({ config, draws, stats }: Props) {
   }, [config.id]);
 
   const handleGenerate = () => {
-    const generated = generateGames(gameCount, config, stats, mode);
+    let generated: GameEntry[];
+    try {
+      generated = generateGames(gameCount, config, stats, mode);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Erro ao gerar jogos.");
+      return;
+    }
     setGames(generated);
     setSimResults(null);
     toast.success(`${gameCount} jogos gerados no modo ${MODES.find(m => m.value === mode)?.label}`);

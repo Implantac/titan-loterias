@@ -11,7 +11,7 @@ interface StrategyComparisonCardProps {
 }
 
 export function StrategyComparisonCard({ name, metrics, isBest }: StrategyComparisonCardProps) {
-  const roiColor = metrics.roi > 0 ? "text-emerald-500" : metrics.roi < -0.5 ? "text-rose-500" : "text-amber-500";
+  const roiColor = metrics.roi === null ? "text-muted-foreground" : metrics.roi > 0 ? "text-emerald-500" : metrics.roi < -0.5 ? "text-rose-500" : "text-amber-500";
   const ruinColor = metrics.ruinProbability > 20 ? "text-rose-500" : metrics.ruinProbability > 5 ? "text-amber-500" : "text-emerald-500";
 
   return (
@@ -39,9 +39,9 @@ export function StrategyComparisonCard({ name, metrics, isBest }: StrategyCompar
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <p className="text-[9px] text-muted-foreground uppercase font-black tracking-tighter">ROI Estimado</p>
+            <p className="text-[9px] text-muted-foreground uppercase font-black tracking-tighter">ROI</p>
             <div className={cn("text-xl font-mono font-black italic", roiColor)}>
-              {metrics.roi > 0 ? "+" : ""}{(metrics.roi * 100).toFixed(1)}%
+              {metrics.roi === null ? "sem rateio oficial" : `${metrics.roi > 0 ? "+" : ""}${(metrics.roi * 100).toFixed(1)}%`}
             </div>
           </div>
           <div className="space-y-1">
@@ -95,24 +95,8 @@ export function StrategyComparisonCard({ name, metrics, isBest }: StrategyCompar
             </div>
           )}
           
-          {metrics.signalIntegrity !== undefined && (
-            <div className="flex justify-between items-center text-[10px]">
-              <span className="text-muted-foreground flex items-center gap-1">
-                <Brain className="w-3 h-3" /> Integridade Temporal
-              </span>
-              <span className={cn("font-mono font-bold", metrics.signalIntegrity > 0.7 ? "text-emerald-400" : metrics.signalIntegrity > 0.4 ? "text-amber-400" : "text-rose-400")}>
-                {(metrics.signalIntegrity * 100).toFixed(0)}%
-              </span>
-            </div>
-          )}
         </div>
 
-        {metrics.signalIntegrity !== undefined && metrics.signalIntegrity < 0.4 && (
-          <div className="flex items-center gap-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
-            <AlertTriangle className="w-3 h-3 text-amber-500" />
-            <span className="text-[9px] text-amber-400 font-bold uppercase">Sinal Suspeito (Overfitting?)</span>
-          </div>
-        )}
 
         {metrics.ruinProbability > 15 && (
           <div className="flex items-center gap-2 p-2 rounded-lg bg-rose-500/10 border border-rose-500/20">
