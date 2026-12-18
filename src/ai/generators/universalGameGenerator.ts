@@ -6,7 +6,7 @@ import { buildLotofacilProfile, distStats } from "@/engine/lotofacil/profile";
 
 import { DrawResult } from "@/data/lotteries";
 import { NumberStats } from "@/engine/stats/statistics";
-import { getLotteryRules } from "../knowledge/lotteriesKnowledge";
+import { expectedHitsPerDraw, getLotteryRules } from "../knowledge/lotteriesKnowledge";
 import { getStrategy } from "../knowledge/strategiesKnowledge";
 import { computePatternProfile } from "../engines/patternEngine";
 import {
@@ -21,8 +21,9 @@ import {
   type WinnerProfile,
 } from "../engines/winnerProfileEngine";
 import type { RiskProfile, IntentFilters, ScoredGame } from "../core/aiTypes";
-import { scoreGame } from "../engines/rankingEngine";
-import type { Rng } from "../core/rng";
+import { applyScoreBonus, scoreGame } from "../engines/rankingEngine";
+import { generateExtras } from "@/engine/lottery-extras";
+import { createXorshift32, freshSeed, type Rng } from "../core/rng";
 import { getEstimatedPrize, getMaxPossibleHits } from "@/utils/lottery-utils";
 import type { UserLearningProfile } from "../engines/userLearningEngine";
 
@@ -43,7 +44,27 @@ interface GeneratorConfig {
 /** Main generation function — generates, filters and ranks games */
 export function generateGames(config: GeneratorConfig): ScoredGame[] {
 
-  const rules = getLotteryRules(config.lotteryId);
+  const rules = getLotteryRules(config.lotteryId); // Federal: erro explícito
+  // Sem rng do chamador: seed única por chamada (rajada não duplica).
+  const rng: Rng = config.rng ?? createXorshift32(freshSeed());
+  if (rules.positionalColumns) {
+    // Super Sete: 7 colunas independentes 0–9 com repetição. Pool de dezenas
+    // distintas nunca gerava 0 nem repetição — caminho próprio e honesto.
+    const seen = new Set<string>();
+    const games: ScoredGame[] = [];
+    for (let attempt = 0; attempt < config.count * 50 && games.length < config.count; attempt++) {
+      const columns = Array.from({ length: 7 }, () => Math.floor(rng.next() * 10));
+      const key = columns.join(",");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      games.push(scoreGame(columns, config.lotteryId, config.stats, config.draws, config.riskProfile));
+    }
+    return games;
+  }
+  if (config.lotteryId === "lotomania") {
+    // Volante 00–99; stats legados enumeram 1..100 (100 ≡ 00).
+    config = { ...config, stats: config.stats.map((st) => (st.number === 100 ? { ...st, number: 0 } : st)) };
+  }
   const strategy = getStrategy(config.riskProfile);
   const prevDraw = config.draws.length > 0 ? config.draws[0].numbers : undefined;
 
@@ -56,7 +77,10 @@ export function generateGames(config: GeneratorConfig): ScoredGame[] {
   const winnerProfile: WinnerProfile = computeWinnerProfile(config.draws, config.lotteryId, 200);
   const pairLift: PairLiftMap = computePairLift(config.draws, rules.totalNumbers, rules.pick, 200);
   const tripletLift: TripletLiftMap = computeTripletLift(config.draws, rules.totalNumbers, rules.pick, 200, 1.3);
-  const hasProfile = winnerProfile.sample >= 20;
+  // Perfil vencedor compara aposta com sorteio nas mesmas dimensões (soma,
+  // pares...): só faz sentido quando aposta e sorteio têm o mesmo tamanho.
+  // Na Lotomania (50 vs 20) e Timemania (10 vs 7) o gate rejeitava tudo.
+  const hasProfile = winnerProfile.sample >= 20 && rules.pick === rules.drawPick;
 
   // POSTERIOR por número: combina frequência, recência, afinidade, cycleScore,
   // tendência e lift de pares numa única "convicção" 0..1. Usado para:
@@ -74,7 +98,6 @@ export function generateGames(config: GeneratorConfig): ScoredGame[] {
 
   // Build weighted pool (posterior amplifica os pesos)
   const pool = buildWeightedPool(config.stats, strategy.filters, config.filters, recencyBoost, affinityBoost, posterior);
-  const rng = config.rng;
 
   // Pré-computações p/ rejeição rápida
   // Lotofácil: faixas empíricas (P10–P90) do histórico real em vez de faixa fixa.
@@ -94,8 +117,14 @@ export function generateGames(config: GeneratorConfig): ScoredGame[] {
     : genericBands ? [genericBands.sums.p10, genericBands.sums.p90] : rules.idealSumRange;
   const sumSlack = (sumHi - sumLo) * 0.25; // tolera 25% além da faixa ideal
   const [parityLo, parityHi] = rules.idealParityRange;
+  // Repetição esperada da APOSTA contra o sorteio anterior. avgRepeatFromPrevious
+  // é sorteio×sorteio: na Lotomania (aposta 50, sorteio 20) exigir 20–30 de
+  // repetição era impossível e o gerador retornava 0 jogos.
+  const expectedRep = expectedHitsPerDraw(rules);
   const [repLo, repHi] = lfProfile ? [Math.floor(lfProfile.repeat.p10), Math.ceil(lfProfile.repeat.p90)]
-    : genericBands ? [Math.floor(genericBands.reps.p10), Math.ceil(genericBands.reps.p90)] : rules.avgRepeatFromPrevious;
+    : genericBands ? [Math.floor(genericBands.reps.p10), Math.ceil(genericBands.reps.p90)]
+    : rules.drawPick === rules.pick ? rules.avgRepeatFromPrevious
+    : [Math.max(0, Math.floor(expectedRep - 3)), Math.ceil(expectedRep + 3)];
   const prevSet = prevDraw ? new Set(prevDraw) : null;
   // assinaturas dos últimos sorteios (evita reproduzir resultado já saído)
   const recentSignatures = new Set(
@@ -147,7 +176,7 @@ export function generateGames(config: GeneratorConfig): ScoredGame[] {
     if (hasMultipleDecades) {
       const decadeBuckets = Math.max(2, Math.ceil(rules.totalNumbers / 10));
       const decadeCounts = new Array(decadeBuckets).fill(0);
-      for (const n of game) decadeCounts[Math.min(Math.floor((n - 1) / 10), decadeBuckets - 1)]++;
+      for (const n of game) decadeCounts[Math.min(Math.floor((n - (rules.universeMin ?? 1)) / 10), decadeBuckets - 1)]++;
       if (Math.max(...decadeCounts) > Math.ceil(rules.pick * 0.6)) continue;
     }
 
@@ -174,16 +203,38 @@ export function generateGames(config: GeneratorConfig): ScoredGame[] {
     candidates.push(game);
   }
 
-  // Score and rank all candidates
-  const scored = candidates.map(g =>
+  // Score base (breakdown ponderado de scoreGame) e refino por annealing
+  // ANTES dos bônus: antes o annealing re-pontuava só a base e descartava
+  // silenciosamente bônus e explicações já aplicados.
+  let scored = candidates.map(g =>
     scoreGame(g, config.lotteryId, config.stats, config.draws, config.riskProfile)
   );
+  scored.sort((a, b) => b.totalScore - a.totalScore);
+  const topK = Math.min(scored.length, Math.max(config.count * 3, 15));
+  const universeMin = rules.universeMin ?? 1;
+  const universe = Array.from({ length: rules.totalNumbers }, (_, i) => i + universeMin);
+  for (let i = 0; i < topK; i++) {
+    scored[i] = simulatedAnnealing(scored[i], universe, config, 40, rng);
+  }
+  // Annealing pode convergir para o mesmo jogo: deduplica mantendo o melhor.
+  {
+    const byKey = new Map<string, ScoredGame>();
+    for (const g of scored) {
+      const key = g.numbers.join(",");
+      const prev = byKey.get(key);
+      if (!prev || g.totalScore > prev.totalScore) byKey.set(key, g);
+    }
+    scored = [...byKey.values()];
+  }
 
-  // BACKTEST RE-RANK: ajusta o totalScore com performance histórica real
-  // (acertos médios + frequência de hits ≥ pick*0.6 nos últimos 50 sorteios).
+  // Bônus nomeados sobre os números finais. Cada um entra no breakdown com
+  // o delta realmente aplicado (applyScoreBonus) — nada de +27..43 pts
+  // sem explicação. Sem bônus Monte Carlo: contra sorteios uniformes a
+  // distribuição de acertos é hipergeométrica idêntica para todo jogo do
+  // mesmo tamanho; o "bônus" era ruído de amostragem.
   const backtestWindow = config.draws.slice(0, 50);
-  const expectedHits = (rules.pick * rules.pick) / rules.totalNumbers;
-  const rareThreshold = Math.ceil(rules.pick * 0.6);
+  const expectedHits = expectedHitsPerDraw(rules);
+  const rareThreshold = Math.ceil(rules.drawPick * 0.6);
   for (const s of scored) {
     const set = new Set(s.numbers);
     let hits = 0, rare = 0;
@@ -193,37 +244,29 @@ export function generateGames(config: GeneratorConfig): ScoredGame[] {
       if (h >= rareThreshold) rare++;
     }
     const avgHits = backtestWindow.length > 0 ? hits / backtestWindow.length : 0;
-    const performance = expectedHits > 0 ? avgHits / expectedHits : 1; // 1 = neutro
-    const backtestBonus = Math.max(-8, Math.min(12, (performance - 1) * 20 + rare * 2));
+    const performance = expectedHits > 0 ? avgHits / expectedHits : 1;
+    applyScoreBonus(s, "Histórico recente (50 sorteios)",
+      Math.max(-8, Math.min(12, (performance - 1) * 20 + rare * 2)));
 
-    // Bônus por alinhamento com perfil dos vencedores + pares com lift > 1
-    let profileBonus = 0;
     if (hasProfile) {
       const align = alignmentScore(s.numbers, winnerProfile, config.lotteryId, prevDraw);
       const pairs = pairLiftBonus(s.numbers, pairLift);
-      profileBonus = (align - 0.6) * 25 + pairs * 10; // ~ -15 ... +20
-      // anexa explicação
-      const pct = Math.round(align * 100);
-      s.explanation.push(`🎯 Alinhamento com perfil vencedor: ${pct}%`);
+      applyScoreBonus(s, "Alinhamento com perfil histórico", (align - 0.6) * 25);
+      applyScoreBonus(s, "Pares com coocorrência histórica", pairs * 10);
+      s.explanation.push(`🎯 Alinhamento com perfil vencedor: ${Math.round(align * 100)}%`);
       if (pairs > 0.15) s.explanation.push(`🔗 Contém pares com coocorrência forte (lift médio elevado)`);
     }
 
-    // POSTERIOR BONUS: convicção média dos números do jogo
     let postSum = 0;
     for (const n of s.numbers) postSum += posterior.get(n) ?? 0;
-    const postAvg = postSum / s.numbers.length; // 0..1
-    const postBonus = (postAvg - 0.5) * 20; // -10..+10
+    const postAvg = postSum / s.numbers.length;
+    applyScoreBonus(s, "Convicção média dos números (posterior)", (postAvg - 0.5) * 20);
     if (postAvg >= 0.7) s.explanation.push(`🧠 Núcleo de alta convicção (posterior médio ${(postAvg * 100).toFixed(0)}%)`);
 
-    // TRIPLET (Markov-2) BONUS: trios historicamente fortes presentes no jogo
-    const tripBoost = tripletLiftBonus(s.numbers, tripletLift); // 0..1
-    const tripBonus = tripBoost * 12; // 0..+12
+    const tripBoost = tripletLiftBonus(s.numbers, tripletLift);
+    applyScoreBonus(s, "Trios com coocorrência histórica", tripBoost * 12);
     if (tripBoost > 0.25) s.explanation.push(`🧬 Contém trios com coocorrência incomum (Markov-2)`);
 
-    // PERSONALIZAÇÃO: aprendizado do usuário (opcional, leve — ±6 pts).
-    // Não altera os sinais estatísticos principais; apenas ajusta pequenas
-    // preferências pessoais para que jogos gerados "soem" mais como os do usuário.
-    let personalBonus = 0;
     if (config.userProfile && config.userProfile.totalGamesGenerated >= 5) {
       const favs = new Set(config.userProfile.favoriteNumbers);
       const avoid = new Set(config.userProfile.avoidedNumbers);
@@ -232,23 +275,30 @@ export function generateGames(config: GeneratorConfig): ScoredGame[] {
         if (favs.has(n)) favHits++;
         if (avoid.has(n)) avoidHits++;
       }
-      // até +4 por favoritos, até -3 por evitados
-      personalBonus = Math.min(4, favHits * 0.8) - Math.min(3, avoidHits * 0.8);
+      applyScoreBonus(s, "Personalização (favoritos/evitados)",
+        Math.min(4, favHits * 0.8) - Math.min(3, avoidHits * 0.8));
       if (favHits >= 3) s.explanation.push(`👤 Contém ${favHits} números favoritos do seu histórico`);
     }
 
-    s.totalScore = Math.max(0, Math.min(100, Math.round(s.totalScore + backtestBonus + profileBonus + postBonus + tripBonus + personalBonus)));
+    const pat = computePatternProfile(s.numbers, config.lotteryId, prevDraw);
+    applyScoreBonus(s, "Padrões estruturais (primos/Fibonacci/dispersão/delta/dígitos)",
+      pat.primeBalance * 5 + pat.fibonacciBalance * 3 + pat.dispersalScore * 3 +
+      pat.deltaScore * 4 + pat.terminalDigitBalance * 3 + pat.highLowBalance * 3 +
+      pat.rootDigitBalance * 2);
+    if (pat.primeBalance >= 0.85) s.explanation.push(`🔢 Proporção de primos dentro do padrão histórico`);
+    if (pat.deltaScore >= 0.8) s.explanation.push(`📐 Delta System saudável (gaps bem distribuídos)`);
   }
+  scored.sort((a, b) => b.totalScore - a.totalScore);
 
-  // VALIDAÇÃO PÓS-GERAÇÃO: anexa um mini-backtest a cada jogo gerado.
+  // VALIDAÇÃO PÓS-GERAÇÃO: mini-backtest descritivo (não altera o score).
   {
     const valWindow = config.draws.slice(0, 100);
     const maxHits = getMaxPossibleHits(config.lotteryId, rules.pick);
     const prizedTiers: number[] = [];
-    for (let h = 1; h <= maxHits; h++) {
+    for (let h = 0; h <= maxHits; h++) {
       if (getEstimatedPrize(config.lotteryId, h)) prizedTiers.push(h);
     }
-    const expHits = (rules.pick * rules.pick) / rules.totalNumbers;
+    const expHits = expectedHitsPerDraw(rules);
     for (const s of scored) {
       const set = new Set(s.numbers);
       let total = 0, best = 0, prized = 0, close = 0;
@@ -257,7 +307,6 @@ export function generateGames(config: GeneratorConfig): ScoredGame[] {
         total += h;
         if (h > best) best = h;
         if (prizedTiers.includes(h)) prized++;
-        // close-miss: faltou 1 número para QUALQUER faixa premiada acima
         else if (prizedTiers.some(t => t - h === 1)) close++;
       }
       const avg = valWindow.length > 0 ? total / valWindow.length : 0;
@@ -270,85 +319,21 @@ export function generateGames(config: GeneratorConfig): ScoredGame[] {
         expectedHits: Math.round(expHits * 100) / 100,
         lift: expHits > 0 ? Math.round((avg / expHits) * 100) / 100 : 1,
       };
-      const liftVal = s.validation.lift || 1;
-      if (prized > 0) s.explanation.push(`📊 Premiação: ${prized}/${valWindow.length} (Lift: ${liftVal.toFixed(2)}x)`);
-      if (close > 0) s.explanation.push(`🎯 Quase lá: ${close} sorteios (erro ±1)`);
-    }
-  }
-
-  // PRO BETTOR BONUS: aderência a primos + Fibonacci + dispersão + Delta System
-  // (Gail Howard) + dígitos terminais + alto/baixo + raiz digital. Conjunto de
-  // heurísticas usadas por apostadores profissionais ao redor do mundo.
-  for (const s of scored) {
-    const pat = computePatternProfile(s.numbers, config.lotteryId, prevDraw);
-    const proBonus =
-      pat.primeBalance * 5 +         // 0..5
-      pat.fibonacciBalance * 3 +     // 0..3
-      pat.dispersalScore * 3 +       // 0..3
-      pat.deltaScore * 4 +           // 0..4  (Delta System)
-      pat.terminalDigitBalance * 3 + // 0..3
-      pat.highLowBalance * 3 +       // 0..3
-      pat.rootDigitBalance * 2;      // 0..2
-    s.totalScore = Math.max(0, Math.min(100, Math.round(s.totalScore + proBonus)));
-    if (pat.primeBalance >= 0.85) s.explanation.push(`🔢 Proporção de primos dentro do padrão histórico`);
-    if (pat.fibonacciBalance >= 0.85) s.explanation.push(`🌀 Distribuição Fibonacci equilibrada`);
-    if (pat.deltaScore >= 0.8) s.explanation.push(`📐 Delta System saudável (gaps bem distribuídos)`);
-    if (pat.terminalDigitBalance >= 0.85) s.explanation.push(`🔚 Dígitos terminais bem dispersos`);
-    if (pat.highLowBalance >= 0.85) s.explanation.push(`⚖️ Equilíbrio alto/baixo dentro da média`);
-  }
-
-
-  // Ordena por score atual e refina os top-K via simulated annealing
-  // (aceita pioras controladas para escapar de máximos locais).
-  scored.sort((a, b) => b.totalScore - a.totalScore);
-  const topK = Math.min(scored.length, Math.max(config.count * 3, 15));
-  const universe = Array.from({ length: rules.totalNumbers }, (_, i) => i + 1);
-  for (let i = 0; i < topK; i++) {
-    scored[i] = simulatedAnnealing(scored[i], universe, config, 40, config.rng);
-  }
-  scored.sort((a, b) => b.totalScore - a.totalScore);
-
-  // MONTE CARLO STABILITY: simula cada top-K contra 2000 sorteios aleatórios
-  // e mede acertos médios + variância. Estabilidade alta = jogo robusto
-  // (não depende de "sorte" extrema). Bônus -4..+8 pts.
-  {
-    const mcK = Math.min(scored.length, Math.max(config.count * 2, 10));
-    const iters = 2000;
-    const expHits = (rules.pick * rules.pick) / rules.totalNumbers;
-    for (let i = 0; i < mcK; i++) {
-      const s = scored[i];
-      const set = new Set(s.numbers);
-      let sum = 0, sumSq = 0;
-      for (let it = 0; it < iters; it++) {
-        // sorteia `pick` números únicos via reservoir-light
-        const used = new Set<number>();
-        let hits = 0;
-        while (used.size < rules.pick) {
-          const n = 1 + Math.floor((config.rng ? config.rng.next() : Math.random()) * rules.totalNumbers);
-          if (used.has(n)) continue;
-          used.add(n);
-          if (set.has(n)) hits++;
-        }
-        sum += hits;
-        sumSq += hits * hits;
-      }
-      const mean = sum / iters;
-      const variance = sumSq / iters - mean * mean;
-      const std = Math.sqrt(Math.max(0, variance));
-      // performance: razão entre média e esperado teórico
-      const perf = expHits > 0 ? mean / expHits : 1;
-      // estabilidade: penaliza alta variância (std normalizado)
-      const stability = Math.max(0, 1 - std / Math.max(1, expHits));
-      const mcBonus = Math.max(-4, Math.min(8, (perf - 1) * 20 + stability * 4));
-      s.totalScore = Math.max(0, Math.min(100, Math.round(s.totalScore + mcBonus)));
-      if (stability >= 0.6 && perf >= 0.98) {
-        s.explanation.push(`🎲 Monte Carlo: jogo estável (μ=${mean.toFixed(2)}, σ=${std.toFixed(2)})`);
+      if ((rules.drawsPerContest ?? 1) > 1) {
+        s.explanation.push("Dupla Sena: a aposta concorre nos 2 sorteios do concurso; esta contagem usa só 1 deles (o 2º não vem na base), então é parcial.");
       }
     }
-    scored.sort((a, b) => b.totalScore - a.totalScore);
   }
 
   const selected = selectDiverse(scored, config.count, rules.pick);
+  // Extras obrigatórios (trevos/mês/time) fazem parte da aposta: sem eles o
+  // jogo está incompleto e não pode ser apresentado como válido.
+  for (const game of selected) {
+    game.extras = generateExtras(config.lotteryId, () => rng.next());
+    for (const extra of game.extras) {
+      game.explanation.push(`${extra.label}: ${extra.value}`);
+    }
+  }
   return selected;
 }
 
@@ -376,6 +361,8 @@ function simulatedAnnealing(
     const cand = universe[Math.floor(rnd.next() * universe.length)];
     if (current.numbers.includes(cand)) { T *= cooling; continue; }
     if (config.filters.excludeNumbers?.includes(cand)) { T *= cooling; continue; }
+    // Números fixos pedidos pelo usuário não podem ser trocados pelo refino.
+    if (config.filters.customNumbers?.includes(current.numbers[pos])) { T *= cooling; continue; }
 
     const next = [...current.numbers];
     next[pos] = cand;

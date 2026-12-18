@@ -5,6 +5,7 @@
 
 import { DrawResult, LotteryConfig } from "@/data/lotteries";
 import { NumberStats } from "@/engine/stats/statistics";
+import type { LotteryExtra } from "@/engine/lottery-extras";
 
 // ═══════════════════════════════════════════════════════
 // INTENT TYPES
@@ -60,10 +61,20 @@ export interface IntentFilters {
 // ENGINE RESULT TYPES
 // ═══════════════════════════════════════════════════════
 
+export interface ScoreComponent {
+  name: string;
+  /** Contribuição em pontos para totalScore (pode ser negativa). */
+  points: number;
+}
+
 export interface ScoredGame {
   numbers: number[];
   scores: GameScores;
   totalScore: number;
+  /** Componentes em pontos que somam exatamente totalScore (AGENTS.md). */
+  scoreBreakdown: ScoreComponent[];
+  /** Extras obrigatórios (trevos/mês/time), quando a modalidade exige. */
+  extras?: LotteryExtra[];
   grade: "S" | "A" | "B" | "C" | "D" | "F";
   explanation: string[];
   /** Backtest pós-geração contra os últimos N sorteios (opcional). */

@@ -6,8 +6,10 @@ export interface BetQualityReport {
   warnings: string[];
   strengths: string[];
   grade: "S" | "A" | "B" | "C" | "D" | "F";
-  /** Detalhamento por dimensão calibrada (Fase 2). Opcional para não quebrar consumidores. */
+  /** Score 0–100 de cada dimensão (não são pontos do total). */
   dimensionBreakdown?: Record<string, number>;
+  /** Componentes em pontos que somam exatamente `overall`. */
+  scoreBreakdown?: { name: string; points: number }[];
   /** Resumo dos filtros profissionais (Fase 1). Opcional. */
   professional?: {
     passRate: number;

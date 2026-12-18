@@ -8,7 +8,7 @@ import { DrawResult } from "@/data/lotteries";
 import { computePatternProfile } from "./patternEngine";
 import { getLotteryRules } from "../knowledge/lotteriesKnowledge";
 import { AI_CONFIG } from "../core/aiConfig";
-import type { ScoredGame, GameScores, RiskProfile } from "../core/aiTypes";
+import type { ScoredGame, GameScores, RiskProfile, ScoreComponent } from "../core/aiTypes";
 
 export function scoreGame(
   numbers: number[],
@@ -18,6 +18,19 @@ export function scoreGame(
   riskProfile: RiskProfile = "balanced"
 ): ScoredGame {
   const rules = getLotteryRules(lotteryId);
+  if (rules.positionalColumns) {
+    // Super Sete: colunas independentes 0–9 com repetição. Score estrutural
+    // de pool não se aplica; total neutro e explicado, sem fingir análise.
+    const scores = { statistical: 50, structural: 50, coverage: 50, diversity: 50, strategyFit: 50, probability: 50 };
+    return {
+      numbers: [...numbers],
+      scores,
+      totalScore: 50,
+      scoreBreakdown: [{ name: "Colunas independentes (sem score estrutural aplicável)", points: 50 }],
+      grade: "C",
+      explanation: ["Super Sete: 7 colunas independentes 0–9, com repetição entre colunas. Score neutro — não é probabilidade."],
+    };
+  }
   const sorted = [...numbers].sort((a, b) => a - b);
   const prevDraw = draws.length > 0 ? draws[0].numbers : undefined;
   const pattern = computePatternProfile(sorted, lotteryId, prevDraw);
@@ -57,7 +70,9 @@ export function scoreGame(
   // Diversity score: how different from average
   const avgFreq = selectedStats.reduce((s, st) => s + st.frequency, 0) / selectedStats.length;
   const freqVariance = selectedStats.reduce((s, st) => s + (st.frequency - avgFreq) ** 2, 0) / selectedStats.length;
-  const diversityScore = Math.min(100, Math.round(Math.sqrt(freqVariance) * riskConfig.diversityWeight * 5));
+  const diversityScore = selectedStats.length
+    ? Math.min(100, Math.round(Math.sqrt(freqVariance) * riskConfig.diversityWeight * 5))
+    : 0;
 
   // Strategy fit — agora inclui repeatScore (alinhamento histórico) e decadeBalance (variedade).
   const strategyFit = Math.round(
@@ -88,6 +103,19 @@ export function scoreGame(
     probScore * w.probability
   );
 
+  const scoreBreakdown: ScoreComponent[] = [
+    { name: "Estatístico (frequência)", points: statScore * w.statistical },
+    { name: "Estrutural (padrão)", points: structScore * w.structural },
+    { name: "Cobertura histórica", points: coverageScore * w.coverage },
+    { name: "Diversidade", points: diversityScore * w.diversity },
+    { name: "Aderência à estratégia", points: strategyFit * w.strategyFit },
+    { name: "Equilíbrio estrutural", points: probScore * w.probability },
+  ];
+  // Resíduo de arredondamento explicitado no último componente: a soma do
+  // breakdown é exatamente o total exibido.
+  const residual = totalScore - scoreBreakdown.reduce((a, c) => a + c.points, 0);
+  scoreBreakdown[scoreBreakdown.length - 1].points += residual;
+
   const grade = totalScore >= 85 ? "S" : totalScore >= 70 ? "A" : totalScore >= 55 ? "B" :
     totalScore >= 40 ? "C" : totalScore >= 25 ? "D" : "F";
 
@@ -97,6 +125,7 @@ export function scoreGame(
     numbers: sorted,
     scores: { statistical: statScore, structural: structScore, coverage: coverageScore, diversity: diversityScore, strategyFit, probability: probScore },
     totalScore,
+    scoreBreakdown,
     grade,
     explanation,
   };
@@ -150,4 +179,24 @@ export function rankGames(
   return games
     .map(g => scoreGame(g, lotteryId, stats, draws, riskProfile))
     .sort((a, b) => b.totalScore - a.totalScore);
+}
+
+export function gradeForScore(total: number): ScoredGame["grade"] {
+  return total >= 85 ? "S" : total >= 70 ? "A" : total >= 55 ? "B" :
+    total >= 40 ? "C" : total >= 25 ? "D" : "F";
+}
+
+/**
+ * Aplica um bônus/penalidade ao total registrando no breakdown o delta
+ * realmente aplicado (após clamp 0–100 e arredondamento). Nenhum ajuste
+ * entra no score sem componente nomeado — era a divergência de +27 a +43
+ * pontos não explicados.
+ */
+export function applyScoreBonus(game: ScoredGame, name: string, rawDelta: number): void {
+  if (!Number.isFinite(rawDelta) || rawDelta === 0) return;
+  const next = Math.max(0, Math.min(100, Math.round(game.totalScore + rawDelta)));
+  const applied = next - game.totalScore;
+  game.totalScore = next;
+  game.grade = gradeForScore(next);
+  game.scoreBreakdown.push({ name, points: applied });
 }
