@@ -4,6 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { requireUserAuth, CORS_ALLOW_HEADERS } from "../_shared/auth.ts";
 import { corsFor } from "../_shared/cors.ts";
 import { PLAN_PRICES, allowedOrigin } from "../_shared/billing.ts";
+import { checkoutPaymentMethodTypes } from "../_shared/checkout-methods.ts";
 import { customerIdFromProfile, needsCustomerCreation, isBindingConfirmed } from "../_shared/billing-customer.ts";
 
 /** CORS por requisição — ver `_shared/cors.ts`. */
@@ -67,6 +68,7 @@ serve(async (req) => {
       customer: customerId,
       line_items: [{ price: planConfig.price_id, quantity: 1 }],
       mode: planConfig.mode,
+      payment_method_types: checkoutPaymentMethodTypes(planConfig.mode),
       success_url: `${origin}/payment-success?plan=${planId}`,
       cancel_url: `${origin}/planos`,
       metadata: { user_id: auth.userId, plan_id: planId },

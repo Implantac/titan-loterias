@@ -30,6 +30,7 @@ export interface BillingCatalog {
 }
 
 export interface SubscriptionLike {
+  status?: string;
   current_period_end?: number;
   items?: { data?: Array<{ current_period_end?: number; price?: { product?: unknown } | null }> };
 }
@@ -49,6 +50,28 @@ export interface CheckoutSessionLike {
 
 export interface LineItemLike {
   price?: { id?: string } | null;
+}
+
+/** Período de graça: past_due mantém acesso enquanto o Stripe tenta cobrar
+ * (padrão de mercado); unpaid/canceled/incomplete não mantêm. Sem status
+ * (fixtures legadas) conta como ativo. */
+export const ENTITLED_SUBSCRIPTION_STATUSES = ["active", "trialing", "past_due"] as const;
+export function isEntitledSubscription(sub: SubscriptionLike): boolean {
+  return sub.status === undefined || (ENTITLED_SUBSCRIPTION_STATUSES as readonly string[]).includes(sub.status);
+}
+
+export interface ChargeLike {
+  refunded?: boolean; disputed?: boolean;
+  amount?: number; amount_refunded?: number;
+}
+/** Reembolso total ou disputa (chargeback) revoga o direito da compra. */
+export function isRevokedCharge(charge: ChargeLike | null | undefined): boolean {
+  if (!charge) return false;
+  if (charge.disputed) return true;
+  if (charge.refunded) return true;
+  return typeof charge.amount === "number" && charge.amount > 0
+    && typeof charge.amount_refunded === "number"
+    && charge.amount_refunded >= charge.amount;
 }
 
 /** Plano de uma assinatura ativa, ou `null` se o produto não for conhecido. */
@@ -72,6 +95,7 @@ export function bestActiveSubscription<T extends SubscriptionLike>(
   let subscription: T | null = null;
 
   for (const sub of subs) {
+    if (!isEntitledSubscription(sub)) continue;
     const candidate = planOfSubscription(sub, catalog);
     if (!candidate) continue;
     if ((catalog.planRank[candidate] ?? 0) > (catalog.planRank[plan] ?? 0)) {

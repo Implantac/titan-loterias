@@ -14,12 +14,11 @@ import {
 } from "../_shared/billing-guard.ts";
 import {
   resolveCustomerPlan,
-  isPaidOneTimeCheckout,
-  lineItemsContainLifetime,
   type BillingCatalog,
   type DetectedPlan,
 } from "../_shared/plan-detection.ts";
 import { corsFor } from "../_shared/cors.ts";
+import { hasValidLifetimePurchase } from "../_shared/lifetime-scan.ts";
 
 /** Headers aceitos por esta função (preservados do literal original). */
 const ALLOW_HEADERS =
@@ -52,20 +51,11 @@ const BILLING_CATALOG: BillingCatalog = {
 async function computePlanForCustomer(customerId: string): Promise<DetectedPlan> {
   if (!stripe) return "free";
 
-  const subs = await stripe.subscriptions.list({ customer: customerId, status: "active", limit: 10 });
+  const subs = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 10 });
 
   return resolveCustomerPlan(subs.data, {
     catalog: BILLING_CATALOG,
-    scanForLifetimePurchase: async () => {
-      const sessions = await stripe!.checkout.sessions.list({ customer: customerId, limit: 100 });
-      for (const session of sessions.data) {
-        // Sessão não paga ou de assinatura nunca conta como compra vitalícia.
-        if (!isPaidOneTimeCheckout(session)) continue;
-        const items = await stripe!.checkout.sessions.listLineItems(session.id);
-        if (lineItemsContainLifetime(items.data, LIFETIME_PRICE_ID)) return true;
-      }
-      return false;
-    },
+    scanForLifetimePurchase: () => hasValidLifetimePurchase(stripe, customerId, LIFETIME_PRICE_ID),
   });
 }
 
@@ -88,7 +78,12 @@ async function syncPlanByCustomer(customerId: string, plan: string, eventId: str
       payload: { customerId, plan },
     }, { onConflict: "event_id", ignoreDuplicates: true });
     if (recErr) return "error";
-    log("WARN no bound profile for customer", { eventId });
+    const { error: alertErr } = await admin.from("billing_alerts").upsert({
+      kind: "plan_sync.missing_binding", event_id: eventId,
+      customer_id: customerId, plan, payload: { customerId, plan },
+    }, { onConflict: "event_id", ignoreDuplicates: true });
+    if (alertErr) return "error";
+    console.error(JSON.stringify({ level: "alert", kind: "plan_sync.missing_binding", eventId, customerId, plan }));
     return "missing";
   }
   return "ok";
@@ -189,6 +184,24 @@ serve(async (req) => {
       case "invoice.payment_failed": {
         const invoice = event.data.object as Stripe.Invoice;
         const customerId = invoice.customer as string;
+        const plan = await computePlanForCustomer(customerId);
+        if ((await syncPlanByCustomer(customerId, plan, event.id)) === "error") syncFailed = true;
+        break;
+      }
+
+      case "charge.refunded":
+      case "charge.dispute.created": {
+        // Reembolso/chargeback: recalcula; a varredura exclui cobrança
+        // reembolsada/disputada, então vitalício estornado perde o acesso.
+        // charge.refunded traz a Charge; charge.dispute.created traz a
+        // Dispute (customer via charge expandida ou busca da cobrança).
+        const obj = event.data.object as Stripe.Charge & Stripe.Dispute;
+        let customerId = (obj.customer as string) || null;
+        if (!customerId && event.type === "charge.dispute.created") {
+          const chargeId = typeof obj.charge === "string" ? obj.charge : obj.charge?.id;
+          if (chargeId) customerId = ((await stripe.charges.retrieve(chargeId)).customer as string) || null;
+        }
+        if (!customerId) break;
         const plan = await computePlanForCustomer(customerId);
         if ((await syncPlanByCustomer(customerId, plan, event.id)) === "error") syncFailed = true;
         break;

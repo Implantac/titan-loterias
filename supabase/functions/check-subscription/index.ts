@@ -6,12 +6,11 @@ import { corsFor } from "../_shared/cors.ts";
 import { PRODUCT_TO_PLAN, LIFETIME_PRICE_ID, PLAN_RANK } from "../_shared/billing.ts";
 import { customerIdFromProfile } from "../_shared/billing-customer.ts";
 import { persistOrThrow } from "../_shared/billing-guard.ts";
+import { hasValidLifetimePurchase } from "../_shared/lifetime-scan.ts";
 import {
   bestActiveSubscription,
   subscriptionEndIso,
   resolveCustomerPlan,
-  isPaidOneTimeCheckout,
-  lineItemsContainLifetime,
   type BillingCatalog,
 } from "../_shared/plan-detection.ts";
 
@@ -75,7 +74,7 @@ serve(async (req) => {
     }
     const subscriptions = await stripe.subscriptions.list({
       customer: customerId,
-      status: "active",
+      status: "all",
       limit: 10,
     });
 
@@ -89,18 +88,7 @@ serve(async (req) => {
     // profissional ativa NÃO pode esconder um vitalício já pago.
     const detectedPlan = await resolveCustomerPlan(subscriptions.data, {
       catalog: BILLING_CATALOG,
-      scanForLifetimePurchase: async () => {
-        const sessions = await stripe.checkout.sessions.list({
-          customer: customerId,
-          limit: 100,
-        });
-        for (const session of sessions.data) {
-          if (!isPaidOneTimeCheckout(session)) continue;
-          const lineItems = await stripe.checkout.sessions.listLineItems(session.id);
-          if (lineItemsContainLifetime(lineItems.data, LIFETIME_PRICE_ID)) return true;
-        }
-        return false;
-      },
+      scanForLifetimePurchase: () => hasValidLifetimePurchase(stripe, customerId, LIFETIME_PRICE_ID),
     });
 
     await persistOrThrow(
