@@ -481,7 +481,7 @@ export function strategyConsensus(
   return {
     id: "consensus",
     name: "Consenso Multi-Estratégia",
-    description: `Agrega o ranking de 6 estratégias com pesos calibrados. Números com convergência em múltiplos modelos ganham boost. Ideal para maximizar a cobertura combinatória.`,
+    description: `Agrega o ranking de 6 heurísticas: dezenas repetidas em várias listas sobem no ranking interno. Não altera a probabilidade do sorteio.`,
     candidateNumbers: candidates,
     weights,
     metrics: {
@@ -497,7 +497,7 @@ export function strategyConsensus(
 // Estratégia exclusiva para Lotofácil: maximiza probabilidade dos 15
 // acertos combinando (1) repetição forte do sorteio anterior (~9 dezenas),
 // (2) equilíbrio moldura/miolo (8-11 de borda + 4-7 de centro), (3)
-// distribuição por coluna/linha da grade 5×5, (4) viés oficial de dezenas
+// distribuição por coluna/linha da grade 5×5, (4) frequência histórica de dezenas
 // quentes, (5) primos e múltiplos de 3, e (6) atraso moderado para não
 // perder retornos de ciclo. Pool enxuto de 18 dezenas — deixa apenas 7
 // fora, maximizando cobertura estatística do universo.
@@ -560,7 +560,7 @@ export function strategyLotofacilJackpot(
     // (2) Momentum recente (janela curta pesa mais em cobertura alta)
     score += recent5 * 1.0 + recent10 * 0.55 + recent20 * 0.25;
 
-    // (3) Viés oficial (dezenas históricas fortes)
+    // (3) Frequência histórica (dezenas históricas fortes)
     if (hotBias.has(s.number)) score += 2.2;
     if (coldBias.has(s.number)) score -= 0.9;
 
@@ -641,7 +641,7 @@ export function strategyLotofacilJackpot(
 
   return {
     id: "lotofacil_jackpot",
-    name: "🎯 Lotofácil Jackpot (15 pontos)",
+    name: "🎯 Lotofácil Estrutural (15 dezenas)",
     description: `Caça-15 exclusiva. Repetição forte do último sorteio (~${repTarget}), fechamento de ciclo, co-ocorrência com âncoras, moldura×miolo, grade 5×5 e cantos. Otimizada para o prêmio principal.`,
     candidateNumbers: candidates,
     weights,
@@ -687,7 +687,7 @@ export function strategyMegaJackpot(
     // (1) Viés da faixa 51-60 — dezena de ouro histórica
     if (s.number >= 51 && s.number <= 60) score += 2.5;
 
-    // (2) Viés oficial (top-10 hot Mega)
+    // (2) Frequência histórica (top-10 hot Mega)
     if (hotBias.has(s.number)) score += 3.0;
     if (coldBias.has(s.number)) score -= 1.2;
 
@@ -725,8 +725,8 @@ export function strategyMegaJackpot(
 
   return {
     id: "mega_jackpot",
-    name: "🔥 Mega Jackpot (Sena)",
-    description: "Estratégia exclusiva Mega-Sena. Pool enxuto de 22 dezenas com foco na faixa 51-60, atraso qualificado, viés oficial e baixa repetição. Caça os 6 acertos.",
+    name: "🔥 Mega Estrutural (6 dezenas)",
+    description: "Estratégia exclusiva Mega-Sena. Pool enxuto de 22 dezenas com foco na faixa 51-60, atraso qualificado, frequência histórica e baixa repetição. Critérios estruturais; sem aumento de probabilidade.",
     candidateNumbers: candidates,
     weights,
     metrics: {
@@ -757,7 +757,7 @@ export function strategyQuinaJackpot(
     const recent5 = computeRecentFrequency(s.number, draws, 5);
     let score = s.frequency * 0.22;
 
-    // Viés oficial da Quina
+    // Frequência histórica da Quina
     if (hotBias.has(s.number)) score += 3.0;
     if (coldBias.has(s.number)) score -= 1.0;
 
@@ -805,8 +805,8 @@ export function strategyQuinaJackpot(
 
   return {
     id: "quina_jackpot",
-    name: "⭐ Quina Jackpot (5 acertos)",
-    description: "Estratégia exclusiva Quina. Pool de 18 dezenas distribuído pelos 4 quartis do volante, viés oficial, atraso qualificado e baixa repetição. Caça os 5 acertos.",
+    name: "⭐ Quina Estrutural (5 dezenas)",
+    description: "Estratégia exclusiva Quina. Pool de 18 dezenas distribuído pelos 4 quartis do volante, frequência histórica, atraso qualificado e baixa repetição. Critérios estruturais; sem aumento de probabilidade.",
     candidateNumbers: finalPool,
     weights,
     metrics: {
@@ -871,7 +871,7 @@ export function strategyDuplaSenaJackpot(
   return {
     id: "duplasena_jackpot",
     name: "🎲 Dupla Sena Jackpot (2 sorteios)",
-    description: "Estratégia exclusiva Dupla Sena. Pool de 20 dezenas balanceado nas metades do volante, aproveitando os 2 sorteios por concurso, viés oficial e atraso qualificado.",
+    description: "Estratégia exclusiva Dupla Sena. Pool de 20 dezenas balanceado nas metades do volante, aproveitando os 2 sorteios por concurso, frequência histórica e atraso qualificado.",
     candidateNumbers: candidates,
     weights,
     metrics: {
@@ -939,8 +939,8 @@ export function strategyTimemaniaJackpot(
 
   return {
     id: "timemania_jackpot",
-    name: "⚽ Timemania Jackpot (7 acertos)",
-    description: "Estratégia exclusiva Timemania. Pool de 24 dezenas distribuído pelos 4 quartis do volante 80, viés oficial, atraso qualificado e boost de repetição (média 2-5).",
+    name: "⚽ Timemania Estrutural (7 dezenas)",
+    description: "Estratégia exclusiva Timemania. Pool de 24 dezenas distribuído pelos 4 quartis do volante 80, frequência histórica, atraso qualificado e peso maior para repetição (média 2-5).",
     candidateNumbers: candidates,
     weights,
     metrics: {
@@ -1003,7 +1003,7 @@ export function strategyDiaDeSorteJackpot(
   return {
     id: "diadesorte_jackpot",
     name: "☀️ Dia de Sorte Jackpot (7 acertos)",
-    description: "Estratégia exclusiva Dia de Sorte. Pool de 16 dezenas balanceado nas metades do volante 31, viés oficial, atraso curto e boost em primos/Fibonacci.",
+    description: "Estratégia exclusiva Dia de Sorte. Pool de 16 dezenas balanceado nas metades do volante 31, frequência histórica, atraso curto e peso maior para primos/Fibonacci.",
     candidateNumbers: candidates,
     weights,
     metrics: {
@@ -1072,7 +1072,7 @@ export function strategyLotomaniaJackpot(
   return {
     id: "lotomania_jackpot",
     name: "🔥 Lotomania Jackpot (20 acertos)",
-    description: "Estratégia exclusiva Lotomania. Pool amplo de 65 dezenas distribuído pelas 10 dezenas do volante 100, viés oficial, boost de repetição alta e cobertura estatística.",
+    description: "Estratégia exclusiva Lotomania. Pool amplo de 65 dezenas distribuído pelas 10 dezenas do volante 100, frequência histórica, peso maior para repetição alta e cobertura estatística.",
     candidateNumbers: candidates,
     weights,
     metrics: {
@@ -1563,22 +1563,22 @@ export function getAllStrategyIds(): string[] {
 /** Get strategy info by ID */
 export function getStrategyInfo(id: string): { id: string; name: string; description: string } {
   const map: Record<string, { name: string; description: string }> = {
-    frequency:    { name: "Frequência Histórica", description: "Prioriza números mais sorteados, com boost por frequência recente." },
+    frequency:    { name: "Frequência Histórica", description: "Prioriza números mais sorteados no histórico, com peso maior para frequência recente." },
     delay:        { name: "Números Atrasados",    description: "Foca em números que não saem há tempo, ponderando ciclos." },
     balance:      { name: "Equilíbrio Estrutural", description: "Distribui pares/ímpares, altos/baixos, primos e Fibonacci." },
     dispersion:   { name: "Dispersão no Volante", description: "Espalha as dezenas por todas as faixas do volante." },
     anti_pattern: { name: "Anti-Padrões",         description: "Evita sequências e padrões visuais óbvios (baixa concorrência)." },
     coverage:     { name: "Cobertura Máxima",     description: "Combina frequência, atraso, primos e Fibonacci para cobrir mais faixas." },
     repetition:   { name: "Repetição do Anterior", description: "Aproveita o viés de repetição do último sorteio + frequência recente." },
-    hot_cold:     { name: "Quente-Frio",           description: "Combina viés oficial + atraso + frequência recente. Ideal p/ universos grandes." },
-    consensus:    { name: "Consenso Multi-Estratégia", description: "Agrega 6 estratégias por Borda Count ponderado. Números convergentes ganham boost. Máxima cobertura estatística." },
-    lotofacil_jackpot: { name: "🎯 Lotofácil Jackpot (15 pontos)", description: "Exclusiva Lotofácil: repetição forte do anterior, moldura×miolo, grade 5×5 balanceada, viés oficial, primos e múltiplos de 3. Caça os 15 acertos." },
-    mega_jackpot: { name: "🔥 Mega Jackpot (Sena)", description: "Exclusiva Mega-Sena: pool enxuto de 22 dezenas, foco na faixa 51-60, atraso qualificado, viés oficial e baixa repetição. Caça os 6 acertos." },
-    quina_jackpot: { name: "⭐ Quina Jackpot (5 acertos)", description: "Exclusiva Quina: pool de 18 dezenas distribuído pelos 4 quartis do volante, viés oficial, atraso qualificado e baixa repetição." },
+    hot_cold:     { name: "Quente-Frio",           description: "Combina frequência histórica + atraso + frequência recente. Ideal p/ universos grandes." },
+    consensus:    { name: "Consenso Multi-Estratégia", description: "Agrega 6 heurísticas por Borda Count ponderado; dezenas repetidas em várias listas sobem no ranking interno. Não altera a probabilidade do sorteio." },
+    lotofacil_jackpot: { name: "🎯 Lotofácil Estrutural (15 dezenas)", description: "Exclusiva Lotofácil: repetição forte do anterior, moldura×miolo, grade 5×5 balanceada, frequência histórica, primos e múltiplos de 3. Critérios estruturais; sem aumento de probabilidade." },
+    mega_jackpot: { name: "🔥 Mega Estrutural (6 dezenas)", description: "Exclusiva Mega-Sena: pool enxuto de 22 dezenas, foco na faixa 51-60, atraso qualificado, frequência histórica e baixa repetição. Critérios estruturais; sem aumento de probabilidade." },
+    quina_jackpot: { name: "⭐ Quina Estrutural (5 dezenas)", description: "Exclusiva Quina: pool de 18 dezenas distribuído pelos 4 quartis do volante, frequência histórica, atraso qualificado e baixa repetição." },
     duplasena_jackpot: { name: "🎲 Dupla Sena Jackpot", description: "Exclusiva Dupla Sena: pool de 20 dezenas balanceado nas metades do volante, aproveitando os 2 sorteios por concurso." },
-    timemania_jackpot: { name: "⚽ Timemania Jackpot (7 acertos)", description: "Exclusiva Timemania: pool de 24 dezenas distribuído pelos 4 quartis do volante 80, viés oficial e boost de repetição." },
+    timemania_jackpot: { name: "⚽ Timemania Estrutural (7 dezenas)", description: "Exclusiva Timemania: pool de 24 dezenas distribuído pelos 4 quartis do volante 80, frequência histórica e peso maior para repetição." },
     diadesorte_jackpot: { name: "☀️ Dia de Sorte Jackpot (7 acertos)", description: "Exclusiva Dia de Sorte: pool de 16 dezenas balanceado nas metades do volante 31, primos e Fibonacci." },
-    lotomania_jackpot: { name: "🔥 Lotomania Jackpot (20 acertos)", description: "Exclusiva Lotomania: pool amplo de 65 dezenas distribuído pelas 10 dezenas do volante 100, boost de repetição alta." },
+    lotomania_jackpot: { name: "🔥 Lotomania Jackpot (20 acertos)", description: "Exclusiva Lotomania: pool amplo de 65 dezenas distribuído pelas 10 dezenas do volante 100, peso maior para repetição alta." },
   };
 
   return { id, ...(map[id] || map.hot_cold) };

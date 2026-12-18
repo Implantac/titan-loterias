@@ -75,40 +75,40 @@ const GeradorPageForLottery = () => {
   }, [scopedDraws, stats, config.numbers]);
 
   const STRATEGIES = [
-    { id: "consensus", name: "Consenso Multi-Estratégia", desc: "Agrega 6 estratégias por Borda Count ponderado. Números com convergência em múltiplos modelos ganham boost. Recomendada." },
+    { id: "consensus", name: "Consenso Multi-Estratégia", desc: "Agrega 6 heurísticas por Borda Count ponderado: dezenas repetidas em várias listas sobem no ranking interno. Não muda a probabilidade do sorteio." },
     ...(selectedLottery === "lotofacil"
-      ? [{ id: "lotofacil_jackpot", name: "🎯 Lotofácil Jackpot (15 pontos)", desc: "Exclusiva Lotofácil: repetição forte do anterior, moldura×miolo, grade 5×5 balanceada, viés oficial, primos e múltiplos de 3. Caça os 15 acertos." }]
+      ? [{ id: "lotofacil_jackpot", name: "🎯 Lotofácil Estrutural (15 dezenas)", desc: "Exclusiva Lotofácil: repetição forte do anterior, moldura×miolo, grade 5×5 balanceada, frequência histórica, primos e múltiplos de 3. Critérios estruturais da Lotofácil; não aumenta a chance dos 15 acertos." }]
       : []),
     ...(selectedLottery === "megasena"
-      ? [{ id: "mega_jackpot", name: "🔥 Mega Jackpot (Sena)", desc: "Exclusiva Mega-Sena: pool enxuto de 22 dezenas, foco na faixa 51-60, atraso qualificado, viés oficial e baixa repetição. Caça os 6 acertos." }]
+      ? [{ id: "mega_jackpot", name: "🔥 Mega Estrutural (6 dezenas)", desc: "Exclusiva Mega-Sena: pool enxuto de 22 dezenas, foco na faixa 51-60, atraso qualificado, frequência histórica e baixa repetição. Critérios estruturais; não aumenta a chance da Sena." }]
       : []),
     ...(selectedLottery === "quina"
-      ? [{ id: "quina_jackpot", name: "⭐ Quina Jackpot (5 acertos)", desc: "Exclusiva Quina: pool de 18 dezenas distribuído pelos 4 quartis do volante, viés oficial, atraso qualificado e baixa repetição. Caça os 5 acertos." }]
+      ? [{ id: "quina_jackpot", name: "⭐ Quina Estrutural (5 dezenas)", desc: "Exclusiva Quina: pool de 18 dezenas distribuído pelos 4 quartis do volante, frequência histórica, atraso e baixa repetição. Critérios estruturais; não aumenta a chance dos 5 acertos." }]
       : []),
     ...(selectedLottery === "duplasena"
-      ? [{ id: "duplasena_jackpot", name: "🎲 Dupla Sena Jackpot", desc: "Exclusiva Dupla Sena: pool de 20 dezenas balanceado nas metades do volante, aproveitando os 2 sorteios por concurso, viés oficial e atraso qualificado." }]
+      ? [{ id: "duplasena_jackpot", name: "🎲 Dupla Sena Estrutural", desc: "Exclusiva Dupla Sena: pool de 20 dezenas balanceado nas metades do volante, considerando os 2 sorteios por concurso, frequência histórica e atraso." }]
       : []),
     ...(selectedLottery === "timemania"
-      ? [{ id: "timemania_jackpot", name: "⚽ Timemania Jackpot (7 acertos)", desc: "Exclusiva Timemania: pool de 24 dezenas distribuído pelos 4 quartis do volante 80, viés oficial, atraso qualificado e boost de repetição." }]
+      ? [{ id: "timemania_jackpot", name: "⚽ Timemania Estrutural (7 dezenas)", desc: "Exclusiva Timemania: pool de 24 dezenas distribuído pelos 4 quartis do volante 80, frequência histórica, atraso e peso maior para repetição recente." }]
       : []),
     ...(selectedLottery === "diadesorte"
-      ? [{ id: "diadesorte_jackpot", name: "☀️ Dia de Sorte Jackpot (7 acertos)", desc: "Exclusiva Dia de Sorte: pool de 16 dezenas balanceado nas metades do volante 31, viés oficial, atraso curto e boost em primos/Fibonacci." }]
+      ? [{ id: "diadesorte_jackpot", name: "☀️ Dia de Sorte Estrutural (7 dezenas)", desc: "Exclusiva Dia de Sorte: pool de 16 dezenas balanceado nas metades do volante 31, frequência histórica, atraso curto e peso maior para primos/Fibonacci." }]
       : []),
     ...(selectedLottery === "lotomania"
-      ? [{ id: "lotomania_jackpot", name: "🔥 Lotomania Jackpot (20 acertos)", desc: "Exclusiva Lotomania: pool amplo de 65 dezenas distribuído pelas 10 dezenas do volante 100, viés oficial e boost de repetição alta (média 20-30)." }]
+      ? [{ id: "lotomania_jackpot", name: "🔥 Lotomania Estrutural (20 dezenas)", desc: "Exclusiva Lotomania: pool amplo de 65 dezenas distribuído pelas 10 dezenas do volante 100, frequência histórica e peso maior para repetição alta (média 20-30)." }]
       : []),
 
-    { id: "balance", name: "Aposta Equilibrada", desc: "Equilibra pares, ímpares, soma e faixas de dezenas com base no histórico." },
-    { id: "hot_cold", name: "Quente-Frio", desc: "Combina viés oficial, atraso e frequência recente. Ideal para qualquer loteria." },
-    { id: "repetition", name: "Repetição do Anterior", desc: "Aproveita o viés de repetição do último sorteio (ex.: 8-10 dezenas na Lotofácil)." },
-    { id: "frequency", name: "Frequência Histórica", desc: "Prioriza números mais sorteados, com boost por frequência recente." },
+    { id: "balance", name: "Jogo Equilibrado", desc: "Equilibra pares, ímpares, soma e faixas de dezenas com base no histórico." },
+    { id: "hot_cold", name: "Quente-Frio", desc: "Combina frequência histórica, atraso e frequência recente. Descreve o passado; não prevê o próximo sorteio." },
+    { id: "repetition", name: "Repetição do Anterior", desc: "Usa a repetição média observada do último sorteio (ex.: 8-10 dezenas na Lotofácil) como critério de montagem." },
+    { id: "frequency", name: "Frequência Histórica", desc: "Prioriza números mais sorteados no histórico, com peso maior para frequência recente." },
     { id: "delay", name: "Números Atrasados", desc: "Foca em números que não saem há tempo, ponderando ciclos." },
     { id: "dispersion", name: "Dispersão no Volante", desc: "Espalha as dezenas por todas as faixas do volante." },
-    { id: "anti_pattern", name: "Anti-Padrões", desc: "Evita sequências e padrões visuais óbvios (baixa concorrência em rateio)." },
-    { id: "coverage", name: "Cobertura Máxima", desc: "Combina frequência, atraso, primos e Fibonacci para cobrir mais faixas." },
+    { id: "anti_pattern", name: "Anti-Padrões", desc: "Evita sequências e padrões visuais populares; se ganhar, tende a dividir com menos gente. Não aumenta a chance de acertar." },
+    { id: "coverage", name: "Cobertura de Faixas", desc: "Combina frequência, atraso, primos e Fibonacci para cobrir mais faixas." },
     { id: "predictive", name: "Tendência Recente", desc: "Prioriza dezenas que saíram mais nos últimos concursos." },
-    { id: "aggressive", name: "Aposta IA Premium", desc: "Modelos avançados para busca de convergência máxima." },
-    { id: "conservative", name: "Aposta Conservadora", desc: "Baseada em frequência histórica estável e ciclos de retorno." },
+    { id: "aggressive", name: "Heurísticas Combinadas", desc: "Combina vários critérios estatísticos do histórico na mesma montagem. É heurística, não previsão." },
+    { id: "conservative", name: "Critério Conservador", desc: "Baseada em frequência histórica estável e ciclos de retorno." },
   ];
 
   const handleGenerate = async () => {
@@ -193,7 +193,7 @@ const GeradorPageForLottery = () => {
             Motor de <span className="gradient-brand-text">Geração de Apostas</span>
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Análises baseadas em dados históricos, estatística e inteligência artificial para auxiliar sua tomada de decisão.
+            Jogos montados por heurísticas e estatística sobre o histórico. Todas as combinações válidas têm a mesma probabilidade de sorteio; o score só mede aderência aos critérios escolhidos.
           </p>
         </div>
       </div>
@@ -274,7 +274,7 @@ const GeradorPageForLottery = () => {
               <div className="text-center space-y-2 mb-6">
                 <Badge variant="outline" className="px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase border-primary/30 text-primary mb-2">Etapa 02 · Engine</Badge>
                 <h3 className="text-2xl font-bold tracking-tight">Configurar Algoritmo</h3>
-                <p className="text-sm text-muted-foreground">Selecione o modelo que o motor utilizará para processar as combinações.</p>
+                <p className="text-sm text-muted-foreground">Selecione o critério de montagem. Nenhum deles prevê o sorteio ou aumenta a probabilidade de prêmio.</p>
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 {STRATEGIES.map((s) => (
@@ -390,8 +390,8 @@ const GeradorPageForLottery = () => {
                 <div className="w-14 h-14 rounded-full bg-emerald-500/15 flex items-center justify-center mx-auto border border-emerald-500/30 mb-3">
                   <Target className="w-6 h-6 text-emerald-400" />
                 </div>
-                <h3 className="text-2xl font-bold tracking-tight">Predições Finalizadas</h3>
-                <p className="text-sm text-muted-foreground">As combinações abaixo apresentam as maiores probabilidades estatísticas.</p>
+                <h3 className="text-2xl font-bold tracking-tight">Jogos gerados</h3>
+                <p className="text-sm text-muted-foreground">Combinações montadas pelo critério escolhido. O Titan Score mede aderência a critérios estruturais/históricos — não é probabilidade de prêmio.</p>
               </div>
 
               <div className="space-y-3">
