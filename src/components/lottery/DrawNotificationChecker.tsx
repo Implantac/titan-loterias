@@ -80,12 +80,12 @@ export function DrawNotificationChecker() {
 
       sendNotification(
         isWinner
-          ? `🎉 Parabéns! Jogo premiado na ${lotteryName}!`
-          : `🔔 ${lotteryName} — ${results.length} aposta(s) com acertos!`,
+          ? `🔔 ${lotteryName}: jogo salvo com ${best.matchCount}/${config.pick} acertos — confira se houve aposta registrada`
+          : `🔔 ${lotteryName} — ${results.length} jogo(s) salvo(s) com acertos`,
         {
           body: isWinner
-            ? `Você acertou ${best.matchCount}/${config.pick} no concurso #${latestDraw.concurso}!`
-            : `Melhor resultado: ${best.matchCount}/${config.pick} acertos no concurso #${latestDraw.concurso}`,
+            ? `Um jogo salvo fez ${best.matchCount}/${config.pick} no concurso #${latestDraw.concurso}. Jogo salvo no Titan não é bilhete: só há prêmio se a aposta foi registrada nos canais oficiais da Caixa.`
+            : `Melhor jogo salvo: ${best.matchCount}/${config.pick} acertos no concurso #${latestDraw.concurso}. Confira o resultado oficial na Caixa.`,
           tag: notifKey,
           icon: "/pwa-192x192.png",
           badge: "/pwa-192x192.png"
@@ -165,10 +165,10 @@ export function DrawNotificationChecker() {
               </div>
               <div className="flex flex-col">
                 <span className={`text-[10px] font-black uppercase tracking-widest ${isWinner ? "text-accent" : "text-primary"} opacity-80 mb-0.5`}>
-                  {isWinner ? "Elite Result Detected" : "Acertos Identificados"}
+                  {isWinner ? "Jogo salvo com todos os acertos" : "Acertos em jogos salvos"}
                 </span>
                 <span className="font-black text-base tracking-tight text-foreground italic">
-                  {isWinner ? "PARABÉNS! JOGO PREMIADO!" : `CONCURSO #${bestMatch.concurso} • ${matches.length} JOGOS`}
+                  {isWinner ? `CONCURSO #${bestMatch.concurso} • CONFIRA SE HOUVE APOSTA REGISTRADA` : `CONCURSO #${bestMatch.concurso} • ${matches.length} JOGOS SALVOS`}
                 </span>
               </div>
               <div className="ml-auto flex items-center gap-2">

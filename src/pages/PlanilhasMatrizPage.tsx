@@ -532,8 +532,8 @@ export default function PlanilhasMatrizPage() {
                           )}
                         >
                           {matrixValidation.exhaustive
-                            ? `Garantia 100% Exaustiva (${matrixValidation.testedScenarios.toLocaleString("pt-BR")} cenários)`
-                            : `Garantia Amostral (${matrixValidation.testedScenarios.toLocaleString("pt-BR")} cenários)`}
+                            ? `Todos os cenários da base verificados (${matrixValidation.testedScenarios.toLocaleString("pt-BR")}); pior caso ${matrixValidation.guaranteedHits} acertos se as sorteadas estiverem na base`
+                            : `Amostra de ${matrixValidation.testedScenarios.toLocaleString("pt-BR")} cenários — não é garantia; menor acerto observado ${matrixValidation.guaranteedHits}`}
                         </Badge>
                       )}
                     </div>
@@ -790,13 +790,13 @@ export default function PlanilhasMatrizPage() {
                           )}
                         >
                           {matrixValidation.exhaustive
-                            ? "Garantia Matematicamente Provada (100% Exaustiva)"
-                            : "Garantia Estimada por Amostragem (Monte Carlo)"}
+                            ? "Cobertura verificada em todos os cenários da base (condicional)"
+                            : "Amostra de cenários (Monte Carlo) — não é garantia"}
                         </p>
                         <p className="text-[11px] text-muted-foreground">
                           {matrixValidation.exhaustive
-                            ? `Todos os ${matrixValidation.testedScenarios.toLocaleString("pt-BR")} cenários possíveis dentro da base foram testados. Pior caso garantido: ${matrixValidation.guaranteedHits} acertos (${matrixValidation.meetsGoalPercent.toFixed(1)}% de cobertura na faixa de prêmio).`
-                            : `${matrixValidation.testedScenarios.toLocaleString("pt-BR")} cenários simulados via amostragem de Monte Carlo. Menor acerto verificado: ${matrixValidation.guaranteedHits} acertos.`}
+                            ? `Todos os ${matrixValidation.testedScenarios.toLocaleString("pt-BR")} cenários dentro da base foram testados. Se as dezenas sorteadas estiverem na base, o pior caso é ${matrixValidation.guaranteedHits} acertos (${matrixValidation.meetsGoalPercent.toFixed(1)}% dos cenários na faixa indicada). Fora da base, não há cobertura.`
+                            : `${matrixValidation.testedScenarios.toLocaleString("pt-BR")} cenários simulados por amostragem. Menor acerto observado na amostra: ${matrixValidation.guaranteedHits} acertos — cenário não amostrado pode ser pior.`}
                         </p>
                       </div>
                     </div>

@@ -52,7 +52,7 @@ const workflowGroups: { label: string; items: { title: string; url: string; icon
         { title: "IA Autônoma", url: "/ia-autonoma", icon: Zap, tooltip: "Análise quantitativa de padrões e cobertura." },
         { title: "Central Analítica", url: "/analise", icon: PieChart, tooltip: "Estatísticas avançadas, tendências e indicadores." },
         { title: "Fechamentos", url: "/fechamentos", icon: Grid3X3, requiredFeature: "fechamentos", tooltip: "Fechamentos matemáticos de alta performance." },
-        { title: "Gestão de Banca", url: "/banca", icon: Wallet, tooltip: "Kelly defensivo, alocação por ROI e stops operacionais.", badge: "PRO" },
+        { title: "Gestão de Banca", url: "/banca", icon: Wallet, tooltip: "Teto de gasto, registro de custo/retorno e limites de parada.", badge: "PRO" },
         { title: "Histórico Unificado", url: "/historico", icon: History, tooltip: "Seus jogos, resultados e auditoria de apostas." },
     ]
   }

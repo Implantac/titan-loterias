@@ -166,7 +166,7 @@ const FechamentosPage = () => {
             Fechamentos <span className="gradient-brand-text not-italic">Profissionais</span>
           </h1>
           <p className="text-sm text-muted-foreground font-medium max-w-2xl leading-relaxed">
-            Nossa engine combinatória garante matematicamente a cobertura de prêmios se as condições da matriz forem atendidas.
+            Fechamento é cobertura condicional: a meta de acertos só vale se as dezenas sorteadas caírem dentro da base escolhida — e só quando a verificação exaustiva comprova a meta. Amostra de cenários não é garantia.
           </p>
         </div>
       </div>
@@ -208,7 +208,7 @@ const FechamentosPage = () => {
             <div className="space-y-10">
               <div className="text-center space-y-3">
                 <h3 className="text-2xl font-black uppercase tracking-tighter italic">Arquitetura de <span className="gradient-brand-text">Fechamento</span></h3>
-                <p className="text-sm text-muted-foreground font-medium max-w-lg mx-auto italic opacity-60">Matrizes Alpha-Core com garantias matemáticas de integridade combinatória.</p>
+                <p className="text-sm text-muted-foreground font-medium max-w-lg mx-auto italic opacity-60">Cada matriz mostra a meta condicional e se ela foi comprovada em todos os cenários da base ou apenas amostrada.</p>
               </div>
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {availableMatrices.map((m) => (
@@ -299,7 +299,7 @@ const FechamentosPage = () => {
                         : "text-amber-400 border-amber-500/30 bg-amber-500/10"
                     )}
                   >
-                    {matrixValidation?.exhaustive ? "Garantia 100% Exaustiva" : "Garantia Amostral"}
+                    {matrixValidation?.exhaustive ? (matrixValidation?.valid ? "Meta comprovada em todos os cenários da base" : "Verificação exaustiva: meta não atingida") : "Amostra de cenários — não é garantia"}
                   </Badge>
                 </div>
               </div>
@@ -328,7 +328,7 @@ const FechamentosPage = () => {
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-10 border-t border-white/5 mt-10 relative z-10">
                   <Button variant="outline" onClick={autoSelectNumbers} className="rounded-xl px-8 h-12 font-black gap-2 border-white/10 hover:bg-white/5 italic">
-                    <Brain className="w-4 h-4" /> Escolha Inteligente
+                    <Brain className="w-4 h-4" /> Sugerir pela frequência histórica
                   </Button>
                   <Button 
                     onClick={handleGenerate} 
@@ -440,7 +440,7 @@ const FechamentosPage = () => {
                   <Save className="w-5 h-5" /> Salvar em Meus Jogos
                 </Button>
                 <Button variant="outline" size="lg" className="rounded-[1.25rem] px-8 h-16 text-sm font-black gap-3 border-white/10 hover:bg-white/5 italic" onClick={downloadPDF}>
-                  <Download className="w-5 h-5 text-primary" /> Exportar PDF (com Garantia)
+                  <Download className="w-5 h-5 text-primary" /> Exportar PDF (com a verificação de cobertura)
                 </Button>
                 <Button variant="ghost" size="lg" className="rounded-[1.25rem] px-6 h-16 text-sm font-black opacity-40 hover:opacity-100 italic transition-opacity" onClick={() => setStep(1)}>
                   Novo Fechamento

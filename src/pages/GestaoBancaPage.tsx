@@ -26,9 +26,9 @@ function brl(v: number) {
 }
 
 const riskCopy: Record<RiskProfile, string> = {
-  conservador: "Preserva banca. Menor volume, foco em modalidades previsíveis.",
-  moderado: "Equilibra volume e risco. Padrão para operação sustentável.",
-  agressivo: "Amplia testes. Requer disciplina e monitoramento diário.",
+  conservador: "Menor volume e teto de gasto mais apertado. Nenhuma modalidade é previsível.",
+  moderado: "Volume intermediário com teto mensal definido. Loteria tem valor esperado negativo: trate como gasto de lazer, não como operação."
+  agressivo: "Maior volume e perda esperada maior. Exige teto rígido e revisão frequente do gasto."
 };
 
 export default function GestaoBancaPage() {
@@ -104,7 +104,7 @@ export default function GestaoBancaPage() {
       return [...newSessions, ...filtered];
     });
 
-    toast.success("ROI real sincronizado com a banca!");
+    toast.success("Histórico importado para o diário. Confira gasto e prêmio nos comprovantes oficiais.");
   };
 
   const addSession = () => {
@@ -143,7 +143,7 @@ export default function GestaoBancaPage() {
     <div className="container mx-auto py-6 space-y-6">
       <PageHeader
         title="Gestão de Banca"
-        description="Kelly defensivo, alocação por ROI e stops operacionais — o núcleo profissional do apostador."
+        description="Teto de gasto por concurso e por mês, registro de gasto/retorno e limites de parada. Não cria vantagem: o valor esperado continua negativo."
         icon={Wallet}
       />
 
@@ -159,7 +159,7 @@ export default function GestaoBancaPage() {
         <KpiCard
           label="Budget Mensal"
           value={brl(plan.monthlyBudget)}
-          detail={`Kelly ${plan.kellyMaxBetPct}% / concurso`}
+          detail={`Teto sugerido: ${plan.kellyMaxBetPct}% da banca / concurso`}
           tone="neutral"
           icon={Calculator}
         />
@@ -187,7 +187,7 @@ export default function GestaoBancaPage() {
             <p className="text-sm font-bold text-destructive">STOP-LOSS ATINGIDO</p>
             <p className="text-xs text-muted-foreground mt-1">
               Perda acumulada de {brl(-stats.net)} ultrapassou o limite de {brl(plan.stopLossAmount)}.
-              Pause operação, revise estratégia e considere reduzir volume.
+              Pause, revise o orçamento e considere reduzir ou interromper o gasto.
             </p>
           </div>
         </div>
@@ -421,7 +421,7 @@ export default function GestaoBancaPage() {
             <Trophy className="h-4 w-4 text-primary" />
             Portfólio por Modalidade
           </CardTitle>
-          <p className="text-xs text-muted-foreground mt-1">ROI real baseado no seu histórico de apostas.</p>
+          <p className="text-xs text-muted-foreground mt-1">Retorno registrado no seu histórico. Passado não prevê retorno futuro.</p>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -538,7 +538,7 @@ export default function GestaoBancaPage() {
           {sessions.some(s => s.id.startsWith("sync-")) && <p className="text-xs text-amber-400 mb-2">Sessões sincronizadas antigas eram estimativas de jogos salvos. Permanecem armazenadas localmente, mas não entram nos totais nem são exibidas como gastos/prêmios comprovados.</p>}
           {verifiedSessions.length === 0 ? (
             <p className="text-xs text-muted-foreground text-center py-6">
-              Nenhuma sessão registrada. Comece a rastrear ganhos e perdas para calibrar o Kelly.
+              Nenhuma sessão registrada. Registre gasto e retorno para enxergar o custo real ao longo do tempo.
             </p>
           ) : (
             <div className="rounded-lg border border-border/40 overflow-hidden">

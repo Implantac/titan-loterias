@@ -40,8 +40,8 @@ const glossaryItems = [
   },
   {
     term: "Cadeia de Markov (2ª Ordem)",
-    description: "Modelo estocástico que analisa a probabilidade de um número aparecer com base no que aconteceu nos dois sorteios anteriores. O Titan usa isso para detectar regimes de 'tendência' ou 'correção'.",
-    category: "Machine Learning"
+    description: "Modelo estatístico de transições entre sorteios. No Titan é uma heurística descritiva do histórico: não prevê o próximo sorteio, porque cada sorteio é independente.",
+    category: "Estatística"
   },
   {
     term: "Teste Qui-Quadrado (χ²)",
@@ -60,7 +60,7 @@ const glossaryItems = [
   },
   {
     term: "Critério de Kelly",
-    description: "Fórmula matemática usada para determinar o tamanho ideal de uma aposta (stake) em relação ao seu capital total, equilibrando o risco de quebra com o crescimento da banca.",
+    description: "Fórmula de dimensionamento que pressupõe vantagem (edge) positiva. Como loteria tem valor esperado negativo, o Kelly clássico indicaria apostar zero; aqui ele só inspira um teto de gasto para limitar a perda.",
     category: "Gestão Financeira"
   }
 ];
@@ -76,13 +76,13 @@ const tutorials = [
     title: "Entendendo o Titan Score",
     duration: "4 min",
     icon: Brain,
-    description: "O que significa a nota de 0 a 100 e como as 6 dimensões de análise influenciam sua aposta."
+    description: "O que significa a nota de 0 a 100: aderência a critérios estruturais/históricos, com breakdown — não é probabilidade de prêmio."
   },
   {
     title: "Dominando Fechamentos Matemáticos",
     duration: "6 min",
     icon: Layers,
-    description: "Diferença entre fechamento total e simplificado e como reduzir custos sem perder garantia."
+    description: "Diferença entre fechamento total e simplificado, custo e a condição para a cobertura valer."
   }
 ];
 

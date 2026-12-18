@@ -64,7 +64,7 @@ export function StrategyDetailDialog({ entry, lotteryName, isOpen, onClose }: St
               <MiniMetric label="Média Hits" value={metrics.avgHits.toFixed(2)} />
               <MiniMetric label="Consistência" value={`${(metrics.consistency * 100).toFixed(0)}%`} />
               <MiniMetric label="Premiações" value={metrics.totalPrizes.toString()} />
-              <MiniMetric label="Lift/Edge" value={`${metrics.lift?.toFixed(3)}x`} />
+              <MiniMetric label="Lift no backtest" value={`${metrics.lift?.toFixed(3)}x`} />
               <MiniMetric label="P-Valor" value={metrics.pValue?.toFixed(4)} />
               <MiniMetric label="Diversidade" value={`${metrics.diversityScore.toFixed(0)}%`} />
               <MiniMetric label="Cobertura" value={`${metrics.coverageScore.toFixed(0)}%`} />
@@ -173,10 +173,10 @@ export function StrategyDetailDialog({ entry, lotteryName, isOpen, onClose }: St
             <div className="bg-primary/5 border border-primary/20 p-4 rounded-[2rem] space-y-2">
               <h4 className="text-[10px] uppercase font-black text-primary tracking-widest">Entendendo o Grau {metrics.evidenceGrade}</h4>
               <p className="text-[10px] text-muted-foreground leading-relaxed italic">
-                {metrics.evidenceGrade === 'E4' ? "Sinal Ultra-Robusto: A anomalia estatística é tão forte que a probabilidade de ser fruto do acaso é inferior a 1%." :
-                 metrics.evidenceGrade === 'E3' ? "Sinal Forte: Existe uma vantagem clara sobre a média, validada por 100k simulações com p < 0.05." :
-                 metrics.evidenceGrade === 'E2' ? "Sinal Moderado: Há indícios de vantagem, mas a variância ainda pode explicar parte dos resultados." :
-                 "Sinal Inconclusivo: A performance não superou de forma significativa o baseline aleatório nos testes de estresse."}
+                {metrics.evidenceGrade === 'E4' ? "No recorte testado, o lift ficou bem acima do simulado por acaso (p < 0,01). Isso descreve o passado e não é vantagem no próximo sorteio." :
+                 metrics.evidenceGrade === 'E3' ? "No recorte testado, o lift ficou acima do simulado por acaso (p < 0,05). Não valida vantagem futura." :
+                 metrics.evidenceGrade === 'E2' ? "Lift moderado no recorte, ainda compatível com variância do acaso." :
+                 "Inconclusivo: o desempenho no recorte não superou de forma significativa o baseline aleatório."}
               </p>
             </div>
           </div>

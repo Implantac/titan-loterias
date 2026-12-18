@@ -17,10 +17,10 @@ interface Props {
 }
 
 const VERDICT_STYLE: Record<string, { label: string; className: string; icon: React.ComponentType<{ className?: string }> }> = {
-  cold: { label: "Frio — sinais fracos", className: "text-slate-300 bg-slate-500/10 border-slate-500/30", icon: Snowflake },
-  warm: { label: "Morno — atenção", className: "text-amber-300 bg-amber-500/10 border-amber-500/30", icon: Thermometer },
-  hot: { label: "Quente — chance elevada", className: "text-orange-400 bg-orange-500/10 border-orange-500/40", icon: Flame },
-  "on-fire": { label: "Em chamas — alta convergência", className: "text-red-400 bg-red-500/15 border-red-500/50", icon: Flame },
+  cold: { label: "Pouca semelhança com o recorte recente", className: "text-slate-300 bg-slate-500/10 border-slate-500/30", icon: Snowflake },
+  warm: { label: "Semelhança intermediária com o recorte recente", className: "text-amber-300 bg-amber-500/10 border-amber-500/30", icon: Thermometer },
+  hot: { label: "Muita semelhança com o recorte recente", className: "text-orange-400 bg-orange-500/10 border-orange-500/40", icon: Flame },
+  "on-fire": { label: "Semelhança máxima com o recorte recente", className: "text-red-400 bg-red-500/15 border-red-500/50", icon: Flame },
 };
 
 export function ClosingSmartAlertsPanel({ result }: Props) {
@@ -49,7 +49,7 @@ export function ClosingSmartAlertsPanel({ result }: Props) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 flex-wrap">
           <Bell className="h-5 w-5 text-primary" />
-          Alertas Inteligentes
+          Semelhança com o recorte recente
           {analysis && verdictInfo && VerdictIcon && (
             <Badge className={cn("ml-auto border", verdictInfo.className)}>
               <VerdictIcon className="h-3 w-3 mr-1" />
@@ -60,14 +60,14 @@ export function ClosingSmartAlertsPanel({ result }: Props) {
       </CardHeader>
       <CardContent className="space-y-3">
         <Button onClick={() => setRan(true)} disabled={draws.length < 5}>
-          <Play className="h-4 w-4 mr-1" /> Analisar sinais
+          <Play className="h-4 w-4 mr-1" /> Comparar com os últimos 30 sorteios
         </Button>
 
         {analysis && (
           <>
             {analysis.alerts.length === 0 ? (
               <p className="text-sm text-muted-foreground rounded p-3 bg-muted/20">
-                Nenhum sinal quente detectado. O fechamento está neutro em relação aos padrões recentes.
+                Nenhuma semelhança forte com o recorte recente foi detectada.
               </p>
             ) : (
               <div className="space-y-2">
@@ -98,7 +98,7 @@ export function ClosingSmartAlertsPanel({ result }: Props) {
             )}
 
             <p className="text-[11px] text-muted-foreground">
-              Baseado em análise dos últimos 30 sorteios. Sinais não garantem resultado — são indicadores estatísticos de convergência com padrões recentes.
+              Comparação descritiva com os últimos 30 sorteios. Semelhança com o passado não aumenta a chance de acerto: cada sorteio é independente.
             </p>
           </>
         )}

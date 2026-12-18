@@ -531,7 +531,7 @@ export function AIAutonomousDashboard({ config, draws, stats }: Props) {
                   <div className="flex justify-between items-center mb-8 relative z-10">
                     <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Probabilidade Nula (P-Valor)</span>
                     <Badge variant="outline" className={`text-[9px] font-black uppercase tracking-widest italic ${report.chiSquareResult.pValue > 0.05 ? "text-emerald-400 border-emerald-400/20 bg-emerald-500/5" : "text-rose-400 border-rose-400/20 bg-rose-500/5"}`}>
-                      {report.chiSquareResult.pValue > 0.05 ? "Pure Random" : "Structured Bias Detected"}
+                      {report.chiSquareResult.pValue > 0.05 ? "Compatível com acaso" : "Desvio no recorte"}
                     </Badge>
                   </div>
                   <p className={`text-7xl font-black font-mono tracking-tighter italic leading-none relative z-10 ${report.chiSquareResult.pValue > 0.05 ? "text-emerald-400 drop-shadow-[0_0_15px_rgba(16,185,129,0.3)]" : "text-primary drop-shadow-[0_0_15px_rgba(var(--primary-rgb),0.3)]"}`}>{report.chiSquareResult.pValue.toFixed(4)}</p>
@@ -539,7 +539,7 @@ export function AIAutonomousDashboard({ config, draws, stats }: Props) {
                     <Progress value={report.chiSquareResult.pValue * 100} className="h-full bg-primary" />
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-8 leading-relaxed italic opacity-60 relative z-10">
-                    "H0: Os sorteios seguem uma distribuição uniforme. Um p-valor {report.chiSquareResult.pValue > 0.05 ? "superior a 0.05 indica que os dados não divergem significativamente da aleatoriedade." : "inferior a 0.05 sugere anomalias estruturais aproveitáveis por modelos preditivos."}"
+                    "H0: Os sorteios seguem uma distribuição uniforme. Um p-valor {report.chiSquareResult.pValue > 0.05 ? "superior a 0.05 indica que os dados não divergem significativamente da aleatoriedade." : "inferior a 0.05 indica desvio no recorte testado — com muitos testes, desvios assim surgem por acaso e não são aproveitáveis para prever sorteio."}"
                   </p>
                 </div>
               </CardContent>

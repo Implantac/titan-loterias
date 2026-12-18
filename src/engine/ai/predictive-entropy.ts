@@ -22,11 +22,11 @@ export function calculatePredictiveEntropy(stats: NumberStats[], draws: DrawResu
   const entropy = Math.min(100, Math.sqrt(variance) * 2);
   const stability = 100 - entropy;
 
-  let recommendation = "Estatística Estável: O sistema identificou padrões de frequência nominal. Recomendado: Aposta Equilibrada.";
+  let recommendation = "Recorte recente próximo do esperado para um sorteio aleatório. Nenhum critério de montagem muda a probabilidade.";
   if (entropy > 60) {
-    recommendation = "Alta Volatilidade: Ruptura de tendência detectada nos últimos concursos. Recomendado: Aposta IA Premium (Agressiva).";
+    recommendation = "Recorte recente mais disperso que o usual. Isso descreve o passado e não indica jogo melhor; mantenha o teto de gasto.";
   } else if (entropy > 40) {
-    recommendation = "Instabilidade Moderada: Equilíbrio entre tendências quentes e frias recomendado. Recomendado: Estatística Preditiva.";
+    recommendation = "Recorte recente intermediário entre dezenas frequentes e atrasadas. Sem leitura preditiva: cada sorteio é independente.";
   }
 
   const chaosLevel = entropy > 80 ? "EXTREME" : entropy > 60 ? "HIGH" : entropy > 40 ? "MODERATE" : "LOW";
