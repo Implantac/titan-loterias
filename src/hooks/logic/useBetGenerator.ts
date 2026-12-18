@@ -19,9 +19,9 @@ export function useBetGenerator() {
       try {
         const strategyMap = {
           conservative: "Tendência Conservadora",
-          balanced: "Equilíbrio Neural",
-          aggressive: "Alta Performance Estatística",
-          ia_premium: "Titan AI Premium"
+          balanced: "Equilíbrio Estrutural",
+          aggressive: "Critérios Combinados",
+          ia_premium: "Heurísticas Combinadas"
         };
 
         const result = runIntelligentPipeline(stats, draws, selectedLottery, profile === "ia_premium" ? "ml" : "balance", 1);
@@ -29,16 +29,17 @@ export function useBetGenerator() {
           const bet = result.games[0];
           const quality = evaluateBetQuality(bet, stats, config, draws);
           
-          // Adjust score based on profile
-          let score = quality.overall;
-          if (profile === "ia_premium") score = Math.min(99, score + 10);
+          // Score é exatamente o da engine (sem bônus por perfil): o breakdown
+          // exibido precisa fechar com o total.
+          const score = quality.overall;
           
           const gameData = { 
             numbers: bet, 
             score, 
             strategy: strategyMap[profile],
-            description: `Geração ${profile} baseada em modelos ${profile === "ia_premium" ? "de inteligência artificial avançada" : "estatísticos clássicos"}.`,
-            reasons: quality.strengths.length > 0 ? quality.strengths : ["Equilíbrio estrutural", "Frequência ideal", "Dispersão técnica"],
+            description: "Jogo planejado por heurística estatística sobre o histórico. Não prevê sorteio nem aumenta a probabilidade de prêmio.",
+            reasons: quality.strengths,
+            quality,
             pipeline: { filters: [], score }
           };
 

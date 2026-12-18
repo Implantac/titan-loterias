@@ -37,7 +37,7 @@ export function TitanAIModule() {
 
         {/* Description full-width for breathing room */}
         <p className="text-sm text-muted-foreground font-medium leading-relaxed max-w-3xl">
-          Titan AI Center é o módulo de inteligência aplicado às loterias brasileiras que analisa históricos oficiais e utiliza modelos matemáticos para detectar sinais estatísticos.
+          Módulo de heurísticas estatísticas sobre o histórico de concursos. Não há modelo treinado nem previsão de sorteio: serve para organizar critérios de montagem, custo e conferência.
         </p>
 
         {/* Actions */}
@@ -51,7 +51,7 @@ export function TitanAIModule() {
             onTouchStart={() => prefetchRoute("/ia-chat")}
           >
             <MessageSquare className="w-4 h-4" />
-            Abrir Chat IA
+            Abrir assistente
           </Button>
           <Button
             variant="premium"
@@ -69,10 +69,10 @@ export function TitanAIModule() {
 
       <div className="mt-8 pt-6 border-t border-white/5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 relative z-10">
         {[
-          { label: "Sugestão da IA", value: "Frequência Histórica", icon: TrendingUp },
-          { label: "Confiança do Sinal", value: "Moderada (71%)", icon: Sparkles },
-          { label: "Padrão Detectado", value: "Cíclico Ativo", icon: BrainCircuit },
-          { label: "Vantagem Est.", value: "Alta Fidelity", icon: TrendingUp },
+          { label: "Método", value: "Heurística estatística", icon: TrendingUp },
+          { label: "Score", value: "Aderência, não probabilidade", icon: Sparkles },
+          { label: "Fechamento", value: "Cobertura condicional", icon: BrainCircuit },
+          { label: "Decisão", value: "Orçamento e custo", icon: TrendingUp },
         ].map((item, i) => (
           <div key={i} className="space-y-1.5 p-3 rounded-xl bg-white/[0.02] border border-white/5">
             <div className="flex items-center gap-2 text-[9px] font-black text-muted-foreground uppercase tracking-widest opacity-70">

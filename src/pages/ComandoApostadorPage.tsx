@@ -150,7 +150,7 @@ export default function ComandoApostadorPage() {
             <PlanStatusBadge />
           </h1>
           <p className="text-xs text-muted-foreground">
-            Todos os sinais críticos consolidados para você decidir em segundos, {lotteryConfig.name}.
+            Resumo para organizar custo, cobertura condicional e conferência na {lotteryConfig.name}. Nenhum indicador aqui prevê o sorteio.
           </p>
         </div>
       </div>
@@ -177,8 +177,8 @@ export default function ComandoApostadorPage() {
             <Card className="h-full flex flex-col items-center justify-center p-8 space-y-4 border-primary/20 bg-primary/5 animate-pulse">
               <Loader2 className="w-10 h-10 text-primary animate-spin" />
               <div className="text-center">
-                <p className="text-sm font-bold uppercase italic tracking-tighter">Processando Pipeline</p>
-                <p className="text-[10px] text-muted-foreground">Comparando com jogos aleatórios e testando estabilidade...</p>
+                <p className="text-sm font-bold uppercase italic tracking-tighter">Rodando backtest histórico</p>
+                <p className="text-[10px] text-muted-foreground">Comparando com jogos aleatórios no passado e testando estabilidade do recorte...</p>
               </div>
             </Card>
           ) : decision ? (
@@ -194,7 +194,7 @@ export default function ComandoApostadorPage() {
               
               <Card className="glass-card border-primary/20 overflow-hidden">
                 <div className="bg-primary/10 px-3 py-2 border-b border-primary/20 flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase italic tracking-widest text-primary">Indicadores de Confiança</span>
+                  <span className="text-[10px] font-black uppercase italic tracking-widest text-primary">Qualidade dos dados e estabilidade do recorte</span>
                   <ShieldCheck className="w-3 h-3 text-primary" />
                 </div>
                 <CardContent className="p-3 space-y-3">
@@ -220,7 +220,7 @@ export default function ComandoApostadorPage() {
 
                   <div className="pt-2 flex items-center justify-between">
                     <Badge variant="outline" className="text-[9px] uppercase font-black bg-primary/5">
-                      Edge: {decision.benchmark.lift > 0 ? '+' : ''}{decision.benchmark.lift.toFixed(2)}%
+                      Lift no backtest: {decision.benchmark.lift.toFixed(2)}x (passado, não é vantagem)
                     </Badge>
                     <Dialog>
                       <DialogTrigger asChild>
@@ -239,7 +239,7 @@ export default function ComandoApostadorPage() {
           ) : (
             <Card className="h-full flex flex-col items-center justify-center p-8 space-y-4 border-dashed border-2">
               <AlertCircle className="w-8 h-8 text-muted-foreground" />
-              <p className="text-xs text-muted-foreground text-center">Aguardando dados suficientes para veredito quantitativo.</p>
+              <p className="text-xs text-muted-foreground text-center">Aguardando dados suficientes para o backtest histórico.</p>
             </Card>
           )}
         </div>
@@ -304,7 +304,7 @@ export default function ComandoApostadorPage() {
                   <div className="grid grid-cols-3 gap-2 text-xs">
                     <InfoRow label="Base" value={`${matrixSuggestion.best.baseSize} dez.`} />
                     <InfoRow label="Jogos" value={String(matrixSuggestion.best.gameCount)} />
-                    <InfoRow label="Garantia" value={`${matrixSuggestion.best.guarantee} pts`} />
+                    <InfoRow label="Meta condicional" value={`${matrixSuggestion.best.guarantee} pts`} />
                   </div>
                   <Button
                     size="sm"
@@ -354,9 +354,7 @@ export default function ComandoApostadorPage() {
         <CardContent className="p-4 flex items-center gap-3">
           <TrendingUp className="h-5 w-5 text-primary shrink-0" />
           <p className="text-xs text-muted-foreground">
-            Dica: rode o Caça-Jackpot no Gerador Estratégico com o Modo Acumulou ativado para popular a
-            base de <strong>Performance do Motor</strong>. Após cada novo sorteio oficial, o Titan avalia
-            automaticamente os lotes pendentes e refina a leitura dos presets que mais performam.
+            Dica: o lote estrutural do Gerador monta jogos por critérios do histórico e ordena pela aderência (score). Score alto não significa maior chance de prêmio — use o painel para controlar custo e conferir resultados, não para perseguir sinal.
           </p>
         </CardContent>
       </Card>

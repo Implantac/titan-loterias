@@ -30,17 +30,17 @@ const REGIME_STYLES: Record<Regime, { label: string; className: string; hint: st
   HOT: {
     label: "HOT",
     className: "bg-orange-500/15 text-orange-400 border-orange-500/40",
-    hint: "Dezenas quentes dominam — favoreça padrões de continuidade.",
+    hint: "No recorte recente, dezenas frequentes apareceram mais. Descreve o passado; não indica continuidade.",
   },
   COLD: {
     label: "COLD",
     className: "bg-sky-500/15 text-sky-400 border-sky-500/40",
-    hint: "Atrasadas voltando — vale reforçar dezenas frias.",
+    hint: "No recorte recente, dezenas atrasadas reapareceram. Descreve o passado; atraso não torna uma dezena mais provável.",
   },
   NEUTRAL: {
     label: "NEUTRAL",
     className: "bg-muted text-muted-foreground border-border/60",
-    hint: "Aleatoriedade alta — estratégias balanceadas rendem mais.",
+    hint: "Recorte recente sem padrão dominante — o esperado num sorteio aleatório.",
   },
 };
 
@@ -64,7 +64,7 @@ export function JackpotConfidencePanel({
 
   const handleRecord = () => {
     if (!topOne || topOne.length === 0) {
-      toast.error("Rode o Caça-Jackpot primeiro para ter um Top #1.");
+      toast.error("Gere o lote estrutural primeiro para ter um jogo #1.");
       return;
     }
     if (draws.length === 0) return;
@@ -73,8 +73,8 @@ export function JackpotConfidencePanel({
     record(hits, threshold);
     toast.success(
       hits >= threshold
-        ? `Sucesso registrado (${hits} acertos ≥ ${threshold}). α↑`
-        : `Falha registrada (${hits} acertos < ${threshold}). β↑`,
+        ? `Registro salvo: ${hits} acertos (≥ ${threshold}) contra o último sorteio.`
+        : `Registro salvo: ${hits} acertos (< ${threshold}) contra o último sorteio.`,
     );
   };
 
@@ -89,7 +89,7 @@ export function JackpotConfidencePanel({
           <Badge
             variant="outline"
             className={REGIME_STYLES[regime.regime].className}
-            title={`${REGIME_STYLES[regime.regime].hint} · confiança ${(regime.confidence * 100).toFixed(0)}%`}
+            title={`${REGIME_STYLES[regime.regime].hint} · força do padrão no recorte: ${(regime.confidence * 100).toFixed(0)}% (não é probabilidade)`}
           >
             {REGIME_STYLES[regime.regime].label} · {(regime.confidence * 100).toFixed(0)}%
           </Badge>
@@ -101,7 +101,7 @@ export function JackpotConfidencePanel({
       <div className="flex items-center gap-2 border-l border-border/40 pl-3">
         <Brain className="w-4 h-4 text-primary" />
         <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Confiança
+          Registro histórico
         </span>
         <Badge
           variant="outline"
@@ -126,8 +126,7 @@ export function JackpotConfidencePanel({
       </div>
 
       <p className="basis-full text-[10px] text-muted-foreground">
-        <span className="font-medium">{strategyName}</span> — o regime é inferido por HMM leve (heat, repetição, entropia).
-        A confiança evolui via posterior Beta a cada resultado registrado.
+        <span className="font-medium">{strategyName}</span> — o regime é uma heurística sobre o recorte recente (frequência, repetição e entropia), não um modelo treinado. O registro histórico resume os resultados que você lançou (posterior Beta); não é probabilidade de acerto futuro.
       </p>
     </div>
   );

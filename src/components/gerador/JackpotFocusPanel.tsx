@@ -30,13 +30,13 @@ interface Props {
 }
 
 const JACKPOT_BY_LOTTERY: Record<string, { id: string; name: string; hint: string }> = {
-  lotofacil: { id: "lotofacil_jackpot", name: "🎯 Lotofácil Jackpot", hint: "Caça 15 pontos" },
-  megasena: { id: "mega_jackpot", name: "🔥 Mega Jackpot", hint: "Caça 6 pontos" },
-  quina: { id: "quina_jackpot", name: "⭐ Quina Jackpot", hint: "Caça 5 pontos" },
-  duplasena: { id: "duplasena_jackpot", name: "🎲 Dupla Sena Jackpot", hint: "2 sorteios" },
-  timemania: { id: "timemania_jackpot", name: "⚽ Timemania Jackpot", hint: "Caça 7 pontos" },
-  diadesorte: { id: "diadesorte_jackpot", name: "☀️ Dia de Sorte Jackpot", hint: "Caça 7 pontos" },
-  lotomania: { id: "lotomania_jackpot", name: "🔥 Lotomania Jackpot", hint: "Caça 20 pontos" },
+  lotofacil: { id: "lotofacil_jackpot", name: "🎯 Lotofácil Estrutural", hint: "critérios estruturais" },
+  megasena: { id: "mega_jackpot", name: "🔥 Mega Estrutural", hint: "critérios estruturais" },
+  quina: { id: "quina_jackpot", name: "⭐ Quina Estrutural", hint: "critérios estruturais" },
+  duplasena: { id: "duplasena_jackpot", name: "🎲 Dupla Sena Estrutural", hint: "2 sorteios" },
+  timemania: { id: "timemania_jackpot", name: "⚽ Timemania Estrutural", hint: "critérios estruturais" },
+  diadesorte: { id: "diadesorte_jackpot", name: "☀️ Dia de Sorte Estrutural", hint: "critérios estruturais" },
+  lotomania: { id: "lotomania_jackpot", name: "🔥 Lotomania Estrutural", hint: "critérios estruturais" },
 };
 
 interface Row {
@@ -225,7 +225,7 @@ export function JackpotFocusPanel({ stats, draws, config, selectedLottery }: Pro
         }).catch(() => {});
       } catch (e) {
         console.error("[JackpotFocus]", e);
-        toast.error("Falha ao gerar lote jackpot.");
+        toast.error("Falha ao gerar o lote estrutural.");
       } finally {
         setRunning(false);
       }
@@ -236,7 +236,7 @@ export function JackpotFocusPanel({ stats, draws, config, selectedLottery }: Pro
     for (const r of rows) {
       await saveBet({ numbers: r.numbers, strategy: jackpot.name, score: r.score, grade: r.grade });
     }
-    toast.success(`${rows.length} jogos jackpot salvos!`);
+    toast.success(`${rows.length} jogos planejados salvos (não são apostas registradas).`);
   };
 
   if (!jackpot) return null;
@@ -251,7 +251,7 @@ export function JackpotFocusPanel({ stats, draws, config, selectedLottery }: Pro
             </div>
             <div>
               <h3 className="text-base font-semibold tracking-tight flex items-center gap-2">
-                Modo Caça-Jackpot
+                Lote estrutural
                 <Badge variant="outline" className="text-[10px] font-normal">{jackpot.hint}</Badge>
                 {acumulou && (
                   <Badge className="text-[10px] font-normal bg-amber-500/20 text-amber-500 border-amber-500/40 gap-1">
@@ -260,8 +260,8 @@ export function JackpotFocusPanel({ stats, draws, config, selectedLottery }: Pro
                 )}
               </h3>
               <p className="text-xs text-muted-foreground">
-                Gera {BATCH} jogos com {jackpot.name} e devolve os {topN} melhores pelo Titan Score.
-                {acumulou && " • Lote dobrado + Top 5 para caçar o prêmio principal."}
+                Gera {BATCH} jogos com {jackpot.name} e mostra os {topN} de maior aderência aos critérios (Titan Score). Score não é probabilidade de prêmio.
+                {acumulou && " • Lote dobrado e Top 5 exibido — mais jogos custam mais e cobrem mais combinações, sem mudar a chance de cada jogo."}
               </p>
             </div>
           </div>
@@ -287,7 +287,7 @@ export function JackpotFocusPanel({ stats, draws, config, selectedLottery }: Pro
             )}
             <Button size="sm" variant="premium" onClick={run} disabled={running} className="gap-2">
               {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Flame className="w-4 h-4" />}
-              {running ? "Caçando..." : "Rodar Caça-Jackpot"}
+              {running ? "Gerando..." : "Gerar lote estrutural"}
             </Button>
           </div>
         </div>
@@ -304,7 +304,7 @@ export function JackpotFocusPanel({ stats, draws, config, selectedLottery }: Pro
           <div className="rounded-lg border border-border/60 bg-muted/20 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Consenso Top {rows.length} — dezenas âncora
+                Dezenas mais repetidas no Top {rows.length}
               </span>
               <span className="text-[10px] text-muted-foreground">
                 intensidade = presença nos jogos
@@ -365,7 +365,7 @@ export function JackpotFocusPanel({ stats, draws, config, selectedLottery }: Pro
                     <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />
                     <span className="font-semibold">Fechamento auto:</span>
                     <span className="truncate">
-                      {autoCloseSuggestion.best.name} · {autoCloseSuggestion.best.gameCount} jogos · garantia {autoCloseSuggestion.best.guarantee} pts
+                      {autoCloseSuggestion.best.name} · {autoCloseSuggestion.best.gameCount} jogos · meta condicional {autoCloseSuggestion.best.guarantee} pts se as dezenas sorteadas estiverem na base (validar cobertura)
                     </span>
                   </div>
                   <span className="font-mono tabular-nums text-primary shrink-0">
@@ -374,7 +374,7 @@ export function JackpotFocusPanel({ stats, draws, config, selectedLottery }: Pro
                 </div>
               )}
               <p className="text-[10px] text-muted-foreground">
-                A base de consenso é mais enxuta que a união do Top {rows.length}: só entram dezenas presentes em pelo menos {minPresencePct}% dos jogos, gerando fechamentos com menor custo e maior densidade estatística.
+                A base de consenso é mais enxuta que a união do Top {rows.length}: só entram dezenas presentes em pelo menos {minPresencePct}% dos jogos, o que tende a reduzir o custo do fechamento. A cobertura só vale se as dezenas sorteadas caírem dentro da base.
               </p>
             </div>
           </div>

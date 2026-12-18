@@ -70,7 +70,7 @@ const DashboardPage = () => {
               Central de <span className="gradient-brand-text">Inteligência</span>
             </h1>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Terminal quantitativo de análise e otimização de apostas baseado em evidências matemáticas e rigor estatístico.
+              Organize custo, jogos planejados, fechamentos condicionais e conferência. Estatística do histórico não prevê sorteio nem aumenta a probabilidade de prêmio.
             </p>
           </div>
 
@@ -153,14 +153,14 @@ const DashboardPage = () => {
           <Card className="p-6 space-y-5">
             <h4 className="text-sm font-semibold uppercase tracking-wider flex items-center gap-2 text-foreground/90">
               <Sparkles className="w-4 h-4 text-primary" />
-              Insights do Dia
+              Lembretes do apostador
             </h4>
 
             <div className="space-y-3">
               {[
-                { title: "Tendência de Pares", value: "Premium", desc: "Titan Score 91/100 detectado." },
-                { title: "Soma Ideal", value: "Faixa histórica", desc: "Intervalo de soma mais comum nos sorteios." },
-                { title: "Alerta de Ciclo", value: "Ativo", desc: "Dezenas em convergência estatística." },
+                { title: "Custo primeiro", value: "Orçamento", desc: "Defina quanto pode gastar antes de gerar jogos; mais combinações custam proporcionalmente mais." },
+                { title: "Fechamento", value: "Condicional", desc: "A cobertura só vale se as dezenas sorteadas caírem dentro da base escolhida." },
+                { title: "Padrão popular", value: "Rateio", desc: "Evitar sequências e datas populares não aumenta o acerto, mas tende a dividir menos se ganhar." },
               ].map((insight, i) => (
                 <div key={i} className="p-3 rounded-lg bg-muted/30 border border-border/40 space-y-1">
                   <div className="flex justify-between items-center gap-3">

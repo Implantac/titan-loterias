@@ -38,8 +38,7 @@ const EstrategiasPage = () => {
               LABORATÓRIO DE <span className="gradient-brand-text">ESTRATÉGIAS</span>
             </h1>
             <p className="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto font-medium">
-              Explore nossa biblioteca profissional de fechamentos, modelos preditivos e algoritmos de 
-              Inteligência Artificial para otimizar sua tomada de decisão estratégica.
+              Fechamentos com cobertura condicional, heurísticas estatísticas sobre o histórico e simuladores. Nada aqui prevê sorteio ou aumenta a probabilidade de prêmio.
             </p>
         </div>
       </div>
@@ -61,7 +60,7 @@ const EstrategiasPage = () => {
               <TabsTrigger value="otimizadores" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-xl py-3 px-6 font-black uppercase tracking-widest text-[10px] transition-all gap-2 italic">
                 <Zap className="h-4 w-4" /> Otimizadores
               </TabsTrigger>
-              <TabsTrigger value="preditivos" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-xl py-3 px-6 font-black uppercase tracking-widest text-[10px] transition-all gap-2 italic">
+              <TabsTrigger value="historico" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-xl py-3 px-6 font-black uppercase tracking-widest text-[10px] transition-all gap-2 italic">
                 <Sparkles className="h-4 w-4" /> Tendências
               </TabsTrigger>
             </TabsList>
@@ -101,7 +100,7 @@ const EstrategiasPage = () => {
             </PlanGate>
           </TabsContent>
 
-          <TabsContent value="preditivos" className="m-0 focus-visible:ring-0 space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+          <TabsContent value="historico" className="m-0 focus-visible:ring-0 space-y-8 animate-in slide-in-from-bottom-4 duration-500">
             <PlanGate feature="estrategias_ml" fallbackMessage="Estratégias Avançadas">
               <Suspense fallback={<LazyFallback />}>
                 <MLPanel stats={stats} config={config} draws={draws} />

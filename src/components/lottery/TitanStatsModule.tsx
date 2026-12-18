@@ -11,10 +11,10 @@ export function TitanStatsModule() {
     const hotCount = engineStats.filter(s => s.status === "hot").length;
     
     return [
-      { label: "Concursos Analisados", value: draws.length.toLocaleString('pt-BR'), icon: History, trend: "+100%", color: "text-emerald-400" },
-      { label: "Números Quentes", value: hotCount.toString(), icon: Target, trend: "Tendência", color: "text-blue-400" },
-      { label: "Tendências Detectadas", value: (engineStats.length * 12).toString(), icon: Zap, trend: "Real-time", color: "text-amber-400" },
-      { label: "Melhor Oportunidade", value: "IA Premium", icon: BarChart3, trend: "Titan Score 91", color: "text-primary", info: "Oportunidade Estatística" },
+      { label: "Concursos na Base", value: draws.length.toLocaleString('pt-BR'), icon: History, trend: "histórico", color: "text-emerald-400" },
+      { label: "Dezenas Frequentes", value: hotCount.toString(), icon: Target, trend: "no passado", color: "text-blue-400", info: "Frequência não prevê sorteio" },
+      { label: "Dezenas no Volante", value: engineStats.length.toString(), icon: Zap, trend: "modalidade", color: "text-amber-400" },
+      { label: "Último Concurso na Base", value: draws[0] ? `#${draws[0].concurso}` : "—", icon: BarChart3, trend: "confira na Caixa", color: "text-primary", info: "Confira o resultado oficial" },
     ];
   }, [draws.length, engineStats]);
 

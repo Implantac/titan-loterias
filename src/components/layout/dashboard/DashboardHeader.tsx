@@ -16,14 +16,14 @@ export function DashboardHeader({ statsCount, drawsCount }: DashboardHeaderProps
           </div>
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10">
             <Activity className="w-3 h-3 text-muted-foreground animate-pulse" />
-            <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest opacity-60">Sincronização 100%</span>
+            <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest opacity-60">Confira na Caixa</span>
           </div>
         </div>
         <h1 className="text-4xl md:text-7xl font-black tracking-tighter uppercase italic leading-[0.9] drop-shadow-2xl animate-float">
-          Sua Melhor <span className="gradient-brand-text drop-shadow-[0_0_15px_rgba(255,178,0,0.3)]">Oportunidade</span> Hoje
+          Seus Jogos, <span className="gradient-brand-text drop-shadow-[0_0_15px_rgba(255,178,0,0.3)]">Custo e Conferência</span>
         </h1>
         <p className="text-sm text-muted-foreground font-medium max-w-lg leading-relaxed">
-          O motor Titan AI processou <span className="text-primary font-black italic">{statsCount}</span> dezenas e <span className="text-primary font-black italic">{drawsCount}</span> concursos. Recomendação de alta convergência detectada.
+          Base com <span className="text-primary font-black italic">{statsCount}</span> dezenas e <span className="text-primary font-black italic">{drawsCount}</span> concursos do histórico. Estatística do passado não prevê o próximo sorteio.
         </p>
       </div>
     </div>
