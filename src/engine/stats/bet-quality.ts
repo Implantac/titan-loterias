@@ -38,7 +38,7 @@ export function evaluateBetQuality(
   const parity = computeParityScore(bet);
   dimensions.push({ name: "Equilíbrio Par/Ímpar", ...parity });
   if (parity.ratio > 0.7 || parity.ratio < 0.3) warnings.push("Desequilíbrio forte par/ímpar");
-  if (Math.abs(parity.ratio - 0.5) < 0.15) strengths.push("Excelente equilíbrio par/ímpar");
+  if (Math.abs(parity.ratio - 0.5) < 0.15) strengths.push("Equilíbrio par/ímpar próximo de metade");
 
   const highLow = computeHighLowScore(bet, config.numbers);
   dimensions.push({ name: "Equilíbrio Alto/Baixo", ...highLow });
@@ -66,12 +66,12 @@ export function evaluateBetQuality(
   const professional = evaluateBetProfessional(bet, config.id, draws);
   const profScore = Math.round(professional.averageScore * 100);
   dimensions.push({
-    name: "Filtros Profissionais",
+    name: "Filtros Estruturais",
     score: profScore,
     detail: `${Math.round(professional.passRate * 100)}% dos filtros aprovados (${professional.results.length} verificações)`,
   });
-  if (professional.isProfessional) strengths.push("Aprovado no crivo profissional");
-  else if (professional.passRate < 0.5) warnings.push("Falha em vários filtros profissionais");
+  if (professional.isProfessional) strengths.push("Passou na maioria dos filtros estruturais");
+  else if (professional.passRate < 0.5) warnings.push("Falha em vários filtros estruturais");
 
   // ---- Pesos vindos do perfil da modalidade -----------------------------
   // Mapeamento dimensão → categoria de peso do perfil
@@ -82,7 +82,7 @@ export function evaluateBetQuality(
     "Moldura/Centro": "distribution",
     "Padrão Fibonacci": "patterns",
     "Soma de Dezenas": "patterns",
-    "Filtros Profissionais": "robustness",
+    "Filtros Estruturais": "robustness",
   };
 
   // Distribui o peso da categoria igualmente entre as dimensões que a compartilham
@@ -113,6 +113,17 @@ export function evaluateBetQuality(
     overall >= 45 ? "C" :
     overall >= 30 ? "D" : "F";
 
+  // Breakdown em pontos: contribuição ponderada de cada dimensão + bônus
+  // profissional nomeado. O resíduo de arredondamento/clamp entra no último
+  // componente para a soma ser exatamente o overall exibido.
+  const scoreBreakdown = dimensions.map((d, i) => ({
+    name: d.name,
+    points: totalWeight > 0 ? weightedScores[i] / totalWeight : 0,
+  }));
+  scoreBreakdown.push({ name: "Bônus filtros profissionais", points: professionalBonus });
+  const residual = overall - scoreBreakdown.reduce((a, c) => a + c.points, 0);
+  scoreBreakdown[scoreBreakdown.length - 1].points += residual;
+
   const dimensionBreakdown = dimensions.reduce<Record<string, number>>((acc, d) => {
     acc[d.name] = d.score;
     return acc;
@@ -125,6 +136,7 @@ export function evaluateBetQuality(
     strengths,
     grade,
     dimensionBreakdown,
+    scoreBreakdown,
     professional: {
       passRate: professional.passRate,
       averageScore: professional.averageScore,

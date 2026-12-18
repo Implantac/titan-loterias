@@ -87,7 +87,8 @@ export function ProfessionalGeneratorPanel({ stats, config, draws, onSaveBet }: 
                 numbers={bet.numbers}
                 score={bet.titanScore}
                 grade={bet.quality.grade}
-                strategyLabel="Profissional"
+                strategyLabel="Critérios estruturais"
+                quality={bet.quality}
                 hotNumbers={hotNumbers}
                 coldNumbers={coldNumbers}
                 onSave={onSaveBet ? () => onSaveBet(bet.numbers, "Profissional", bet.titanScore, bet.quality.grade) : undefined}

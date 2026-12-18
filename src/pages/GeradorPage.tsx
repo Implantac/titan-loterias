@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { DrawTestDialog } from "@/components/lottery/DrawTestDialog";
 import { QuickBacktestDialog } from "@/components/lottery/QuickBacktestDialog";
 import { StrategyComparePanel } from "@/components/gerador/StrategyComparePanel";
+import { ScoreBreakdown } from "@/components/lottery/ScoreBreakdown";
 import { JackpotFocusPanel } from "@/components/gerador/JackpotFocusPanel";
 
 type HistoryWindow = "all" | "10" | "20" | "50";
@@ -134,6 +135,7 @@ const GeradorPageForLottery = () => {
             score: quality.overall,
             strategy: STRATEGIES.find(s => s.id === strategy)?.name || "Personalizada",
             grade: quality.grade,
+            quality,
             description: result.strategy.description,
             pipeline: result.pipeline
           };
@@ -412,7 +414,7 @@ const GeradorPageForLottery = () => {
                           <div className="text-right">
                             <p className="text-[10px] uppercase font-medium text-muted-foreground tracking-wider">Titan Score</p>
                             <p className={`text-2xl font-bold font-mono tabular-nums leading-none ${res.score >= 90 ? 'text-emerald-400' : res.score >= 75 ? 'text-primary' : 'text-amber-400'}`}>{res.score}<span className="text-sm text-muted-foreground">/100</span></p>
-                            <p className="text-[10px] font-medium uppercase text-emerald-400/90 tracking-wider mt-1">{res.score >= 90 ? 'Excelente' : res.score >= 75 ? 'Alta Convergência' : 'Estável'}</p>
+                            <p className="text-[10px] font-medium uppercase text-muted-foreground tracking-wider mt-1">aderência aos critérios</p>
                           </div>
                           <DrawTestDialog numbers={res.numbers} />
                           <QuickBacktestDialog numbers={res.numbers} lotteryId={selectedLottery} />
@@ -430,6 +432,7 @@ const GeradorPageForLottery = () => {
                           </Button>
                         </div>
                       </div>
+                      <ScoreBreakdown total={res.score} report={res.quality} className="mt-4" />
                     </CardContent>
                   </Card>
                 ))}

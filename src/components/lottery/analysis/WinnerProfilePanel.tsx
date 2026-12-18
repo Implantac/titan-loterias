@@ -89,11 +89,11 @@ export function WinnerProfilePanel({ draws, lotteryId, totalNumbers, pick }: Pro
     { key: "frame", label: "Moldura (Lotofácil)", mean: profile.frame.mean, std: profile.frame.std, show: lotteryId === "lotofacil" },
   ];
 
-  const verdict = (score: number) => {
-    if (score >= 0.8) return { label: "Excelente", tone: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" };
-    if (score >= 0.65) return { label: "Bom", tone: "bg-lime-500/15 text-lime-400 border-lime-500/30" };
-    if (score >= 0.5) return { label: "Aceitável", tone: "bg-amber-500/15 text-amber-400 border-amber-500/30" };
-    return { label: "Fraco", tone: "bg-red-500/15 text-red-400 border-red-500/30" };
+  const similarityBand = (score: number) => {
+    if (score >= 0.8) return { label: "similaridade alta com o passado", tone: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" };
+    if (score >= 0.65) return { label: "similaridade média-alta com o passado", tone: "bg-lime-500/15 text-lime-400 border-lime-500/30" };
+    if (score >= 0.5) return { label: "similaridade média com o passado", tone: "bg-amber-500/15 text-amber-400 border-amber-500/30" };
+    return { label: "similaridade baixa com o passado", tone: "bg-red-500/15 text-red-400 border-red-500/30" };
   };
 
   return (
@@ -102,14 +102,14 @@ export function WinnerProfilePanel({ draws, lotteryId, totalNumbers, pick }: Pro
       <CardHeader className="relative">
         <CardTitle className="flex items-center gap-2">
           <Trophy className="h-5 w-5 text-primary" />
-          Perfil Vencedor & Similaridade
+          Perfil dos sorteios passados & similaridade
           <Badge variant="outline" className="ml-auto font-mono text-xs">
             {profile.sample} sorteios
           </Badge>
         </CardTitle>
         <p className="text-xs text-muted-foreground flex items-center gap-1.5">
           <Info className="h-3 w-3" />
-          Centroide estatístico dos sorteios recentes. Compare qualquer aposta abaixo.
+          Médias dos sorteios recentes (descrição do passado). Similaridade com esse perfil não aumenta a chance de acerto.
         </p>
       </CardHeader>
 
@@ -183,9 +183,9 @@ export function WinnerProfilePanel({ draws, lotteryId, totalNumbers, pick }: Pro
                 ))}
               </div>
 
-              <Row label="Alinhamento ao perfil" value={evaluation.align} />
-              <Row label="Bônus de duplas (pair lift)" value={evaluation.pair} />
-              <Row label="Bônus de trincas (triplet lift)" value={evaluation.trip} />
+              <Row label="Alinhamento ao perfil do passado (peso 65%)" value={evaluation.align} />
+              <Row label="Coocorrência histórica de duplas (peso 20%)" value={evaluation.pair} />
+              <Row label="Coocorrência histórica de trincas (peso 15%)" value={evaluation.trip} />
 
               <div className="pt-2 mt-2 border-t border-border/40">
                 <div className="flex items-center gap-2">
@@ -194,13 +194,17 @@ export function WinnerProfilePanel({ draws, lotteryId, totalNumbers, pick }: Pro
                   <span
                     className={cn(
                       "ml-auto text-xs px-2 py-0.5 rounded-full border",
-                      verdict(evaluation.composite).tone,
+                      similarityBand(evaluation.composite).tone,
                     )}
                   >
-                    {verdict(evaluation.composite).label} · {(evaluation.composite * 100).toFixed(0)}%
+                    {similarityBand(evaluation.composite).label} · {(evaluation.composite * 100).toFixed(0)}/100
                   </span>
                 </div>
                 <Progress value={evaluation.composite * 100} className="h-2 mt-2" />
+                <p className="text-[11px] text-muted-foreground mt-2">
+                  Composto = 65% alinhamento + 20% duplas + 15% trincas (limitado a 0–100).
+                  Não é probabilidade de prêmio.
+                </p>
               </div>
             </div>
           )}

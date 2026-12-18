@@ -46,7 +46,7 @@ export function BetGenerator({ stats, config, onSaveBet }: Props) {
             className="flex-1 min-w-[120px] h-10 px-4 rounded-xl border-primary/20 bg-background/50 hover:bg-primary/10 text-primary font-black uppercase tracking-widest text-[10px] transition-all hover:scale-105 active:scale-95 group"
           >
             <Sparkles className={`w-3.5 h-3.5 mr-2 ${generating ? "animate-pulse" : "group-hover:rotate-12 transition-transform"}`} />
-            {n} {n > 1 ? "Matrizes" : "Matriz"} Elite
+            {n} {n > 1 ? "jogos" : "jogo"}
           </Button>
         ))}
       </div>
@@ -59,10 +59,11 @@ export function BetGenerator({ stats, config, onSaveBet }: Props) {
             numbers={bet.numbers}
             score={bet.quality.overall}
             grade={bet.quality.grade}
-            strategyLabel="Gerador Inteligente"
+            strategyLabel="Critério ponderado"
+            quality={bet.quality}
             hotNumbers={hotNumbers}
             coldNumbers={coldNumbers}
-            onSave={onSaveBet ? () => onSaveBet(bet.numbers, "Gerador Inteligente", bet.quality.overall, bet.quality.grade) : undefined}
+            onSave={onSaveBet ? () => onSaveBet(bet.numbers, "Critério ponderado", bet.quality.overall, bet.quality.grade) : undefined}
           />
         ))}
       </div>

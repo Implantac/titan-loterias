@@ -134,6 +134,7 @@ export function EnhancedBetGenerator({ stats, config, onSaveBet }: Props) {
               score={bet.quality.overall}
               grade={bet.quality.grade}
               strategyLabel={STRATEGIES.find(s => s.id === strategy)?.label || strategy}
+              quality={bet.quality}
               hotNumbers={hotNumbers}
               coldNumbers={coldNumbers}
               onSave={onSaveBet ? () => onSaveBet(bet.numbers, strategy, bet.quality.overall, bet.quality.grade) : undefined}

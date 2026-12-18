@@ -143,7 +143,7 @@ export function IntelligentGeneratorPanel({ stats, config, draws, onSaveBet }: P
         </div>
 
         <Button onClick={handleGenerate} disabled={isGenerating || draws.length === 0} className="w-full gradient-brand h-12 uppercase font-black tracking-widest text-xs" size="lg">
-          {isGenerating ? <><Zap className="h-4 w-4 animate-spin mr-2" /> Calculando Matrizes...</> : <><Sparkles className="h-4 w-4 mr-2" /> Gerar Apostas Titan (FAROL)</>}
+          {isGenerating ? <><Zap className="h-4 w-4 animate-spin mr-2" /> Gerando jogos...</> : <><Sparkles className="h-4 w-4 mr-2" /> Gerar jogos por aderência estrutural</>}
         </Button>
 
         {bets.length > 0 && requiresExtra(config.id) && (
@@ -160,11 +160,12 @@ export function IntelligentGeneratorPanel({ stats, config, draws, onSaveBet }: P
                     numbers={bet.numbers}
                     score={bet.titanScore}
                     grade={bet.quality.grade}
-                    strategyLabel="Otimizado"
+                    strategyLabel="Busca por aderência"
+                    quality={bet.quality}
                     insights={bet.explanation.slice(0, 2)}
                     hotNumbers={hotNumbers}
                     coldNumbers={coldNumbers}
-                    onSave={onSaveBet ? () => onSaveBet(bet.numbers, "IA-Titan", bet.titanScore, bet.quality.grade) : undefined}
+                    onSave={onSaveBet ? () => onSaveBet(bet.numbers, "Busca por aderência", bet.titanScore, bet.quality.grade) : undefined}
                   />
                   <div className="absolute top-4 right-4 text-muted-foreground opacity-40">
                     {expandedBet === idx ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -180,7 +181,7 @@ export function IntelligentGeneratorPanel({ stats, config, draws, onSaveBet }: P
                       className="overflow-hidden"
                     >
                       <AIAnalystBriefing 
-                        confidence={Math.round(bet.titanScore * 0.95 + 5)} 
+                        score={bet.titanScore} 
                         reasons={bet.explanation} 
 
                       />

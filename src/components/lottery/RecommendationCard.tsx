@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Bot, History, Info, RefreshCw } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ScoreBreakdown } from "@/components/lottery/ScoreBreakdown";
 
 interface RecommendationCardProps {
   luckyGame: any;
@@ -57,6 +58,7 @@ export function RecommendationCard({ luckyGame, generating, onGenerate, onShowBr
                     </span>
                   </div>
                 </div>
+                <ScoreBreakdown total={luckyGame.score} report={luckyGame.quality ?? null} className="max-w-xl" />
               </div>
 
               <div className="w-full lg:w-[320px] p-6 rounded-[2.5rem] bg-background/40 border border-white/5 backdrop-blur-md shadow-2xl text-center space-y-8 relative overflow-hidden group">

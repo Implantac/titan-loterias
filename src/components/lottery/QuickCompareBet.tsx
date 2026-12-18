@@ -4,7 +4,7 @@
  * Componente enxuto que permite ao apostador colar uma aposta manual e
  * ver instantaneamente:
  *   - Alinhamento ao perfil vencedor recente (centroide estatístico)
- *   - Similaridade ao Consenso Titan (dezenas mais votadas pelo motor)
+ *   - Similaridade ao dezenas frequentes (dezenas mais votadas pelo motor)
  *   - Verdito qualitativo (Excelente / Bom / Aceitável / Fraco)
  */
 import { useMemo, useState } from "react";
@@ -25,7 +25,7 @@ interface Props {
   lotteryId: string;
   pick: number;
   totalNumbers: number;
-  /** Consenso Titan opcional: dezenas âncoras do motor. */
+  /** dezenas frequentes opcional: dezenas âncoras do motor. */
   consensusNumbers?: number[];
 }
 
@@ -40,11 +40,11 @@ function parseNums(raw: string, max: number): number[] {
   ).sort((a, b) => a - b);
 }
 
-function verdict(score: number) {
-  if (score >= 0.8) return { label: "Excelente", tone: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" };
-  if (score >= 0.65) return { label: "Bom", tone: "bg-lime-500/15 text-lime-400 border-lime-500/30" };
-  if (score >= 0.5) return { label: "Aceitável", tone: "bg-amber-500/15 text-amber-400 border-amber-500/30" };
-  return { label: "Fraco", tone: "bg-red-500/15 text-red-400 border-red-500/30" };
+function similarityBand(score: number) {
+  if (score >= 0.8) return { label: "similaridade alta com o passado", tone: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" };
+  if (score >= 0.65) return { label: "similaridade média-alta com o passado", tone: "bg-lime-500/15 text-lime-400 border-lime-500/30" };
+  if (score >= 0.5) return { label: "similaridade média com o passado", tone: "bg-amber-500/15 text-amber-400 border-amber-500/30" };
+  return { label: "similaridade baixa com o passado", tone: "bg-red-500/15 text-red-400 border-red-500/30" };
 }
 
 export function QuickCompareBet({ draws, lotteryId, pick, totalNumbers, consensusNumbers = [] }: Props) {
@@ -80,7 +80,7 @@ export function QuickCompareBet({ draws, lotteryId, pick, totalNumbers, consensu
           <Scale className="h-4 w-4 text-primary" />
           Comparador Rápido
           <Badge variant="outline" className="ml-auto text-[10px]">
-            {consensusNumbers.length > 0 ? "vs Perfil + Consenso" : "vs Perfil vencedor"}
+            {consensusNumbers.length > 0 ? "vs perfil + dezenas frequentes" : "vs perfil do passado"}
           </Badge>
         </CardTitle>
       </CardHeader>
@@ -110,33 +110,37 @@ export function QuickCompareBet({ draws, lotteryId, pick, totalNumbers, consensu
                         ? "bg-primary/20 text-primary border-primary/40"
                         : "bg-muted/40 border-border/60",
                     )}
-                    title={isConsensus ? "Presente no Consenso Titan" : undefined}
+                    title={isConsensus ? "Entre as dezenas mais frequentes no histórico" : undefined}
                   >
                     {n.toString().padStart(2, "0")}
                   </span>
                 );
               })}
             </div>
-            <Row label="Alinhamento ao perfil vencedor" value={evaluation.align} />
+            <Row label="Alinhamento ao perfil dos sorteios passados (peso 60% quando há consenso)" value={evaluation.align} />
             {consensusNumbers.length > 0 && (
               <Row
-                label={`Sobreposição com Consenso (${evaluation.overlap}/${nums.length})`}
+                label={`Sobreposição com as dezenas frequentes (${evaluation.overlap}/${nums.length}, peso 40%)`}
                 value={evaluation.consensusScore}
               />
             )}
             <div className="pt-2 border-t border-border/40 flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium">Verdito Titan</span>
+              <span className="text-sm font-medium">Similaridade composta</span>
               <span
                 className={cn(
                   "ml-auto text-xs px-2 py-0.5 rounded-full border",
-                  verdict(evaluation.composite).tone,
+                  similarityBand(evaluation.composite).tone,
                 )}
               >
-                {verdict(evaluation.composite).label} · {(evaluation.composite * 100).toFixed(0)}%
+                {similarityBand(evaluation.composite).label} · {(evaluation.composite * 100).toFixed(0)}/100
               </span>
             </div>
             <Progress value={evaluation.composite * 100} className="h-2" />
+            <p className="text-[11px] text-muted-foreground">
+              Composto = {consensusNumbers.length > 0 ? "60% alinhamento + 40% sobreposição com as dezenas frequentes" : "100% alinhamento"}.
+              Similaridade com sorteios passados não é probabilidade de acerto.
+            </p>
           </div>
         )}
       </CardContent>

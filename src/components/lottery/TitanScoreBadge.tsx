@@ -22,9 +22,9 @@ export function TitanScoreBadge({ score, label = "Titan Score" }: TitanScoreBadg
 
   return (
     <div className="flex items-center gap-2">
-      <Badge variant="outline" className={`gap-1.5 px-2 py-1 font-mono font-bold tracking-tight ${getScoreColor()}`}>
+      <Badge variant="outline" title="Aderência a critérios estruturais/históricos; não é probabilidade. Exiba sempre com o breakdown de componentes." className={`gap-1.5 px-2 py-1 font-mono font-bold tracking-tight ${getScoreColor()}`}>
         {getIcon()}
-        {label}: {score.toFixed(1)}%
+        {label}: {score.toFixed(1)}/100
       </Badge>
     </div>
   );

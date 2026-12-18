@@ -14,8 +14,21 @@ interface Props {
   draws?: DrawResult[];
 }
 
+// Nome de exibição das heurísticas (o nome interno da engine não muda).
+const MODEL_LABELS: Record<string, string> = {
+  FrequencyTrendScore: "Frequência e Tendência (heurística)",
+  MultiFactorScore: "Multi-Fatorial Estatístico (heurística)",
+  TemporalPatternScore: "Padrões Temporais (heurística)",
+  BayesianScore: "Pontuação Bayesiana (heurística)",
+  TransitionScore: "Transição de Estados (heurística)",
+  MultiDimensionalPatternScore: "Padrões Multi-Dimensionais (heurística)",
+};
+const modelLabel = (name: string) => MODEL_LABELS[name] ?? name;
+
 function BreakdownBar({ breakdown }: { breakdown?: ScoreBreakdown }) {
   if (!breakdown) return null;
+  // Todos os componentes retornados pela engine, inclusive "Outros" e zeros:
+  // esconder componente pequeno quebraria a soma do breakdown.
   const factors = [
     { key: "Frequência", value: breakdown.frequency, color: "bg-emerald-500" },
     { key: "Recência", value: breakdown.recency, color: "bg-blue-500" },
@@ -23,7 +36,8 @@ function BreakdownBar({ breakdown }: { breakdown?: ScoreBreakdown }) {
     { key: "Ciclo", value: breakdown.cycle, color: "bg-purple-500" },
     { key: "Momentum", value: breakdown.momentum, color: "bg-rose-500" },
     { key: "Consistência", value: breakdown.consistency, color: "bg-cyan-500" },
-  ].filter(f => f.value > 3);
+    { key: "Outros", value: breakdown.other, color: "bg-slate-400" },
+  ];
 
   return (
     <div className="flex gap-0.5 h-1.5 rounded-full overflow-hidden w-full">
@@ -82,7 +96,7 @@ export function MLPanel({ stats, config, draws }: Props) {
                 fontSize: "12px",
                 color: "hsl(var(--foreground))",
               }}
-              formatter={(value: number) => [`${value}%`, "Score"]}
+              formatter={(value: number) => [`${value}/100`, "Score de aderência"]}
             />
             <Bar dataKey="score" radius={[3, 3, 0, 0]} cursor="pointer"
               onClick={(data: any) => data && setSelectedNumber(data)}>
@@ -106,7 +120,8 @@ export function MLPanel({ stats, config, draws }: Props) {
       { label: "Ciclo", value: bd.cycle, color: "bg-purple-500", desc: "Padrão cíclico de aparição" },
       { label: "Momentum", value: bd.momentum, color: "bg-rose-500", desc: "Aceleração/desaceleração" },
       { label: "Consistência", value: bd.consistency, color: "bg-cyan-500", desc: "Regularidade dos gaps" },
-    ].filter(f => f.value > 0);
+      { label: "Outros", value: bd.other, color: "bg-slate-400", desc: "Paridade, faixa, consecutivas e demais termos" },
+    ];
 
     return (
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
@@ -114,7 +129,7 @@ export function MLPanel({ stats, config, draws }: Props) {
         <div className="flex items-center justify-between mb-2">
           <p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
             <Info className="w-3 h-3 text-primary" />
-            Nº {String(selectedNumber.number).padStart(2, '0')} — Score: {selectedNumber.score}%
+            Nº {String(selectedNumber.number).padStart(2, '0')} — Score de aderência: {selectedNumber.score}/100 (não é probabilidade)
           </p>
           <button onClick={() => setSelectedNumber(null)} className="text-xs text-muted-foreground hover:text-foreground">✕</button>
         </div>
@@ -130,7 +145,9 @@ export function MLPanel({ stats, config, draws }: Props) {
           ))}
         </div>
         <p className="text-[10px] text-muted-foreground mt-2 italic">
-          Clique em qualquer barra do gráfico para ver o breakdown de fatores
+          Participação de cada fator no score bruto: soma dos componentes{" "}
+          {factors.reduce((a, f) => a + f.value, 0)}% (diferença para 100% é arredondamento e
+          termos negativos zerados pela engine). Clique em outra barra para trocar de dezena.
         </p>
       </motion.div>
     );
@@ -145,7 +162,7 @@ export function MLPanel({ stats, config, draws }: Props) {
           Modelos e Scores Estatísticos
         </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            6 modelos com evidência histórica real e breakdown de fatores
+            6 heurísticas estatísticas sobre o histórico, com breakdown completo de fatores. Score não é probabilidade.
           </p>
         </div>
         <Button
@@ -155,14 +172,14 @@ export function MLPanel({ stats, config, draws }: Props) {
           className="bg-neon-purple/20 text-neon-purple border border-neon-purple/30 hover:bg-neon-purple/30"
         >
           <Play className="w-3 h-3 mr-1" />
-          {running ? "Processando..." : "Executar Modelos"}
+          {running ? "Processando..." : "Executar heurísticas"}
         </Button>
       </div>
 
       {running && (
         <div className="flex flex-col items-center py-12 gap-3">
           <div className="w-8 h-8 border-2 border-neon-purple border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm text-muted-foreground">Cálculo de evidência e calibração dos 6 modelos...</p>
+          <p className="text-sm text-muted-foreground">Calculando as 6 heurísticas e o backtest passado...</p>
         </div>
       )}
 
@@ -173,14 +190,14 @@ export function MLPanel({ stats, config, draws }: Props) {
             <div className="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3 mb-4">
               {models.map((model) => (
                 <div key={model.name} className="rounded-lg bg-secondary/50 border border-border p-3">
-                  <p className="text-xs font-semibold text-foreground mb-2 truncate">{model.name}</p>
+                  <p className="text-xs font-semibold text-foreground mb-2 truncate">{modelLabel(model.name)}</p>
                   <div className="flex items-center gap-1 text-xs text-muted-foreground mb-1">
                     <Target className="w-3 h-3 shrink-0" />
-                    Performance: <span className="text-foreground font-mono">{model.performanceScore !== null ? model.performanceScore.toFixed(1) : "N/A"}</span>
+                    Backtest passado: <span className="text-foreground font-mono">{model.performanceScore !== null ? model.performanceScore.toFixed(1) : "N/A"}</span>
                   </div>
                   <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Percent className="w-3 h-3 shrink-0" />
-                    Confiança: <span className="text-foreground font-mono">{model.confidence.toFixed(1)}%</span>
+                    Estabilidade no backtest: <span className="text-foreground font-mono">{model.confidence.toFixed(1)}%</span>
                   </div>
                   <BacktestBadge model={model} />
                 </div>
@@ -197,14 +214,14 @@ export function MLPanel({ stats, config, draws }: Props) {
                 </TabsTrigger>
                 {models.map(m => (
                   <TabsTrigger key={m.name} value={m.name} className="text-xs">
-                    {m.name.length > 12 ? m.name.slice(0, 12) + "…" : m.name}
+                    {modelLabel(m.name).replace(" (heurística)", "")}
                   </TabsTrigger>
                 ))}
               </TabsList>
 
               <TabsContent value="consensus" className="mt-4">
                 <p className="text-xs text-muted-foreground mb-2">
-                  Top 20 — média ponderada pelo desempenho e cobertura dos 6 modelos estatísticos (clique em uma barra para ver detalhes):
+                  Top 20 — média ponderada das 6 heurísticas pelo desempenho no backtest passado (clique em uma barra para ver o breakdown). Ordenar por score não aumenta a chance de acerto:
                 </p>
                 {consensus && (
                   <>
@@ -214,7 +231,7 @@ export function MLPanel({ stats, config, draws }: Props) {
                         <div key={p.number} className="flex items-center gap-2">
                           <span className="text-xs font-mono text-foreground w-8">Nº{String(p.number).padStart(2, '0')}</span>
                           <BreakdownBar breakdown={p.breakdown} />
-                          <span className="text-[10px] font-mono text-muted-foreground w-10 text-right">{p.score}%</span>
+                          <span className="text-[10px] font-mono text-muted-foreground w-12 text-right">{p.score}/100</span>
                         </div>
                       ))}
                     </div>
@@ -235,7 +252,7 @@ export function MLPanel({ stats, config, draws }: Props) {
                         <div key={p.number} className="flex items-center gap-2">
                           <span className="text-xs font-mono text-foreground w-8">Nº{String(p.number).padStart(2, '0')}</span>
                           <BreakdownBar breakdown={p.breakdown} />
-                          <span className="text-[10px] font-mono text-muted-foreground w-10 text-right">{p.score}%</span>
+                          <span className="text-[10px] font-mono text-muted-foreground w-12 text-right">{p.score}/100</span>
                         </div>
                       ))}
                     </div>
@@ -249,7 +266,7 @@ export function MLPanel({ stats, config, draws }: Props) {
 
       {!models && !running && (
         <div className="text-center py-8 text-muted-foreground text-sm">
-          Clique em "Executar Modelos" para rodar os 6 algoritmos estatísticos com evidência histórica real
+          Clique em "Executar heurísticas" para rodar os 6 critérios estatísticos sobre o histórico
         </div>
       )}
     </div>

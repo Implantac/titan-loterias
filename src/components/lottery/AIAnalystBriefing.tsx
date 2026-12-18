@@ -15,8 +15,8 @@ interface BriefingProps {
 }
 
 export const AIAnalystBriefing = ({ game: _game, score, confidence, strategy, reasons, lotteryName, onClose: _onClose }: BriefingProps) => {
-  const finalScore = score ?? confidence ?? 85;
-  const displayStrategy = strategy ?? "Análise Multicritério";
+  const finalScore = score ?? confidence;
+  const displayStrategy = strategy ?? "Critérios estruturais";
   
   return (
     <m.div 
@@ -40,11 +40,11 @@ export const AIAnalystBriefing = ({ game: _game, score, confidence, strategy, re
           </div>
           
           <h2 className="text-xl font-black italic uppercase tracking-tighter text-foreground leading-none">
-            Análise de <span className="gradient-brand-text">Inteligência</span> Titan
+            Leitura <span className="gradient-brand-text">estrutural</span> do jogo
           </h2>
           {lotteryName && (
             <p className="text-[10px] text-muted-foreground font-medium max-w-md">
-              Processamento de convergência estatística para a {lotteryName}.
+              Critérios estruturais e do histórico para a {lotteryName}. Não prevê sorteio.
             </p>
           )}
         </div>
@@ -55,12 +55,12 @@ export const AIAnalystBriefing = ({ game: _game, score, confidence, strategy, re
         <div className="grid grid-cols-2 gap-3">
           <div className="p-4 rounded-2xl bg-black/40 border border-white/5 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Confiança</span>
+              <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Score de aderência</span>
               <Cpu className="w-3.5 h-3.5 text-primary" />
             </div>
             <div className="space-y-1">
-              <p className="text-2xl font-black italic tabular-nums text-primary leading-none">{finalScore}%</p>
-              <Progress value={finalScore} className="h-1 bg-primary/20" />
+              <p className="text-2xl font-black italic tabular-nums text-primary leading-none">{finalScore != null ? `${finalScore}/100` : "—"}</p>
+              <Progress value={finalScore ?? 0} className="h-1 bg-primary/20" />
             </div>
           </div>
 
@@ -72,7 +72,7 @@ export const AIAnalystBriefing = ({ game: _game, score, confidence, strategy, re
             <p className="text-sm font-black italic text-foreground leading-tight truncate">{displayStrategy}</p>
             <div className="flex items-center gap-1 mt-1">
               <ShieldCheck className="w-3 h-3 text-emerald-400" />
-              <span className="text-[8px] font-bold text-emerald-400 uppercase">Verificado</span>
+              <span className="text-[8px] font-bold text-emerald-400 uppercase">Critério de montagem</span>
             </div>
           </div>
         </div>
@@ -81,7 +81,7 @@ export const AIAnalystBriefing = ({ game: _game, score, confidence, strategy, re
         <div className="space-y-3">
           <h3 className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground opacity-60 flex items-center gap-2">
             <BarChart3 className="w-3.5 h-3.5" />
-            Insights de Probabilidade
+            Observações estruturais
           </h3>
           
           <div className="grid gap-2">
@@ -110,9 +110,9 @@ export const AIAnalystBriefing = ({ game: _game, score, confidence, strategy, re
               <Info className="w-4 h-4 text-primary" />
             </div>
             <div className="space-y-1">
-              <h4 className="text-[10px] font-black uppercase tracking-wider text-primary">Core Insight</h4>
+              <h4 className="text-[10px] font-black uppercase tracking-wider text-primary">Como ler</h4>
               <p className="text-[10px] text-muted-foreground leading-relaxed italic line-clamp-2">
-                Análises baseadas em dados históricos, estatística, probabilidade e inteligência artificial. Sem garantia de ganhos.
+                Heurística sobre o histórico e a estrutura do jogo. Score não é probabilidade de prêmio e não há garantia de ganho.
               </p>
             </div>
           </div>

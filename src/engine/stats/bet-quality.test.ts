@@ -34,6 +34,6 @@ describe("evaluateBetQuality (Fase 2)", () => {
       [], lotoConfig, []
     );
     expect(r.dimensions.find(d => d.name === "Moldura/Centro")).toBeDefined();
-    expect(r.dimensionBreakdown!["Filtros Profissionais"]).toBeGreaterThanOrEqual(0);
+    expect(r.dimensionBreakdown!["Filtros Estruturais"]).toBeGreaterThanOrEqual(0);
   });
 });

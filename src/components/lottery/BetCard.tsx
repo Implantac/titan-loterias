@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { AIAnalystBriefing } from "./AIAnalystBriefing";
 import { DrawTestDialog } from "./DrawTestDialog";
+import { ScoreBreakdown } from "./ScoreBreakdown";
+import type { BetQualityReport } from "@/engine/stats/bet-quality";
 
 interface BetCardProps {
   numbers: number[];
@@ -18,6 +20,7 @@ interface BetCardProps {
   hotNumbers?: number[];
   coldNumbers?: number[];
   reasons?: string[];
+  quality?: BetQualityReport | null;
 }
 
 const GRADE_COLORS: Record<string, string> = {
@@ -41,6 +44,7 @@ export function BetCard({
   hotNumbers = [],
   coldNumbers = [],
   reasons = [],
+  quality,
 }: BetCardProps) {
   const [copied, setCopied] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -96,7 +100,7 @@ export function BetCard({
               {score}
             </span>
             <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
-              Score
+              Score/100 · aderência
             </span>
           </div>
         </div>
@@ -148,10 +152,12 @@ export function BetCard({
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <AIAnalystBriefing
-              confidence={score}
-              reasons={reasons.length > 0 ? reasons : insights}
-            />
+            <div className="space-y-2">
+              <ScoreBreakdown total={score} report={quality ?? null} />
+              {(reasons.length > 0 || insights.length > 0) && (
+                <AIAnalystBriefing score={score} reasons={reasons.length > 0 ? reasons : insights} />
+              )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

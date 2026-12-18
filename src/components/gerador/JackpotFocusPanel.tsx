@@ -20,6 +20,8 @@ import { useEnginePerformance } from "@/hooks/useEnginePerformance";
 import { pickBestMatrix } from "@/engine/closing/autoMatrix";
 import { computeLotofacilSignals } from "@/ai/lotofacil/signals";
 import { JackpotConfidencePanel } from "@/components/gerador/JackpotConfidencePanel";
+import { ScoreBreakdown } from "@/components/lottery/ScoreBreakdown";
+import type { BetQualityReport } from "@/engine/stats/bet-quality";
 
 
 interface Props {
@@ -43,6 +45,7 @@ interface Row {
   numbers: number[];
   score: number;
   grade: string;
+  quality: BetQualityReport;
   strengths: string[];
   signals?: { label: string; ok: boolean; hint: string }[];
 }
@@ -205,7 +208,7 @@ export function JackpotFocusPanel({ stats, draws, config, selectedLottery }: Pro
           const signals = selectedLottery === "lotofacil"
             ? computeLotofacilSignals(g, draws)
             : computeDecadeSignals(g, draws, config);
-          scored.push({ numbers: g, score: q.overall, grade: q.grade, strengths: q.strengths ?? [], signals });
+          scored.push({ numbers: g, score: q.overall, grade: q.grade, quality: q, strengths: q.strengths ?? [], signals });
         }
         scored.sort((a, b) => b.score - a.score);
         const top = scored.slice(0, topN);
@@ -444,8 +447,8 @@ export function JackpotFocusPanel({ stats, draws, config, selectedLottery }: Pro
                     ))}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <Badge variant="outline" className="font-mono tabular-nums">
-                      {r.score}/100 · {r.grade}
+                    <Badge variant="outline" className="font-mono tabular-nums" title="Aderência aos critérios estruturais; não é probabilidade">
+                      score {r.score}/100
                     </Badge>
                     <QuickBacktestDialog
                       numbers={r.numbers}
@@ -469,6 +472,7 @@ export function JackpotFocusPanel({ stats, draws, config, selectedLottery }: Pro
                     </Button>
                   </div>
                 </div>
+                <ScoreBreakdown total={r.score} report={r.quality} />
                 {r.signals && r.signals.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-1 border-t border-border/40">
                     {r.signals.map((s, si) => (

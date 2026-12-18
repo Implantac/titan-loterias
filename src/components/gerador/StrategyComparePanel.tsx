@@ -10,6 +10,8 @@ import { evaluateBetQuality } from "@/engine/stats/bet-quality";
 import type { NumberStats } from "@/engine/stats/statistics";
 import type { DrawResult, LotteryConfig } from "@/data/lotteries";
 import { useSavedBets } from "@/hooks/useSavedBets";
+import { ScoreBreakdown } from "@/components/lottery/ScoreBreakdown";
+import type { BetQualityReport } from "@/engine/stats/bet-quality";
 
 interface Props {
   stats: NumberStats[];
@@ -25,6 +27,7 @@ interface Row {
   numbers: number[];
   score: number;
   grade: string;
+  quality: BetQualityReport;
 }
 
 export function StrategyComparePanel({ stats, draws, config, selectedLottery, strategies }: Props) {
@@ -57,7 +60,7 @@ export function StrategyComparePanel({ stats, draws, config, selectedLottery, st
           if (!r.games?.length) continue;
           const bet = r.games[0];
           const q = evaluateBetQuality(bet, stats, config, draws);
-          out.push({ id: s.id, name: s.name, numbers: bet, score: q.overall, grade: q.grade });
+          out.push({ id: s.id, name: s.name, numbers: bet, score: q.overall, grade: q.grade, quality: q });
         }
         out.sort((a, b) => b.score - a.score);
         setRows(out);
@@ -104,7 +107,7 @@ export function StrategyComparePanel({ stats, draws, config, selectedLottery, st
             </div>
             <div>
               <h3 className="text-base font-semibold tracking-tight">Comparador de Estratégias</h3>
-              <p className="text-xs text-muted-foreground">Gera 1 jogo por estratégia e ranqueia pelo Titan Score.</p>
+              <p className="text-xs text-muted-foreground">Gera 1 jogo por critério e ordena pela aderência estrutural (score). Score maior não significa maior chance de prêmio.</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -131,7 +134,7 @@ export function StrategyComparePanel({ stats, draws, config, selectedLottery, st
               return (
                 <div
                   key={r.id}
-                  className={`rounded-lg border p-3 flex flex-col md:flex-row md:items-center gap-3 ${
+                  className={`rounded-lg border p-3 flex flex-col gap-3 ${
                     isBest ? "border-primary/50 bg-primary/[0.04]" : "border-border/60 bg-card"
                   }`}
                 >
@@ -151,8 +154,8 @@ export function StrategyComparePanel({ stats, draws, config, selectedLottery, st
                     ))}
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
-                    <Badge variant="outline" className="font-mono tabular-nums">
-                      {r.score}/100 · {r.grade}
+                    <Badge variant="outline" className="font-mono tabular-nums" title="Aderência aos critérios estruturais; não é probabilidade">
+                      score {r.score}/100
                     </Badge>
                     {!isBest && (
                       <Badge variant="secondary" className="font-mono tabular-nums text-[10px]" title="Sobreposição com o vencedor">
@@ -170,6 +173,7 @@ export function StrategyComparePanel({ stats, draws, config, selectedLottery, st
                       <Save className="w-4 h-4" />
                     </Button>
                   </div>
+                  <ScoreBreakdown total={r.score} report={r.quality} className="w-full" />
                 </div>
               );
             })}

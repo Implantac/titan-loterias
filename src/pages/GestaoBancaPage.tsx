@@ -27,7 +27,7 @@ function brl(v: number) {
 
 const riskCopy: Record<RiskProfile, string> = {
   conservador: "Menor volume e teto de gasto mais apertado. Nenhuma modalidade é previsível.",
-  moderado: "Volume intermediário com teto mensal definido. Loteria tem valor esperado negativo: trate como gasto de lazer, não como operação."
+  moderado: "Volume intermediário com teto mensal definido. Loteria tem valor esperado negativo: trate como gasto de lazer, não como operação.",
   agressivo: "Maior volume e perda esperada maior. Exige teto rígido e revisão frequente do gasto."
 };
 
