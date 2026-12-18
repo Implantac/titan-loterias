@@ -118,7 +118,7 @@ export class NativeAIOrchestrator {
       stats,
       draws,
       rng: createXorshift32(deriveSeed(hashStringToSeed(`${lotteryId}::generate::${intent.quantity}::${intent.rawInput}`), freshSeed())),
-      userProfile,
+      userProfile: userProfile as never,
     });
 
     const suggestions = [
@@ -198,7 +198,7 @@ export class NativeAIOrchestrator {
       lotteryId, count: Math.min(intent.quantity, 20),
       riskProfile: intent.riskProfile, filters: intent.filters, stats, draws,
       rng: createXorshift32(deriveSeed(hashStringToSeed(`${lotteryId}::simulate::${intent.quantity}::${intent.rawInput}`), freshSeed())),
-      userProfile,
+      userProfile: userProfile as never,
     });
 
     const iterations = Math.min(AI_CONFIG.maxSimulations, Math.max(1000, intent.quantity * 1000));
