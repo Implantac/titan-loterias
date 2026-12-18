@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { generateNativeBets } from "@/engine/ai/native-analysis";
 import { AIAnalystBriefing } from "@/components/lottery/AIAnalystBriefing";
+import { ScoreBreakdown } from "@/components/lottery/ScoreBreakdown";
 
 interface Props {
   config: LotteryConfig;
@@ -44,7 +45,7 @@ export function AIPredictionPanel({ config, stats, draws, onSaveBet }: Props) {
       toast.success(`${result.bets.length} apostas geradas! Qualidade: ${result.quality.grade}`);
     } catch (e: any) {
       console.error("Native prediction error:", e);
-      toast.error(e?.message || "Erro ao gerar predições");
+      toast.error(e?.message || "Erro ao gerar jogos");
     } finally {
       setLoading(false);
     }
@@ -58,7 +59,7 @@ export function AIPredictionPanel({ config, stats, draws, onSaveBet }: Props) {
   };
 
   const handleSave = (bet: number[], index: number) => {
-    onSaveBet?.(bet, "IA Nativa v2.0");
+    onSaveBet?.(bet, "Heurística estatística");
     setSaved(prev => new Set([...prev, index]));
   };
 
@@ -81,11 +82,11 @@ export function AIPredictionPanel({ config, stats, draws, onSaveBet }: Props) {
             </div>
             <div>
               <h3 className="text-sm font-black text-foreground uppercase tracking-widest italic flex items-center gap-2">
-                IA Nativa v5.3
+                Heurística estatística
                 <Badge variant="outline" className="text-[9px] font-black uppercase tracking-widest border-primary/40 text-primary bg-primary/5">Heurística</Badge>
               </h3>
               <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-widest opacity-60">
-                Frequência + Markov + Entropia • Sem Créditos
+                Frequência + transições históricas + entropia descritiva
               </p>
             </div>
           </div>
@@ -97,7 +98,7 @@ export function AIPredictionPanel({ config, stats, draws, onSaveBet }: Props) {
                   quality.grade === "A" ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40" :
                   "bg-blue-500/20 text-blue-400 border-blue-500/40"
                 }`}>
-                  {quality.grade} Quality Node • {quality.avgScore}pts
+                  Aderência média {quality.avgScore}/100 (não é probabilidade)
                 </span>
               </div>
             )}
@@ -169,7 +170,7 @@ export function AIPredictionPanel({ config, stats, draws, onSaveBet }: Props) {
               <Brain className="w-5 h-5 text-primary absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
             </div>
             <p className="text-xs text-muted-foreground animate-pulse">
-              A IA está analisando padrões de 100 sorteios...
+              Calculando critérios sobre o histórico de sorteios...
             </p>
           </div>
         )}
@@ -194,7 +195,7 @@ export function AIPredictionPanel({ config, stats, draws, onSaveBet }: Props) {
                       quality.scores[i] >= 80 ? "bg-green-500/20 text-green-400" :
                       quality.scores[i] >= 70 ? "bg-blue-500/20 text-blue-400" :
                       "bg-muted text-muted-foreground"
-                    }`}>{quality.scores[i]}pts</span>
+                    }`}>score {quality.scores[i]}/100</span>
                   )}
 
                   <div className="flex flex-wrap gap-1.5 flex-1">
@@ -260,10 +261,15 @@ export function AIPredictionPanel({ config, stats, draws, onSaveBet }: Props) {
                       exit={{ height: 0, opacity: 0 }}
                       className="ml-8 mt-2 overflow-hidden"
                     >
-                      <AIAnalystBriefing 
-                        confidence={quality?.scores?.[i] || 85} 
-                        reasons={quality?.details?.[i] || ["Análise de tendência positiva", "Distribuição estatística validada"]} 
-                      />
+                      <div className="space-y-2">
+                        {quality?.scores?.[i] !== undefined && (
+                          <ScoreBreakdown total={quality.scores[i]} />
+                        )}
+                        <AIAnalystBriefing
+                          score={quality?.scores?.[i]}
+                          reasons={quality?.details?.[i] ?? []}
+                        />
+                      </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -276,7 +282,7 @@ export function AIPredictionPanel({ config, stats, draws, onSaveBet }: Props) {
         {!loading && bets.length === 0 && (
           <div className="text-center py-8 text-muted-foreground text-sm border border-dashed border-primary/20 rounded-lg">
             <Brain className="w-6 h-6 mx-auto mb-2 text-primary/40" />
-            Clique em "Gerar com IA" para obter palpites inteligentes
+            Clique em "Executar Análise Estatística" para gerar jogos planejados por heurística
           </div>
         )}
       </div>

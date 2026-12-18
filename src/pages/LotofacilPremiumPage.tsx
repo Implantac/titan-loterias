@@ -55,7 +55,6 @@ const IntelligentGeneratorPanel = lazy(() => import("@/components/lottery/genera
 const EvolutiveGeneratorPanel = lazy(() => import("@/components/lottery/generators/EvolutiveGeneratorPanel").then(m => ({ default: m.EvolutiveGeneratorPanel })));
 const AIPredictionPanel = lazy(() => import("@/components/AIPredictionPanel").then(m => ({ default: m.AIPredictionPanel })));
 const ProfessionalGeneratorPanel = lazy(() => import("@/components/lottery/generators/ProfessionalGeneratorPanel").then(m => ({ default: m.ProfessionalGeneratorPanel })));
-import { NeuralHealthGauge } from "@/components/lottery/analysis/NeuralHealthGauge";
 
 const LazyFallback = () => (
   <div className="flex items-center justify-center py-12 text-muted-foreground bg-secondary/5 rounded-2xl border border-dashed border-border/40">
@@ -214,14 +213,14 @@ export default function LotofacilPremiumPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 pt-4">
         <div className="space-y-4">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20 text-[10px] font-black text-primary uppercase tracking-[0.2em] italic">Intelligence Suite v2.0 Elite</span>
+            <span className="px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20 text-[10px] font-black text-primary uppercase tracking-[0.2em] italic">Heurísticas estatísticas</span>
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
           </div>
           <h1 className="text-4xl md:text-6xl font-black text-foreground tracking-tighter italic uppercase leading-tight">
-            Lotofácil <span className="gradient-brand-text not-italic">Premium Hub</span>
+            Lotofácil <span className="gradient-brand-text not-italic">— análise do histórico</span>
           </h1>
           <p className="text-sm text-muted-foreground font-medium max-w-2xl leading-relaxed">
-            Seu ambiente profissional de alta performance para análise de dados e predição. Sincronizado com os últimos sorteios e processado pela inteligência USE AI.
+            Leitura descritiva do histórico, fechamentos condicionais e conferência. Nada aqui prevê sorteio ou aumenta a probabilidade de prêmio.
           </p>
         </div>
 
@@ -268,7 +267,7 @@ export default function LotofacilPremiumPage() {
         <TabsContent value="overview" className="space-y-8 mt-0 outline-none">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { title: "Score Elite", value: topElite.length, icon: Crown, color: "text-amber-400" },
+              { title: "Dezenas com aderência ≥85", value: topElite.length, icon: Crown, color: "text-amber-400" },
               { title: "Ciclo Atual", value: `#${cycle?.currentCycle || 0}`, icon: Clock, color: "text-primary" },
               { title: "Ciclo Completado", value: `${(((25 - (cycle?.missingNumbers.length || 0)) / 25) * 100).toFixed(0)}%`, icon: Target, color: "text-emerald-400" },
               { title: "Dezenas Faltantes", value: `${cycle?.missingNumbers.length ?? 0}/25`, icon: Zap, color: "text-rose-500" },
@@ -332,7 +331,7 @@ export default function LotofacilPremiumPage() {
                 <div className="flex items-center justify-between px-1">
                   <h2 className="text-[11px] font-black uppercase tracking-[0.3em] text-muted-foreground opacity-60 flex items-center gap-2">
                     <Zap className="w-4 h-4 text-amber-500" />
-                    Dezenas de Elite
+                    Dezenas com maior aderência aos critérios do histórico
                   </h2>
                   <Button variant="ghost" size="sm" onClick={() => setActiveTab("matrix")} className="text-[9px] font-black text-primary uppercase tracking-widest hover:bg-primary/5">
                     Ver Matriz Completa <ChevronRight className="w-3 h-3 ml-1" />
@@ -361,23 +360,14 @@ export default function LotofacilPremiumPage() {
                    <div className="flex items-center gap-2 px-1">
                     <h2 className="text-[11px] font-black uppercase tracking-[0.3em] text-muted-foreground opacity-60 flex items-center gap-2">
                       <Activity className="w-4 h-4" />
-                      Métricas de Saúde
+                      Como ler
                     </h2>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <NeuralHealthGauge 
-                      value={88.4} 
-                      label="Convergência" 
-                      sublabel="Sincronia Global" 
-                      color="hsl(var(--primary))" 
-                    />
-                    <NeuralHealthGauge 
-                      value={92.1} 
-                      label="Estabilidade" 
-                      sublabel="Tendência recente" 
-                      color="hsl(var(--accent))" 
-                    />
-                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed rounded-xl border border-border/40 bg-background/40 p-4">
+                      Sem percentual de convergência ou estabilidade: cada sorteio é independente e
+                      todas as dezenas têm a mesma probabilidade. Use a página para custo, cobertura
+                      condicional e conferência.
+                    </p>
                 </div>
               </div>
             </div>
@@ -496,10 +486,10 @@ export default function LotofacilPremiumPage() {
               <div className="flex items-center justify-between">
                 <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
                   <LayoutGrid className="w-5 h-5 text-primary" />
-                  Matriz de Alta Performance
+                  Matriz de dezenas (aderência ao histórico)
                 </CardTitle>
                 <div className="flex gap-2">
-                  <Badge className="bg-primary/20 text-primary border-primary/30">SCORE V9.0</Badge>
+                  <Badge className="bg-primary/20 text-primary border-primary/30">SCORE = ADERÊNCIA, NÃO PROBABILIDADE</Badge>
                   <Badge className="bg-accent/20 text-accent border-accent/30">PADRÕES MULTIDIMENSIONAIS</Badge>
                 </div>
               </div>
