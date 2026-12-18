@@ -18,6 +18,11 @@ const report: BetQualityReport = {
   warnings: ["Soma fora da faixa usual"],
   strengths: [],
   professional: { passRate: 0.8, averageScore: 0.8, isProfessional: true, reasons: [], warnings: [] },
+  scoreBreakdown: [
+    { name: "Equilíbrio Par/Ímpar", points: 50 },
+    { name: "Cobertura de Faixa", points: 30 },
+    { name: "Bônus/penalidade dos filtros estruturais", points: 2 },
+  ],
 };
 
 describe("ScoreBreakdown", () => {
@@ -36,10 +41,10 @@ describe("ScoreBreakdown", () => {
     // Componente que a engine retornou fora das dimensões não pode sumir.
     expect(screen.getByText(/Componente Novo da Engine/)).toBeTruthy();
     expect(screen.getByText(/Filtros estruturais aprovados: 80%/)).toBeTruthy();
-    // Média simples (80) + diferença (+2) fecha no total exibido.
-    expect(screen.getByText("80.0")).toBeTruthy();
-    expect(screen.getByText("+2.0")).toBeTruthy();
-    expect(screen.getByText(/Total \(média \+ diferença\)/)).toBeTruthy();
+    // Pontos da engine somam o total: 50 + 30 + 2 = 82.
+    expect(screen.getByText(/\+50\.0 pts/)).toBeTruthy();
+    expect(screen.getByText(/Bônus\/penalidade dos filtros estruturais/)).toBeTruthy();
+    expect(screen.getByText(/Total \(soma dos pontos acima\)/)).toBeTruthy();
     expect(screen.queryByText(/Excelente|Alta Convergência/)).toBeNull();
   });
 

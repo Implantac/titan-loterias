@@ -117,6 +117,12 @@ function ReportBreakdown({
     .filter(([name]) => !known.has(name))
     .map(([name, score]) => ({ name, score }));
 
+  // Se a engine retornar componentes em pontos, eles são a conta oficial:
+  // exibidos ao lado de cada dimensão e somados até o total.
+  const pointsByName = new Map((report.scoreBreakdown ?? []).map((c) => [c.name, c.points]));
+  const pointExtras = (report.scoreBreakdown ?? []).filter((c) => !known.has(c.name));
+  const hasPoints = (report.scoreBreakdown?.length ?? 0) > 0;
+
   const mean = dimensions.length
     ? dimensions.reduce((acc, d) => acc + d.score, 0) / dimensions.length
     : 0;
@@ -134,7 +140,10 @@ function ReportBreakdown({
               {d.name}
               {d.detail ? <span className="opacity-70"> · {d.detail}</span> : null}
             </span>
-            <span className="font-mono tabular-nums text-foreground">{Math.round(d.score)}/100</span>
+            <span className="font-mono tabular-nums text-foreground">
+              {Math.round(d.score)}/100
+              {pointsByName.has(d.name) ? ` · ${fmt(pointsByName.get(d.name)!)} pts` : ""}
+            </span>
           </div>
           <div className="h-1 rounded-full bg-muted overflow-hidden">
             <div
@@ -156,25 +165,48 @@ function ReportBreakdown({
           <span className="font-mono tabular-nums text-foreground">{fmt(c.points)} pts</span>
         </div>
       ))}
+      {pointExtras.map((c) => (
+        <div key={c.name} className="flex justify-between gap-3 text-[11px] text-muted-foreground">
+          <span>{c.name}</span>
+          <span className="font-mono tabular-nums text-foreground">{fmt(c.points)} pts</span>
+        </div>
+      ))}
       {report.professional && (
         <p className="text-[11px] text-muted-foreground">
           Filtros estruturais aprovados: {Math.round(report.professional.passRate * 100)}% das verificações.
         </p>
       )}
-      <div className="border-t border-border/40 pt-1 space-y-1">
-        <div className="flex justify-between gap-3 text-[11px] text-muted-foreground">
-          <span>Média simples das dimensões acima</span>
-          <span className="font-mono tabular-nums text-foreground">{mean.toFixed(1)}</span>
+      {hasPoints ? (
+        <div className="border-t border-border/40 pt-1 space-y-1">
+          {Math.abs(reconcileScore(total, report.scoreBreakdown ?? []).residual) >= 0.05 && (
+            <div className="flex justify-between gap-3 text-[11px] text-amber-500">
+              <span>Ajuste não detalhado pela engine (arredondamento/limite)</span>
+              <span className="font-mono tabular-nums">
+                {fmt(reconcileScore(total, report.scoreBreakdown ?? []).residual)}
+              </span>
+            </div>
+          )}
+          <div className="flex justify-between gap-3 text-[11px] font-semibold">
+            <span>Total (soma dos pontos acima)</span>
+            <span className="font-mono tabular-nums">{total}/100</span>
+          </div>
         </div>
-        <div className="flex justify-between gap-3 text-[11px] text-muted-foreground">
-          <span>Ponderação por modalidade + bônus/penalidade dos filtros + arredondamento</span>
-          <span className="font-mono tabular-nums text-foreground">{fmt(diff)}</span>
+      ) : (
+        <div className="border-t border-border/40 pt-1 space-y-1">
+          <div className="flex justify-between gap-3 text-[11px] text-muted-foreground">
+            <span>Média simples das dimensões acima</span>
+            <span className="font-mono tabular-nums text-foreground">{mean.toFixed(1)}</span>
+          </div>
+          <div className="flex justify-between gap-3 text-[11px] text-muted-foreground">
+            <span>Ponderação por modalidade + bônus/penalidade dos filtros + arredondamento</span>
+            <span className="font-mono tabular-nums text-foreground">{fmt(diff)}</span>
+          </div>
+          <div className="flex justify-between gap-3 text-[11px] font-semibold">
+            <span>Total (média + diferença)</span>
+            <span className="font-mono tabular-nums">{total}/100</span>
+          </div>
         </div>
-        <div className="flex justify-between gap-3 text-[11px] font-semibold">
-          <span>Total (média + diferença)</span>
-          <span className="font-mono tabular-nums">{total}/100</span>
-        </div>
-      </div>
+      )}
       {(report.warnings?.length ?? 0) > 0 && (
         <ul className="text-[11px] text-amber-500 list-disc pl-4">
           {report.warnings.map((w) => (

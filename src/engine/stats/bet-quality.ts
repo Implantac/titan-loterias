@@ -120,7 +120,7 @@ export function evaluateBetQuality(
     name: d.name,
     points: totalWeight > 0 ? weightedScores[i] / totalWeight : 0,
   }));
-  scoreBreakdown.push({ name: "Bônus filtros profissionais", points: professionalBonus });
+  scoreBreakdown.push({ name: "Bônus/penalidade dos filtros estruturais", points: professionalBonus });
   const residual = overall - scoreBreakdown.reduce((a, c) => a + c.points, 0);
   scoreBreakdown[scoreBreakdown.length - 1].points += residual;
 
