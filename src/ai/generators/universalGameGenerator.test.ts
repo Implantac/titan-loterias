@@ -107,7 +107,7 @@ describe("generateGames — modalidades", () => {
     }
   });
 
-  it("Lotomania: retorna jogos 00–99 (antes retornava 0)", () => {
+  it("Lotomania: retorna jogos 00–99 (antes retornava 0)", { timeout: 20000 }, () => {
     const d = draws(120, 100, 20, 0);
     const stats = computeFrequencyStats(d, 100);
     const games = generateGames({

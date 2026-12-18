@@ -132,7 +132,11 @@ export function generateGames(config: GeneratorConfig): ScoredGame[] {
   );
 
   // Generate candidates (10x requested count for filtering)
-  const candidateCount = Math.max(config.count * 20, 500);
+  // Apostas grandes (Lotomania: 50 dezenas) custam muito por candidato:
+  // teto menor mantém a geração responsiva sem mudar as regras.
+  const candidateCount = rules.pick > 15
+    ? Math.max(config.count * 20, 100)
+    : Math.max(config.count * 20, 500);
 
   const candidates: number[][] = [];
 
@@ -226,6 +230,8 @@ export function generateGames(config: GeneratorConfig): ScoredGame[] {
     }
     scored = [...byKey.values()];
   }
+  scored.sort((a, b) => b.totalScore - a.totalScore);
+  scored = scored.slice(0, Math.max(config.count * 10, 50));
 
   // Bônus nomeados sobre os números finais. Cada um entra no breakdown com
   // o delta realmente aplicado (applyScoreBonus) — nada de +27..43 pts
