@@ -18,7 +18,7 @@ export const PRODUCT_TO_PLAN: Record<string, Plan> = {
 };
 
 export const LIFETIME_PRICE_ID =
-  Deno.env.get("STRIPE_PRICE_LIFETIME") ?? "price_1TFflFCzGT9FnNQpKT7INteS";
+  Deno.env.get("STRIPE_PRICE_LIFETIME") ?? "price_1UnLOoCzGT9FnNQpRy9ODPNq";
 
 export const PLAN_PRICES: Record<string, { price_id: string; mode: "subscription" | "payment" }> = {
   premium: {
@@ -26,7 +26,7 @@ export const PLAN_PRICES: Record<string, { price_id: string; mode: "subscription
     mode: "subscription",
   },
   premium_annual: {
-    price_id: Deno.env.get("STRIPE_PRICE_PREMIUM_ANNUAL") ?? "price_1TFl8yCzGT9FnNQpAJCMX3vY",
+    price_id: Deno.env.get("STRIPE_PRICE_PREMIUM_ANNUAL") ?? "price_1UmxWECzGT9FnNQpRG2cOsSQ",
     mode: "subscription",
   },
   professional: {
@@ -34,7 +34,7 @@ export const PLAN_PRICES: Record<string, { price_id: string; mode: "subscription
     mode: "subscription",
   },
   professional_annual: {
-    price_id: Deno.env.get("STRIPE_PRICE_PROFESSIONAL_ANNUAL") ?? "price_1TFlIkCzGT9FnNQpi4eSk938",
+    price_id: Deno.env.get("STRIPE_PRICE_PROFESSIONAL_ANNUAL") ?? "price_1UmxWECzGT9FnNQpRG2cOsSQ",
     mode: "subscription",
   },
   lifetime: { price_id: LIFETIME_PRICE_ID, mode: "payment" },
