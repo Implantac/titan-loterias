@@ -63,6 +63,12 @@ export function binomial(n: number, k: number): number {
   return Math.round(num);
 }
 
+function popcount32(x: number): number {
+  x = x - ((x >>> 1) & 0x55555555);
+  x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
+  return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
+}
+
 export interface WheelValidationResult {
   /** Menor acerto observado; somente é garantia quando exhaustive=true. */
   guaranteedHits: number;
@@ -113,15 +119,28 @@ export function validateWheelCoverage(
   let guaranteed = Infinity;
   let meetsGoal = 0;
   const distribution: Record<number, number> = {};
-  const gameSets = games.map(g => new Set(g));
+  // Máscaras de 32 bits quando a base cabe: torna a prova exaustiva de
+  // matrizes como 21x50 (54.264 cenários × 50 jogos) barata o bastante
+  // para rodar na UI, em vez de cair para amostragem.
+  const useMasks = baseSize <= 30;
+  const gameMasks = useMasks ? games.map(g => g.reduce((m, i) => m | (1 << i), 0)) : [];
+  const gameSets = useMasks ? [] : games.map(g => new Set(g));
 
   for (const drawn of scenarios) {
-    const drawnSet = new Set(drawn);
     let bestHitsInAnyGame = 0;
-    for (const gs of gameSets) {
-      let h = 0;
-      for (const n of drawnSet) if (gs.has(n)) h++;
-      if (h > bestHitsInAnyGame) bestHitsInAnyGame = h;
+    if (useMasks) {
+      const drawnMask = drawn.reduce((m, i) => m | (1 << i), 0);
+      for (const gm of gameMasks) {
+        const h = popcount32(drawnMask & gm);
+        if (h > bestHitsInAnyGame) bestHitsInAnyGame = h;
+      }
+    } else {
+      const drawnSet = new Set(drawn);
+      for (const gs of gameSets) {
+        let h = 0;
+        for (const n of drawnSet) if (gs.has(n)) h++;
+        if (h > bestHitsInAnyGame) bestHitsInAnyGame = h;
+      }
     }
     if (bestHitsInAnyGame < guaranteed) guaranteed = bestHitsInAnyGame;
     if (bestHitsInAnyGame >= goal) meetsGoal++;

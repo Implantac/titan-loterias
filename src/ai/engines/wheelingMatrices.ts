@@ -1,11 +1,18 @@
 /**
- * Pre-computed Wheeling Matrices — Optimized closure systems
+ * Matrizes de fechamento (wheeling) pré-computadas e FIXAS.
  *
- * Includes the specialized LOTOFÁCIL "PLAN" series + matrizes matemáticas
- * reais (garantia demonstrada) para Mega, Quina e Lotofácil.
+ * Regra de honestidade: `guarantee` é o pior caso REAL provado por teste
+ * exaustivo sobre todos os cenários em que os `pick` sorteados caem dentro
+ * da base (ver wheelingMatrices.test.ts) — nunca uma meta aspiracional.
+ * A garantia é sempre condicional a essa hipótese; fora dela, nada é
+ * garantido, e nenhuma matriz aumenta a probabilidade de sorteio.
+ * Nenhuma matriz é gerada com Math.random: os jogos são os mesmos a cada
+ * carga. Matrizes legadas inutilizáveis têm guarantee 0 (sem garantia
+ * provada) e são bloqueadas por isUsableWheelingMatrix/applyWheelingMatrix.
  */
 
 import {
+  binomial,
   megaSena8_28,
   megaSena7_7,
   quina6_6,
@@ -14,70 +21,35 @@ import {
   validateWheelCoverage,
 } from "@/engine/wheeling/coverageValidator";
 
-// Helper: Shuffle array
-function shuffle<T>(array: T[]): T[] {
-  const a = [...array];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-// Helper: Sample combinations for large sets
-function sampleCombos(arr: number[], k: number, count: number): number[][] {
-  const result: number[][] = [];
-  const seen = new Set<string>();
-  for (let i = 0; i < count * 3 && result.length < count; i++) {
-    const pool = [...arr];
-    const combo: number[] = [];
-    for (let j = 0; j < k; j++) {
-      const idx = Math.floor(Math.random() * pool.length);
-      combo.push(pool[idx]);
-      pool.splice(idx, 1);
-    }
-    combo.sort((a, b) => a - b);
-    const key = combo.join(",");
-    if (!seen.has(key)) { seen.add(key); result.push(combo); }
-  }
-  return result;
-}
-
 // ═══════════════════════════════════════════
 // LOTOFÁCIL: 21 → 50 jogos → PLAN 21X50
 // ═══════════════════════════════════════════
+/**
+ * Matriz fixa (não gerada em runtime): cada linha lista os 6 índices da
+ * base de 21 que o jogo OMITE. Construída offline por cobertura gulosa
+ * determinística e provada exaustivamente em teste: se as 15 sorteadas
+ * caírem na base, o melhor jogo tem no mínimo 12 acertos (pior caso exato;
+ * 13+ em 89,95% desses cenários condicionais, sem garantia de 13).
+ */
+const LOTOFACIL_21_50_EXCLUSIONS: number[][] = [
+  [1,3,4,5,17,19], [9,10,12,14,15,20], [0,2,6,8,11,16], [7,11,13,17,18,20], [5,6,7,12,13,18],
+  [1,2,3,8,10,15], [0,4,9,14,18,19], [4,7,13,15,16,19], [3,6,9,14,16,17], [0,1,2,5,12,20],
+  [4,5,8,9,10,11], [1,7,8,10,12,19], [2,3,6,13,14,20], [0,11,12,14,15,17], [3,4,5,10,16,18],
+  [1,2,4,6,9,17], [1,15,16,18,19,20], [0,3,9,10,11,13], [5,7,8,14,16,17], [0,3,6,7,12,19],
+  [1,10,12,14,16,20], [2,7,9,11,15,18], [2,8,12,13,17,19], [0,3,4,8,15,20], [5,6,9,11,19,20],
+  [6,10,15,17,18,19], [1,8,9,13,16,18], [1,2,4,11,13,14], [0,5,6,13,14,15], [2,4,7,10,16,20],
+  [4,6,8,11,12,18], [1,3,7,11,14,18], [2,5,9,12,16,19], [0,2,10,17,18,20], [0,1,5,7,9,15],
+  [3,7,8,9,12,20], [3,11,12,13,16,17], [0,8,10,13,14,19], [1,5,6,10,11,17], [2,3,5,14,15,18],
+  [0,4,7,10,12,17], [1,6,8,13,15,20], [3,5,8,11,19,20], [4,5,6,12,15,16], [2,6,7,9,10,14],
+  [4,7,11,14,19,20], [0,5,9,16,17,20], [0,1,6,16,18,19], [3,9,13,15,17,19], [4,5,10,13,18,20],
+];
+
 function generateLotofacil21_50(): number[][] {
   const all21 = Array.from({ length: 21 }, (_, i) => i);
-  const games: number[][] = [];
-  const sampleCount = 2000;
-  const sampleDraws = sampleCombos(all21, 15, sampleCount);
-  const uncovered = new Set(sampleDraws.map((_, i) => i));
-
-  while (games.length < 50) {
-    let bestGameIndices: number[] = [];
-    let bestCoverCount = -1;
-    for (let i = 0; i < 200; i++) {
-      const candidateIndices = shuffle([...all21]).slice(0, 15);
-      const candSet = new Set(candidateIndices);
-      let covers = 0;
-      for (const dIdx of uncovered) {
-        const hits = sampleDraws[dIdx].filter(n => candSet.has(n)).length;
-        if (hits >= 12) covers++;
-      }
-      if (covers > bestCoverCount) {
-        bestCoverCount = covers;
-        bestGameIndices = candidateIndices;
-      }
-    }
-    games.push(bestGameIndices.sort((a, b) => a - b));
-    const selSet = new Set(bestGameIndices);
-    for (const dIdx of [...uncovered]) {
-      const hits = sampleDraws[dIdx].filter(n => selSet.has(n)).length;
-      if (hits >= 12) uncovered.delete(dIdx);
-    }
-    if (uncovered.size === 0) sampleDraws.forEach((_, i) => uncovered.add(i));
-  }
-  return games;
+  return LOTOFACIL_21_50_EXCLUSIONS.map(excl => {
+    const exSet = new Set(excl);
+    return all21.filter(i => !exSet.has(i));
+  });
 }
 
 // ═══════════════════════════════════════════
@@ -117,7 +89,8 @@ function generateLotofacil6_13(): number[][] {
   const remaining = Array.from({ length: 19 }, (_, i) => i + 6);
   const games: number[][] = [];
   for (let i = 0; i < 13; i++) {
-    const group = shuffle([...remaining]).slice(0, 9);
+    // Determinístico (legado bloqueado): rotação fixa, sem Math.random.
+    const group = Array.from({ length: 9 }, (_, j) => remaining[(i * 9 + j) % remaining.length]);
     games.push([...all6, ...group].sort((a, b) => a - b));
   }
   return games;
@@ -140,15 +113,22 @@ function generateLotofacil13_6(): number[][] {
 // LOTOFÁCIL: GF (Inteligente Titan)
 // ═══════════════════════════════════════════
 function generateLotofacilGF(): number[][] {
-  // GF is a dynamic closure based on AI. 
-  // For the matrix definition, we'll provide a high-density 18-number set in 12 games
+  // Construção fixa e demonstrável: cada jogo omite um bloco de 3 índices;
+  // os 12 blocos são duas partições da base de 18 (deslocadas de 1). Como
+  // a união dos blocos cobre toda a base, qualquer trio omitido pelo
+  // sorteio intersecta algum bloco => melhor jogo >= 13 acertos se as 15
+  // sorteadas caírem na base. 14 NÃO é garantido (pior caso exato: 13,
+  // provado exaustivamente em teste). Nada aqui analisa ciclos/tendências.
   const all18 = Array.from({ length: 18 }, (_, i) => i);
-  const games: number[][] = [];
-  for (let i = 0; i < 12; i++) {
-    const indices = shuffle([...all18]).slice(0, 15);
-    games.push(indices.sort((a, b) => a - b));
+  const blocks: number[][] = [];
+  for (let start = 0; start < 18; start += 3) blocks.push([start, start + 1, start + 2]);
+  for (let start = 1; start < 18; start += 3) {
+    blocks.push([start % 18, (start + 1) % 18, (start + 2) % 18]);
   }
-  return games;
+  return blocks.map(block => {
+    const exSet = new Set(block);
+    return all18.filter(i => !exSet.has(i));
+  });
 }
 
 // ═══════════════════════════════════════════
@@ -168,119 +148,106 @@ function generateLotofacil18_14(): number[][] {
 }
 
 // ═══════════════════════════════════════════
-// OTHER MATRICES (Mega, Quina, etc)
-// ═══════════════════════════════════════════
-function _generateMegaSena10_5(): number[][] {
-  const all10 = Array.from({ length: 10 }, (_, i) => i);
-  const _draws = sampleCombos(all10, 6, 100);
-  const selected: number[][] = [];
-  while (selected.length < 36) {
-    selected.push(shuffle([...all10]).slice(0, 6).sort((a, b) => a - b));
-  }
-  return selected;
-}
-
-// ═══════════════════════════════════════════
 // MATRIX EXPORTS
 // ═══════════════════════════════════════════
 
 export const WHEELING_MATRICES = {
   lotofacil_21_50: {
     name: "PLAN 21X50",
-    description: "21 dezenas → 50 jogos estratégicos para máxima cobertura matemática.",
+    description: "21 dezenas → 50 jogos fixos. Garantia condicional provada: ao menos 12 acertos em um jogo se as 15 sorteadas caírem na base (13 não é garantido).",
     lottery: "lotofacil",
     baseSize: 21,
     pick: 15,
     guarantee: 12,
-    efficiency: "92%",
-    probability: "1 em 1.2k",
-    coverage: "Alta",
+    efficiency: "100% condicional (≥12)",
+    probability: "Condicional à base",
+    coverage: "Provada (exaustiva)",
     games: generateLotofacil21_50(),
   },
   lotofacil_19_5: {
     name: "PLAN 19X5",
-    description: "19 dezenas → 5 grupos estratégicos focados em distribuição equilibrada.",
+    description: "19 dezenas → 5 jogos fixos. Garantia condicional provada: ao menos 12 acertos em um jogo se as 15 sorteadas caírem na base.",
     lottery: "lotofacil",
     baseSize: 19,
     pick: 15,
-    guarantee: 11,
-    efficiency: "88%",
-    probability: "1 em 8k",
-    coverage: "Média",
+    guarantee: 12,
+    efficiency: "100% condicional (≥12)",
+    probability: "Condicional à base",
+    coverage: "Provada (exaustiva)",
     games: generateLotofacil19_5(),
   },
   lotofacil_17_8: {
     name: "PLAN 17X8",
-    description: "17 dezenas → 8 jogos com alta densidade e eficiência de cobertura.",
+    description: "17 dezenas → 8 jogos fixos. Garantia condicional provada: ao menos 14 acertos em um jogo se as 15 sorteadas caírem na base.",
     lottery: "lotofacil",
     baseSize: 17,
     pick: 15,
-    guarantee: 13,
-    efficiency: "85%",
-    probability: "1 em 15k",
-    coverage: "Otimizada",
+    guarantee: 14,
+    efficiency: "100% condicional (≥14)",
+    probability: "Condicional à base",
+    coverage: "Provada (exaustiva)",
     games: generateLotofacil17_8(),
   },
   lotofacil_6_13: {
     name: "PLAN 6X13",
-    description: "6 dezenas fixas expandidas para 13 combinações otimizadas.",
+    description: "Matriz legada bloqueada: índices fora da base declarada, sem garantia provada. Não usar.",
     lottery: "lotofacil",
     baseSize: 6,
     pick: 15,
-    guarantee: 11,
-    efficiency: "80%",
-    probability: "1 em 35k",
-    coverage: "Focada",
+    guarantee: 0,
+    efficiency: "Sem prova",
+    probability: "Sem garantia provada",
+    coverage: "Bloqueada",
     games: generateLotofacil6_13(),
   },
   lotofacil_13_6: {
     name: "PLAN 13X6",
-    description: "13 dezenas selecionadas expandidas para 6 jogos otimizados.",
+    description: "Matriz legada bloqueada: índices fora da base declarada, sem garantia provada. Não usar.",
     lottery: "lotofacil",
     baseSize: 13,
     pick: 15,
-    guarantee: 11,
-    efficiency: "82%",
-    probability: "1 em 28k",
-    coverage: "Média",
+    guarantee: 0,
+    efficiency: "Sem prova",
+    probability: "Sem garantia provada",
+    coverage: "Bloqueada",
     games: generateLotofacil13_6(),
   },
   lotofacil_gf: {
     name: "PLAN GF",
-    description: "Fechamento Inteligente Titan: Analisa ciclos, tendências e correlações para gerar o fechamento mais eficiente.",
+    description: "18 dezenas → 12 jogos fixos. Garantia condicional provada: ao menos 13 acertos em um jogo se as 15 sorteadas caírem na base (14 não é garantido).",
     lottery: "lotofacil",
     baseSize: 18,
     pick: 15,
-    guarantee: 14,
-    efficiency: "95%",
-    probability: "1 em 450",
-    coverage: "Máxima",
+    guarantee: 13,
+    efficiency: "100% condicional (≥13)",
+    probability: "Condicional à base",
+    coverage: "Provada (exaustiva)",
     games: generateLotofacilGF(),
   },
   lotofacil_18_14: {
     name: "PLAN 18X24",
-    description: "18 dezenas → 24 jogos com garantia de 14 acertos (se 15 na base).",
+    description: "18 dezenas → 24 jogos fixos. Garantia condicional provada: ao menos 13 acertos em um jogo se as 15 sorteadas caírem na base (14 ocorre em 86,5% desses cenários, mas não é garantido).",
     lottery: "lotofacil",
     baseSize: 18,
     pick: 15,
-    guarantee: 14,
-    efficiency: "90%",
-    probability: "1 em 800",
-    coverage: "Alta",
+    guarantee: 13,
+    efficiency: "100% condicional (≥13)",
+    probability: "Condicional à base",
+    coverage: "Provada (exaustiva)",
     games: generateLotofacil18_14(),
   },
 
   // ─── Matrizes matemáticas reais (garantia demonstrada por combinatória) ───
   lotofacil_16_16: {
     name: "MATH 16X16",
-    description: "16 dezenas → 16 jogos. Garantia matemática: 14 acertos se 15 caírem na base (C(16,15)).",
+    description: "16 dezenas → 16 jogos (todas as C(16,15) combinações). Garantia condicional provada: 15 acertos se as 15 sorteadas caírem na base.",
     lottery: "lotofacil",
     baseSize: 16,
     pick: 15,
-    guarantee: 14,
-    efficiency: "100%",
-    probability: "Garantia matemática",
-    coverage: "Matemática",
+    guarantee: 15,
+    efficiency: "100% condicional",
+    probability: "Condicional à base",
+    coverage: "Provada (exaustiva)",
     games: lotofacil16_16(),
   },
   megasena_8_28: {
@@ -290,9 +257,9 @@ export const WHEELING_MATRICES = {
     baseSize: 8,
     pick: 6,
     guarantee: 6,
-    efficiency: "100%",
-    probability: "Garantia matemática",
-    coverage: "Matemática",
+    efficiency: "100% condicional",
+    probability: "Condicional à base",
+    coverage: "Provada (exaustiva)",
     games: megaSena8_28(),
   },
   megasena_7_7: {
@@ -302,9 +269,9 @@ export const WHEELING_MATRICES = {
     baseSize: 7,
     pick: 6,
     guarantee: 6,
-    efficiency: "100%",
-    probability: "Garantia matemática",
-    coverage: "Matemática",
+    efficiency: "100% condicional",
+    probability: "Condicional à base",
+    coverage: "Provada (exaustiva)",
     games: megaSena7_7(),
   },
   quina_6_6: {
@@ -314,9 +281,9 @@ export const WHEELING_MATRICES = {
     baseSize: 6,
     pick: 5,
     guarantee: 5,
-    efficiency: "100%",
-    probability: "Garantia matemática",
-    coverage: "Matemática",
+    efficiency: "100% condicional",
+    probability: "Condicional à base",
+    coverage: "Provada (exaustiva)",
     games: quina6_6(),
   },
   quina_7_21: {
@@ -326,9 +293,9 @@ export const WHEELING_MATRICES = {
     baseSize: 7,
     pick: 5,
     guarantee: 5,
-    efficiency: "100%",
-    probability: "Garantia matemática",
-    coverage: "Matemática",
+    efficiency: "100% condicional",
+    probability: "Condicional à base",
+    coverage: "Provada (exaustiva)",
     games: quina7_21(),
   },
 };
@@ -380,15 +347,21 @@ export function validateMatrix(matrixId: WheelingMatrixId): {
   const matrix = WHEELING_MATRICES[matrixId];
   // Cenário: TODOS os números-alvo (pick) caem dentro da base.
   // Reporta a garantia REAL (menor acerto no melhor jogo do desdobramento).
+  // Exaustivo para todas as matrizes atuais (maior: C(21,15)=54.264
+  // cenários). O teto evita travar a UI se uma matriz futura for grande
+  // demais; acima dele o resultado é amostral e `valid` fica false —
+  // amostragem nunca é apresentada como garantia provada.
+  const totalScenarios = binomial(matrix.baseSize, matrix.pick);
   const result = validateWheelCoverage(
     matrix.games,
     matrix.baseSize,
     matrix.pick,
     matrix.pick,
     matrix.guarantee,
+    Math.min(Math.max(totalScenarios, 1), 200_000),
   );
   return {
-    valid: result.exhaustive && result.testedScenarios > 0 &&
+    valid: matrix.guarantee > 0 && result.exhaustive && result.testedScenarios > 0 &&
       result.guaranteedHits >= matrix.guarantee,
     coveragePercent: Math.round(result.meetsGoalPercent * 100) / 100,
     totalDraws: result.testedScenarios,
