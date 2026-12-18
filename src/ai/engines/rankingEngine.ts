@@ -43,13 +43,13 @@ export function scoreGame(
     totalHits += d.numbers.filter(n => gameSet.has(n)).length;
   }
   const avgHits = recent.length > 0 ? totalHits / recent.length : 0;
-  const expectedHits = (rules.pick * sorted.length) / rules.totalNumbers;
+  const expectedHits = (rules.drawPick * sorted.length) / rules.totalNumbers;
   const rawLift = expectedHits > 0 ? avgHits / expectedHits : 1;
   // Shrinkage: confiança = n/(n+k), k=15 (peso do prior uniforme)
   const conf = recent.length / (recent.length + 15);
   const lift = rawLift * conf + 1 * (1 - conf);
   // Bônus extra para jogos que acertaram ≥ pick*0.6 em algum sorteio recente (hit raro)
-  const hitThreshold = Math.ceil(rules.pick * 0.6);
+  const hitThreshold = Math.ceil(rules.drawPick * 0.6);
   const rareHits = recent.filter(d => d.numbers.filter(n => gameSet.has(n)).length >= hitThreshold).length;
   const rareBoost = Math.min(15, rareHits * 5);
   const coverageScore = Math.max(0, Math.min(100, Math.round(50 + (lift - 1) * 100 + rareBoost)));

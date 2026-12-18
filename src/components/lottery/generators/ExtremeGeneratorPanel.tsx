@@ -65,10 +65,15 @@ export function ExtremeGeneratorPanel({ stats, config, draws, onSaveBet }: Props
     setSelectedForCompare(new Set());
     setShowComparison(false);
     setTimeout(() => {
-      const res = runExtremePipeline(stats, config, draws, ecfg);
-      setResult(res);
-      setGenerating(false);
-      toast.success(`Pipeline completo: ${res.bets.length} jogos em ${res.elapsedMs}ms`);
+      try {
+        const res = runExtremePipeline(stats, config, draws, ecfg);
+        setResult(res);
+        toast.success(`Pipeline completo: ${res.bets.length} jogos em ${res.elapsedMs}ms`);
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Erro ao gerar jogos.");
+      } finally {
+        setGenerating(false);
+      }
     }, 50);
   };
 

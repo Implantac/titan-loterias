@@ -2,6 +2,7 @@
  * Elementos extras obrigatórios por modalidade (além das dezenas).
  * - Timemania: Time do Coração (prêmio fixo R$ 6,50)
  * - Dia de Sorte: Mês da Sorte (prêmio integra a faixa principal)
+ * - +Milionária: 2 trevos de 1 a 6 (compõem as faixas premiadas)
  *
  * Uso: complementam o palpite antes do usuário registrar na Caixa.
  */
@@ -34,7 +35,7 @@ export interface LotteryExtra {
   /** Rótulo humano do campo extra */
   label: string;
   /** Chave do campo (para serialização) */
-  key: "time_coracao" | "mes_sorte";
+  key: "time_coracao" | "mes_sorte" | "trevos";
   /** Valor escolhido */
   value: string;
   /** Índice 1-based (para times, é o número oficial 1..80; para meses, 1..12) */
@@ -48,12 +49,19 @@ export interface LotteryExtra {
 export function generateLotteryExtra(
   lotteryId: string,
   preferred?: string,
+  rng: () => number = Math.random,
 ): LotteryExtra | null {
+  if (lotteryId === "maismilionaria") {
+    const trevos = new Set<number>();
+    while (trevos.size < 2) trevos.add(1 + Math.floor(rng() * 6));
+    const sorted = [...trevos].sort((a, b) => a - b);
+    return { label: "Trevos", key: "trevos", value: sorted.join("-"), index: sorted[0] };
+  }
   if (lotteryId === "timemania") {
     const list = TIMES_TIMEMANIA;
     const idx = preferred
       ? Math.max(0, list.findIndex(t => t.toLowerCase() === preferred.toLowerCase()))
-      : Math.floor(Math.random() * list.length);
+      : Math.floor(rng() * list.length);
     return {
       label: "Time do Coração",
       key: "time_coracao",
@@ -65,7 +73,7 @@ export function generateLotteryExtra(
     const list = MESES_DIA_DE_SORTE;
     const idx = preferred
       ? Math.max(0, list.findIndex(m => m.toLowerCase() === preferred.toLowerCase()))
-      : Math.floor(Math.random() * list.length);
+      : Math.floor(rng() * list.length);
     return {
       label: "Mês da Sorte",
       key: "mes_sorte",
@@ -78,7 +86,13 @@ export function generateLotteryExtra(
 
 /** Loterias que exigem um elemento extra obrigatório na aposta */
 export function requiresExtra(lotteryId: string): boolean {
-  return lotteryId === "timemania" || lotteryId === "diadesorte";
+  return lotteryId === "timemania" || lotteryId === "diadesorte" || lotteryId === "maismilionaria";
+}
+
+/** Todos os extras obrigatórios da modalidade (vazio se não houver). */
+export function generateExtras(lotteryId: string, rng: () => number = Math.random): LotteryExtra[] {
+  const extra = generateLotteryExtra(lotteryId, undefined, rng);
+  return extra ? [extra] : [];
 }
 
 /** Loterias com múltiplos sorteios por concurso */

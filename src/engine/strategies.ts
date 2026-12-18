@@ -141,6 +141,33 @@ export function generateByStrategy(
   strategy: Strategy,
   stats: NumberStats[],
   config: LotteryConfig,
+  filters?: any,
+  options?: { seed?: number }
+): number[] {
+  if (config.id === "federal") {
+    throw new Error("Federal não é suportada por este gerador: é bilhete numerado, sem volante de dezenas.");
+  }
+  if (config.id === "supersete") {
+    // 7 colunas independentes 0–9, com repetição entre colunas e incluindo
+    // o 0. Não é um pool de dezenas distintas e NÃO é ordenado: a posição
+    // é a coluna. Estratégias de pool não se aplicam.
+    const rng = makeRng(options?.seed ?? freshSeed());
+    return Array.from({ length: 7 }, () => Math.floor(rng() * 10));
+  }
+  if (config.id === "lotomania") {
+    // Volante 00–99: stats legados enumeram 1..100 (100 ≡ 00). Normaliza a
+    // entrada e a saída para nunca gerar 100 nem excluir o 0.
+    const normalized = stats.map((s) => (s.number === 100 ? { ...s, number: 0 } : s));
+    const game = generateByStrategyInner(strategy, normalized, config, filters, options);
+    return [...new Set(game.map((n) => (n === 100 ? 0 : n)))].sort((a, b) => a - b);
+  }
+  return generateByStrategyInner(strategy, stats, config, filters, options);
+}
+
+function generateByStrategyInner(
+  strategy: Strategy,
+  stats: NumberStats[],
+  config: LotteryConfig,
   filters?: any, // Add optional filters support
   /** Sem seed cai em rng() (comportamento antigo); com seed o jogo é reproduzível. */
   options?: { seed?: number }

@@ -298,7 +298,17 @@ export interface LotteryRules {
   id: string;
   name: string;
   totalNumbers: number;
+  /** Dezenas marcadas na aposta simples (ex.: Lotomania 50, Timemania 10). */
   pick: number;
+  /** Dezenas sorteadas por sorteio (ex.: Lotomania 20, Timemania 7).
+   *  Diferente de `pick` quando aposta ≠ sorteio — expectedHits usa este. */
+  drawPick: number;
+  /** Sorteios independentes por concurso (Dupla Sena: 2; demais: 1). */
+  drawsPerContest?: number;
+  /** Menor valor do universo (Lotomania/Super Sete: 0; demais: 1). */
+  universeMin?: number;
+  /** Super Sete: 7 colunas independentes 0–9, com repetição entre colunas. */
+  positionalColumns?: boolean;
   minBet: number;
   maxBet: number;
   ticketPrice: number;

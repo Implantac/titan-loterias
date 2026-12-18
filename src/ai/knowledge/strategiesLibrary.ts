@@ -20,6 +20,8 @@ import {
   lotofacilRow as sharedRow,
 } from "./lotteriesKnowledge";
 import type { LotteryRules } from "../core/aiTypes";
+import { generateExtras, type LotteryExtra } from "@/engine/lottery-extras";
+import { expectedHitsPerDraw } from "./lotteriesKnowledge";
 
 export interface StrategyResult {
   id: string;
@@ -1092,6 +1094,8 @@ export interface IntelligentPipelineResult {
   scores: number[];
   confidences: number[];
   reasons: string[][];
+  /** Extras obrigatórios por jogo (trevos/mês/time), alinhados a `games`. */
+  extras: LotteryExtra[][];
   pipeline: {
 
     step: string;
@@ -1108,7 +1112,10 @@ export function runIntelligentPipeline(
   gameCount: number = 10,
   options?: { seed?: number }
 ): IntelligentPipelineResult {
-  const rules = getLotteryRules(lotteryId);
+  const rules = getLotteryRules(lotteryId); // Federal/desconhecida: erro explícito
+  if (rules.positionalColumns) {
+    throw new Error("Super Sete não é suportada por este pipeline: são 7 colunas independentes 0–9 com repetição, não um pool de dezenas distintas.");
+  }
   const pipeline: { step: string; detail: string; count: number }[] = [];
 
   // Etapa 1 — Coletar dados históricos
@@ -1125,6 +1132,10 @@ export function runIntelligentPipeline(
       cycleScore: 0,
       status: "neutral",
     })) as unknown as NumberStats[];
+  }
+
+  if (lotteryId === "lotomania") {
+    safeStats = safeStats.map((st) => (st.number === 100 ? { ...st, number: 0 } : st));
   }
 
   // Etapa 2 — Calcular métricas
@@ -1148,8 +1159,8 @@ export function runIntelligentPipeline(
   // Etapa 5 — Ranking por score estrutural + validação histórica (hit-rate real)
   const backtestWindow = Math.min(30, recentDraws.length);
   const backtestDraws = recentDraws.slice(0, backtestWindow);
-  const expectedHits = backtestWindow > 0 ? (rules.pick * rules.pick) / rules.totalNumbers : 0;
-  const hitThreshold = Math.ceil(rules.pick * 0.6);
+  const expectedHits = backtestWindow > 0 ? expectedHitsPerDraw(rules) : 0;
+  const hitThreshold = Math.ceil(rules.drawPick * 0.6);
 
   const scored = rawGames.map(game => {
     const structural = computeGameScore(game, safeStats, rules, avgSum);
@@ -1183,9 +1194,13 @@ export function runIntelligentPipeline(
   }
   pipeline.push({ step: "Seleção", detail: `${selected.length} jogos finais`, count: selected.length });
 
+  const games = selected.map(s => lotteryId === "lotomania"
+    ? [...new Set(s.game.map(n => (n === 100 ? 0 : n)))].sort((a, b) => a - b)
+    : s.game);
   return {
     strategy,
-    games: selected.map(s => s.game),
+    games,
+    extras: games.map(() => generateExtras(lotteryId, () => seeded.next())),
     scores: selected.map(s => s.score),
     confidences: selected.map(s => Math.round(s.score)),
     reasons: selected.map(s => generateAIEvaluation(s.game, safeStats, rules, avgSum)),
@@ -1214,8 +1229,12 @@ function generateAIEvaluation(game: number[], stats: NumberStats[], rules: Lotte
   const cycleNumbers = game.filter(n => titanStats.find(s => s.number === n)?.cycleScore > 0).length;
   if (cycleNumbers >= 2) reasons.push("Alinhamento com o ciclo atual");
 
-  // Correlation (Mock check for logic)
-  reasons.push("Alta correlação detectada entre dezenas");
+  if (rules.id === "duplasena") {
+    reasons.push("A mesma aposta concorre nos 2 sorteios do concurso; a base histórica aqui traz só 1 deles, então a contagem de acertos é parcial.");
+  }
+  if (rules.bonusPool) {
+    reasons.push(`Inclui ${rules.bonusPool.name} — sem esse campo a aposta está incompleta.`);
+  }
 
   return reasons;
 }
@@ -1320,7 +1339,8 @@ function generateFilteredCombinations(
   // completa com o universo inteiro para nunca retornar zero jogos.
   const pool = strategy.candidateNumbers.slice();
   if (pool.length < pick) {
-    const universe = Array.from({ length: rules.totalNumbers }, (_, i) => i + 1);
+    const min = rules.universeMin ?? 1;
+    const universe = Array.from({ length: rules.totalNumbers }, (_, i) => i + min);
     const set = new Set(pool);
     for (const n of universe) if (!set.has(n)) pool.push(n);
   }
@@ -1382,7 +1402,10 @@ function generateFilteredCombinations(
         if (game[i] - game[i - 1] === 1) { curSeq++; maxSeq = Math.max(maxSeq, curSeq); }
         else curSeq = 1;
       }
-      if (maxSeq > (rules.maxRecommendedSequence || 3)) continue;
+      // Sequência máxima escala com o tamanho da aposta: Lotomania marca 50
+      // de 100, sequências longas são inevitáveis (teto fixo rejeitava tudo).
+      const maxSeqAllowed = Math.max(rules.maxRecommendedSequence || 3, Math.ceil(pick * 0.2));
+      if (maxSeq > maxSeqAllowed) continue;
 
       // Repetição vs último concurso dentro da faixa empírica (todas as loterias)
       const lastNums = draws[0]?.numbers;
@@ -1434,7 +1457,8 @@ function generateFilteredCombinations(
 
   // Garantia final: se ainda assim não houver jogos, gera amostras aleatórias uniformes
   while (games.length < count) {
-    const universe = Array.from({ length: rules.totalNumbers }, (_, i) => i + 1);
+    const min = rules.universeMin ?? 1;
+    const universe = Array.from({ length: rules.totalNumbers }, (_, i) => i + min);
     for (let i = universe.length - 1; i > 0; i--) {
       const j = Math.floor(rng() * (i + 1));
       [universe[i], universe[j]] = [universe[j], universe[i]];

@@ -42,7 +42,7 @@ export function monteCarloSimulate(
     let totalHits = 0;
 
     for (let i = 0; i < iterations; i++) {
-      const draw = randomDraw(rules.totalNumbers, rules.pick);
+      const draw = randomDraw(rules.totalNumbers, rules.drawPick);
       const hits = draw.filter(n => gameSet.has(n)).length;
       totalHits += hits;
       hitDist[hits] = (hitDist[hits] || 0) + 1;
@@ -126,7 +126,7 @@ export function stressTestGame(
     totalHits += draw.filter(n => gameSet.has(n)).length;
   }
   const mcAvg = totalHits / simIterations;
-  const expectedHits = rules.pick * game.length / rules.totalNumbers;
+  const expectedHits = rules.drawPick * game.length / rules.totalNumbers;
   const mcScore = Math.min(1, mcAvg / expectedHits);
 
   // 2. Historical backtesting

@@ -382,8 +382,10 @@ function scoreBet(
     const avgHits = recentDraws.reduce((s, d) => {
       return s + bet.filter(n => d.numbers.includes(n)).length;
     }, 0) / recentDraws.length;
-    // Normalize: expected hits = pick * pick / numbers
-    const expectedHits = (config.pick * config.pick) / config.numbers;
+    // Acertos esperados = aposta × sorteadas / universo (Lotomania: 50×20/100=10,
+    // Timemania: 10×7/80 — não pick×pick).
+    const drawPick = config.id === "lotomania" ? 20 : config.id === "timemania" ? 7 : config.pick;
+    const expectedHits = (config.pick * drawPick) / config.numbers;
     histScore = Math.min(15, (avgHits - expectedHits) * 5);
   }
 
@@ -412,6 +414,9 @@ export function runExtremePipeline(
   draws: DrawResult[],
   ecfg: ExtremeConfig
 ): ExtremeResult {
+  if (!["megasena", "lotofacil", "quina", "lotomania", "duplasena"].includes(config.id)) {
+    throw new Error(`${config.name} não é suportada pelo gerador extremo: exige colunas, trevos ou campos adicionais que este pipeline não monta.`);
+  }
   const start = performance.now();
   const pipeline: PipelineStep[] = [];
   const classified = classifyNumbers(stats);

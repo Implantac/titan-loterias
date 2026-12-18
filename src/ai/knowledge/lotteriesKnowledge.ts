@@ -16,7 +16,7 @@ import { LotteryRules } from "../core/aiTypes";
 export const LOTTERY_RULES: Record<string, LotteryRules> = {
   lotofacil: {
     id: "lotofacil", name: "Lotofácil",
-    totalNumbers: 25, pick: 15, minBet: 15, maxBet: 20,
+    totalNumbers: 25, pick: 15, drawPick: 15, minBet: 15, maxBet: 20,
     ticketPrice: 3.5,
     drawDays: ["segunda", "terça", "quarta", "quinta", "sexta", "sábado"],
     hasGrid: true, gridRows: 5, gridCols: 5,
@@ -69,7 +69,7 @@ export const LOTTERY_RULES: Record<string, LotteryRules> = {
 
   megasena: {
     id: "megasena", name: "Mega-Sena",
-    totalNumbers: 60, pick: 6, minBet: 6, maxBet: 20,
+    totalNumbers: 60, pick: 6, drawPick: 6, minBet: 6, maxBet: 20,
     ticketPrice: 6.0,
     drawDays: ["terça", "quinta", "sábado"],
     hasGrid: false, gridRows: 10, gridCols: 6,
@@ -120,7 +120,7 @@ export const LOTTERY_RULES: Record<string, LotteryRules> = {
 
   quina: {
     id: "quina", name: "Quina",
-    totalNumbers: 80, pick: 5, minBet: 5, maxBet: 15,
+    totalNumbers: 80, pick: 5, drawPick: 5, minBet: 5, maxBet: 15,
     ticketPrice: 3.0,
     drawDays: ["segunda", "terça", "quarta", "quinta", "sexta", "sábado"],
     hasGrid: false, gridRows: 8, gridCols: 10,
@@ -167,7 +167,7 @@ export const LOTTERY_RULES: Record<string, LotteryRules> = {
 
   lotomania: {
     id: "lotomania", name: "Lotomania",
-    totalNumbers: 100, pick: 50, minBet: 50, maxBet: 50,
+    totalNumbers: 100, pick: 50, drawPick: 20, universeMin: 0, minBet: 50, maxBet: 50,
     ticketPrice: 3.0,
     drawDays: ["terça", "sexta"],
     hasGrid: false, gridRows: 10, gridCols: 10,
@@ -216,7 +216,7 @@ export const LOTTERY_RULES: Record<string, LotteryRules> = {
 
   duplasena: {
     id: "duplasena", name: "Dupla Sena",
-    totalNumbers: 50, pick: 6, minBet: 6, maxBet: 15,
+    totalNumbers: 50, pick: 6, drawPick: 6, drawsPerContest: 2, minBet: 6, maxBet: 15,
     ticketPrice: 3.0,
     drawDays: ["terça", "quinta", "sábado"],
     hasGrid: false, gridRows: 5, gridCols: 10,
@@ -263,7 +263,7 @@ export const LOTTERY_RULES: Record<string, LotteryRules> = {
 
   timemania: {
     id: "timemania", name: "Timemania",
-    totalNumbers: 80, pick: 10, minBet: 10, maxBet: 10,
+    totalNumbers: 80, pick: 10, drawPick: 7, minBet: 10, maxBet: 10,
     ticketPrice: 3.5,
     drawDays: ["terça", "quinta", "sábado"],
     hasGrid: false, gridRows: 8, gridCols: 10,
@@ -315,7 +315,7 @@ export const LOTTERY_RULES: Record<string, LotteryRules> = {
 
   diadesorte: {
     id: "diadesorte", name: "Dia de Sorte",
-    totalNumbers: 31, pick: 7, minBet: 7, maxBet: 15,
+    totalNumbers: 31, pick: 7, drawPick: 7, minBet: 7, maxBet: 15,
     ticketPrice: 2.5,
     drawDays: ["terça", "quinta", "sábado"],
     hasGrid: false, gridRows: 4, gridCols: 8,
@@ -366,7 +366,7 @@ export const LOTTERY_RULES: Record<string, LotteryRules> = {
 
   supersete: {
     id: "supersete", name: "Super Sete",
-    totalNumbers: 10, pick: 7, minBet: 7, maxBet: 21,
+    totalNumbers: 10, pick: 7, drawPick: 7, universeMin: 0, positionalColumns: true, minBet: 7, maxBet: 21,
     ticketPrice: 3.0,
     drawDays: ["segunda", "quarta", "sexta"],
     hasGrid: false, gridRows: 1, gridCols: 7,
@@ -412,7 +412,7 @@ export const LOTTERY_RULES: Record<string, LotteryRules> = {
 
   maismilionaria: {
     id: "maismilionaria", name: "+Milionária",
-    totalNumbers: 50, pick: 6, minBet: 6, maxBet: 12,
+    totalNumbers: 50, pick: 6, drawPick: 6, minBet: 6, maxBet: 12,
     ticketPrice: 6.0,
     drawDays: ["sábado"],
     hasGrid: false, gridRows: 5, gridCols: 10,
@@ -470,8 +470,35 @@ export const LOTTERY_RULES: Record<string, LotteryRules> = {
   },
 };
 
+export function isLotteryRulesSupported(lotteryId: string): boolean {
+  return lotteryId in LOTTERY_RULES;
+}
+
+/**
+ * Regras da modalidade. Sem fallback silencioso: Federal (bilhete numerado,
+ * sem volante de dezenas) e ids desconhecidos lançam erro explícito em vez
+ * de serem tratados como Lotofácil.
+ */
 export function getLotteryRules(lotteryId: string): LotteryRules {
-  return LOTTERY_RULES[lotteryId] || LOTTERY_RULES.lotofacil;
+  const rules = LOTTERY_RULES[lotteryId];
+  if (!rules) {
+    throw new Error(
+      lotteryId === "federal"
+        ? "Federal não é suportada por este gerador: é bilhete numerado, sem volante de dezenas."
+        : `Modalidade desconhecida: ${lotteryId}`,
+    );
+  }
+  return rules;
+}
+
+/** Acertos esperados por sorteio: aposta × sorteadas / universo. */
+export function expectedHitsPerDraw(rules: LotteryRules, betSize: number = rules.pick): number {
+  return (betSize * rules.drawPick) / rules.totalNumbers;
+}
+
+/** Acertos esperados por concurso (Dupla Sena tem 2 sorteios independentes). */
+export function expectedHitsPerContest(rules: LotteryRules, betSize: number = rules.pick): number {
+  return expectedHitsPerDraw(rules, betSize) * (rules.drawsPerContest ?? 1);
 }
 
 /** Primes up to 100 for pattern analysis */
