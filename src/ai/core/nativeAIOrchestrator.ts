@@ -108,7 +108,7 @@ export class NativeAIOrchestrator {
     userProfile?: { totalGamesGenerated?: number } | null | undefined,
   ): Promise<AIResponse> {
     engines.push("universalGenerator", "rankingEngine", "patternEngine");
-    if (userProfile && userProfile.totalGamesGenerated >= 5) engines.push("userLearning");
+    if (userProfile && (userProfile.totalGamesGenerated ?? 0) >= 5) engines.push("userLearning");
 
     const games = generateGames({
       lotteryId,
