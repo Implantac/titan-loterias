@@ -56,7 +56,7 @@ export const STRATEGY_REGISTRY: StrategyDefinition[] = [
     params: { ...DEFAULT_PARAMS, dispersalWeight: 0.95, parityWeight: 0.6 },
   },
   {
-    id: "hibrida_ia", name: "Híbrida IA", description: "Combina consenso ML + tendência + ciclos + equilíbrio",
+    id: "hibrida_ia", name: "Híbrida Heurística", description: "Combina consenso das heurísticas + tendência + ciclos + equilíbrio",
     category: "ai", baseStrategy: "hybrid", supportedLotteries: [],
     params: { ...DEFAULT_PARAMS, frequencyWeight: 0.6, trendWeight: 0.7, cycleWeight: 0.7 },
   },
@@ -86,37 +86,37 @@ export const STRATEGY_REGISTRY: StrategyDefinition[] = [
     params: { ...DEFAULT_PARAMS, trendWeight: 0.5, cycleWeight: 0.6 },
   },
   {
-    id: "quantum_analysis", name: "Multi-Factor Pattern Engine", description: "Detecção de padrões multi-dimensionais usando ressonância de ciclos e estados estatísticos",
+    id: "quantum_analysis", name: "Padrões Multi-Dimensionais", description: "Heurística de padrões multi-dimensionais sobre o histórico",
     category: "ai", baseStrategy: "quantum", supportedLotteries: [],
     params: { ...DEFAULT_PARAMS },
   },
   {
-    id: "rf_model", name: "Statistical Multi-Factor", description: "Heurística ponderada para detecção de features complexas",
+    id: "rf_model", name: "Frequência e Tendência", description: "Heurística ponderada de frequência e tendência histórica",
     category: "ai", baseStrategy: "randomForest", supportedLotteries: [],
     params: { ...DEFAULT_PARAMS },
   },
   {
-    id: "xgboost_model", name: "Gradient Pattern Engine", description: "Algoritmo multi-fatorial de alto desempenho para máxima cobertura",
+    id: "xgboost_model", name: "Multi-Fatorial Estatístico", description: "Pontuação estatística multi-fatorial com desvio padrão e ciclos",
     category: "ai", baseStrategy: "xgboost", supportedLotteries: [],
     params: { ...DEFAULT_PARAMS },
   },
   {
-    id: "lstm_nn", name: "Temporal Pattern Score", description: "Análise de padrões temporais para sequências numéricas",
+    id: "lstm_nn", name: "Padrões Temporais", description: "Heurística de recência e intervalos entre aparições",
     category: "ai", baseStrategy: "lstm", supportedLotteries: [],
     params: { ...DEFAULT_PARAMS },
   },
   {
-    id: "bayesian_inf", name: "Inferência Bayesiana", description: "Cálculo probabilístico com atualização contínua",
+    id: "bayesian_inf", name: "Pontuação Bayesiana", description: "Heurística com priors históricos (descreve o passado)",
     category: "ai", baseStrategy: "bayesian", supportedLotteries: [],
     params: { ...DEFAULT_PARAMS },
   },
   {
-    id: "markov_chain", name: "Cadeia de Markov", description: "Matriz de transição baseada no último sorteio",
+    id: "markov_chain", name: "Transição de Estados", description: "Frequência histórica de transições entre concursos",
     category: "ai", baseStrategy: "markov_model", supportedLotteries: [],
     params: { ...DEFAULT_PARAMS },
   },
   {
-    id: "nucleo_setores", name: "Núcleo Fixo + Setores ⭐", description: "Top-6 quentes fixos + moldura/centro 10:5 + soma-alvo 180–220 (Lotofácil). Melhor lift comprovado em backtest (+26,8% em 11+).",
+    id: "nucleo_setores", name: "Núcleo Fixo + Setores ⭐", description: "6 dezenas frequentes fixas + moldura/centro 10:5 + soma-alvo 180–220 (Lotofácil). Critério estrutural; desempenho em backtest passado não é vantagem futura.",
     category: "math", baseStrategy: "coreSectors", supportedLotteries: ["lotofacil"],
     params: { ...DEFAULT_PARAMS, frequencyWeight: 0.85, dispersalWeight: 0.8, sumBalanceWeight: 0.8 },
   },

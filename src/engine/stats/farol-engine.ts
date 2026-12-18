@@ -19,6 +19,8 @@ export interface FarolStats extends NumberStats {
   trendStatus: "hot" | "warm" | "cold";
   titanScore: number;
   titanGrade: "Weak" | "Medium" | "Strong" | "Elite";
+  /** Contribuição em pontos de cada componente (soma = score antes de arredondar/limitar). */
+  scoreComponents: { name: string; points: number }[];
   
   correlations: { number: number; percentage: number }[];
 }
@@ -184,6 +186,14 @@ export function computeFarolStats(
       trendStatus,
       titanScore,
       titanGrade,
+      scoreComponents: [
+        { name: "Frequência (25%)", points: freqScore * 0.25 },
+        { name: "Atraso (20%)", points: delayScore * 0.20 },
+        { name: "Tendência recente (20%)", points: trendScore * 0.20 },
+        { name: "Ciclo (15%)", points: cycleScoreVal * 0.15 },
+        { name: "Correlação histórica (10%)", points: correlationScore * 0.10 },
+        { name: "Repetição/movimento (10%)", points: logisticsScore * 0.10 },
+      ],
       correlations
     };
   });

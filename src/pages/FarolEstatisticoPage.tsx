@@ -24,7 +24,7 @@ const _PERIOD_OPTIONS = [
 ] as const;
 
 const FILTER_MODES = [
-  { label: "Elite", value: "elite", icon: Crown },
+  { label: "Maior aderência", value: "elite", icon: Crown },
   { label: "Atraso", value: "delay", icon: Clock },
   { label: "Tendência", value: "trend", icon: TrendingUp },
   { label: "Frequência", value: "freq", icon: BarChart3 },
@@ -42,7 +42,7 @@ export default function FarolEstatisticoPage() {
     const topScorers = farol.slice(0, 3).map(s => s.number).join(", ");
     const highDelay = farol.sort((a, b) => b.currentDelay - a.currentDelay).slice(0, 2).map(s => s.number).join(", ");
     
-    return `Análise Titan: Foco nas dezenas de elite [${topScorers}]. Alerta para dezenas em atraso crítico: [${highDelay}]. O ciclo ${cycle?.currentCycle} sugere fechamento iminente.`;
+    return `Dezenas com maior aderência aos critérios do histórico: [${topScorers}]. Maiores atrasos atuais: [${highDelay}] — atraso não torna uma dezena mais provável. Ciclo atual nº ${cycle?.currentCycle} (contagem descritiva).`;
   }, [farol, cycle]);
 
   const filteredFarol = useMemo(() => {
@@ -94,7 +94,7 @@ export default function FarolEstatisticoPage() {
           <h1 className="text-4xl md:text-5xl font-black tracking-tighter uppercase italic leading-none">
             Farol <span className="gradient-brand-text">Estatístico</span>
           </h1>
-          <p className="text-sm text-muted-foreground font-medium max-w-md">Engenharia de dados Alpha e Score proprietário (FAROL) para detecção de tendências de elite.</p>
+          <p className="text-sm text-muted-foreground font-medium max-w-md">Leitura descritiva do histórico por dezena. O score mede aderência a critérios do passado — não é probabilidade de sair no próximo sorteio.</p>
         </div>
       </div>
       
@@ -109,7 +109,7 @@ export default function FarolEstatisticoPage() {
           <CardHeader className="pb-2 p-6 border-b border-white/5 bg-white/[0.01]">
             <CardTitle className="text-[10px] font-black uppercase tracking-[0.3em] flex items-center gap-2 text-primary opacity-60 group-hover/cycle:opacity-100 transition-opacity leading-none italic">
               <Clock className="w-3.5 h-3.5" />
-              Ciclo Alpha v5.3
+              Ciclo de dezenas
             </CardTitle>
           </CardHeader>
           <CardContent className="p-8">
@@ -151,18 +151,9 @@ export default function FarolEstatisticoPage() {
           </CardHeader>
           <CardContent className="p-8">
             <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60 italic">Confiança Alpha</span>
-                <span className="text-xs font-black font-mono text-accent italic">87.4% SYNC</span>
-              </div>
-              <div className="h-1.5 w-full bg-accent/10 rounded-full overflow-hidden border border-accent/20 shadow-inner">
-                <m.div 
-                  initial={{ width: 0 }}
-                  animate={{ width: '87.4%' }}
-                  transition={{ duration: 1.5, ease: "circOut" }}
-                  className="h-full bg-accent shadow-[0_0_15px_rgba(var(--accent-rgb),0.5)]" 
-                />
-              </div>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  Resumo descritivo do histórico. Não há percentual de confiança: cada sorteio é independente e todas as dezenas têm a mesma probabilidade.
+                </p>
               <div className="p-5 rounded-3xl bg-background/40 border border-white/5 shadow-inner relative overflow-hidden group-hover/ai:border-accent/20 transition-all duration-500">
                 <div className="absolute top-0 left-0 w-1 h-full bg-accent opacity-40" />
                 <p className="text-[11px] leading-relaxed text-foreground/80 italic font-medium">
@@ -177,7 +168,7 @@ export default function FarolEstatisticoPage() {
           <CardHeader className="pb-2 p-6 border-b border-white/5 bg-white/[0.01]">
             <CardTitle className="text-[10px] font-black uppercase tracking-[0.3em] flex items-center gap-2 text-emerald-400 opacity-60 group-hover/score:opacity-100 transition-opacity leading-none italic">
               <Target className="w-3.5 h-3.5" />
-              Saturação Global
+              Base histórica
             </CardTitle>
           </CardHeader>
           <CardContent className="p-8">
@@ -203,15 +194,15 @@ export default function FarolEstatisticoPage() {
                     fill="transparent"
                     strokeDasharray={402.1}
                     initial={{ strokeDashoffset: 402.1 }}
-                    animate={{ strokeDashoffset: 402.1 - (402.1 * 68) / 100 }}
+                    animate={{ strokeDashoffset: 402.1 }}
                     transition={{ duration: 2, ease: "easeOut" }}
                     className="text-emerald-500 drop-shadow-[0_0_12px_rgba(16,185,129,0.5)]"
                     strokeLinecap="round"
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-5xl font-black font-mono tracking-tighter italic text-emerald-400 leading-none">68</span>
-                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground opacity-40 mt-3">Tier Strong</span>
+                  <span className="text-5xl font-black font-mono tracking-tighter italic text-emerald-400 leading-none">{draws.length}</span>
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground opacity-40 mt-3">Concursos na base</span>
                 </div>
               </div>
             </div>
@@ -283,14 +274,14 @@ export default function FarolEstatisticoPage() {
                             <Info className="w-3 h-3 text-muted-foreground cursor-help" />
                           </TooltipTrigger>
                           <TooltipContent className="text-[10px] max-w-[200px]">
-                            Algoritmo proprietário: Frequência (30%), Atraso (25%), Tendência (20%), Ciclo (15%) e Correlação (10%).
+                            Heurística descritiva: Frequência (25%), Atraso (20%), Tendência recente (20%), Ciclo (15%), Correlação histórica (10%) e Repetição/movimento (10%). Não é probabilidade de sair.
                           </TooltipContent>
                         </Tooltip>
                       </div>
                       <div className="flex items-center gap-2">
-                        <h4 className="text-xl font-black text-foreground">{s.titanScore}</h4>
+                        <h4 className="text-xl font-black text-foreground">{s.titanScore}<span className="text-xs text-muted-foreground">/100</span></h4>
                         <Badge variant="outline" className={cn("text-[9px] font-black uppercase h-4 px-1.5 rounded-md", getScoreColor(s.titanScore))}>
-                          {s.titanGrade}
+                          {s.titanScore >= 70 ? "aderência alta" : s.titanScore >= 40 ? "aderência média" : "aderência baixa"}
                         </Badge>
                       </div>
                     </div>
@@ -322,6 +313,28 @@ export default function FarolEstatisticoPage() {
                       <span className="text-foreground">{s.currentDelay}</span>
                     </div>
                     <Progress value={(s.currentDelay / s.avgDelay) * 50} className="h-1 bg-amber-500/20" />
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-border/20 space-y-1">
+                  <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">
+                    Componentes do score (pontos) — não é probabilidade
+                  </p>
+                  {(s.scoreComponents ?? []).map((c) => (
+                    <div key={c.name} className="flex justify-between text-[10px] text-muted-foreground">
+                      <span>{c.name}</span>
+                      <span className="font-mono tabular-nums text-foreground">{c.points.toFixed(1)}</span>
+                    </div>
+                  ))}
+                  <div className="flex justify-between text-[10px] text-muted-foreground">
+                    <span>Arredondamento/limite 0–100</span>
+                    <span className="font-mono tabular-nums text-foreground">
+                      {(s.titanScore - (s.scoreComponents ?? []).reduce((a, c) => a + c.points, 0)).toFixed(1)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-[10px] font-semibold border-t border-border/20 pt-1">
+                    <span>Total</span>
+                    <span className="font-mono tabular-nums">{s.titanScore}/100</span>
                   </div>
                 </div>
 

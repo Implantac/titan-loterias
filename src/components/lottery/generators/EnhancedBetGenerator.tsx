@@ -32,7 +32,7 @@ const ICON_MAP: Record<string, any> = {
   bayesianScore: Microscope, transitionScore: Activity, multiDimensionalPattern: Database
 };
 
-const CATEGORY_LABELS = { basic: "Básicas", math: "Matemáticas", ai: "Inteligência Artificial" };
+const CATEGORY_LABELS = { basic: "Básicas", math: "Matemáticas", ai: "Heurísticas estatísticas" };
 
 export function EnhancedBetGenerator({ stats, config, onSaveBet }: Props) {
   const { draws, hotNumbers, coldNumbers } = useLotteryContext();

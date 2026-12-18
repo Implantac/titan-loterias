@@ -52,9 +52,9 @@ export interface StrategyInfo {
 
 export const STRATEGIES: StrategyInfo[] = [
   // Basic
-  { id: "smart", label: "Inteligente", desc: "Ponderação por frequência, tendência e ciclo", category: "basic" },
+  { id: "smart", label: "Ponderada", desc: "Ponderação por frequência, tendência e ciclo do histórico", category: "basic" },
   { id: "hot", label: "Quentes", desc: "Dezenas com alta frequência recente e momentum positivo", category: "basic" },
-  { id: "cold", label: "Frias", desc: "Dezenas atrasadas com ciclo vencido (prontas para sair)", category: "basic" },
+  { id: "cold", label: "Frias", desc: "Dezenas com maior atraso no histórico (atraso não as torna mais prováveis)", category: "basic" },
   { id: "balanced", label: "Equilibrada", desc: "Mix proporcional com equilíbrio par/ímpar e alto/baixo", category: "basic" },
   { id: "trend", label: "Tendência", desc: "Números com momentum ascendente nas últimas rodadas", category: "basic" },
   // Math
@@ -62,16 +62,16 @@ export const STRATEGIES: StrategyInfo[] = [
   { id: "primes", label: "Primos", desc: "Números primos ponderados por tendência e ciclo", category: "math" },
   { id: "golden", label: "Razão Áurea", desc: "Distribuição otimizada por φ (1.618)", category: "math" },
   { id: "sectors", label: "Setores", desc: "Cobertura equilibrada por faixas com melhor de cada setor", category: "math" },
-  { id: "lowDelay", label: "Baixo Atraso", desc: "Números com maior atraso + detecção de ciclo vencido", category: "math" },
+  { id: "lowDelay", label: "Baixo Atraso", desc: "Números com maior atraso em relação ao intervalo médio observado", category: "math" },
   { id: "pattern", label: "Padrão", desc: "Padrões par/ímpar, alto/baixo e consecutividade", category: "math" },
   { id: "cycle", label: "Ciclo", desc: "Seleção baseada no desvio padrão e regularidade de gaps", category: "math" },
-  // Modelos Estatísticos e Heurísticos de Posicionamento (Quantum, LSTM, XGBoost, Random Forest, Bayesiana, Markov)
-  { id: "quantum", label: "Análise Quantum", desc: "Padrões multi-dimensionais e ressonância estatística para cobertura", category: "ai" },
-  { id: "randomForest", label: "Random Forest", desc: "Ensemble de árvores de decisão e ponderação de frequência histórica para cobertura", category: "ai" },
-  { id: "xgboost", label: "XGBoost", desc: "Algoritmo de gradiente multi-fatorial com alto desempenho para cobertura", category: "ai" },
-  { id: "lstm", label: "Rede Neural (LSTM)", desc: "Reconhecimento de padrões profundos e recência em séries temporais para cobertura", category: "ai" },
-  { id: "bayesian", label: "Inferência Bayesiana", desc: "Atualização Bayesiana de probabilidades históricas para cobertura", category: "ai" },
-  { id: "markov_model", label: "Cadeia de Markov", desc: "Matriz de transição de estados numéricos para cobertura", category: "ai" },
+  // Heurísticas estatísticas (ids legados quantum/lstm/xgboost/randomForest mantidos por compatibilidade; os rótulos dizem o que são)
+  { id: "quantum", label: "Padrões Multi-Dimensionais", desc: "Heurística de padrões multi-dimensionais sobre o histórico (sem computação quântica)", category: "ai" },
+  { id: "randomForest", label: "Frequência e Tendência", desc: "Heurística ponderada de frequência e tendência histórica (sem árvores de decisão)", category: "ai" },
+  { id: "xgboost", label: "Multi-Fatorial Estatístico", desc: "Pontuação estatística multi-fatorial com desvio padrão e ciclos (sem gradient boosting)", category: "ai" },
+  { id: "lstm", label: "Padrões Temporais", desc: "Heurística de recência e intervalos entre aparições (sem rede neural)", category: "ai" },
+  { id: "bayesian", label: "Pontuação Bayesiana", desc: "Heurística com priors históricos atualizados (descreve o passado, não prevê sorteio)", category: "ai" },
+  { id: "markov_model", label: "Transição de Estados", desc: "Frequência histórica de transições entre concursos (heurística descritiva)", category: "ai" },
   // Modelos Estatísticos e Heurísticos (nomes analíticos complementares)
   { id: "frequencyTrend", label: "Frequência & Tendência", desc: "Heurística de frequência histórica ponderada, tendência e momentum", category: "math" },
   { id: "multiFactor", label: "Multi-Fatorial", desc: "Algoritmo estatístico multi-fatorial com desvio padrão e análise de gaps", category: "math" },
@@ -82,7 +82,7 @@ export const STRATEGIES: StrategyInfo[] = [
   // AI / Ensemble
   { id: "ml", label: "Ensemble Estatístico", desc: "Consenso ponderado dos 6 modelos estatísticos e heurísticos", category: "ai" },
   { id: "hybrid", label: "Estratégia Híbrida", desc: "Combina consenso dos modelos + análise de tendência + ciclos", category: "ai" },
-  { id: "titan_pro", label: "Titan Pro X", desc: "Motor de busca com otimização heurística agressiva", category: "ai" },
+  { id: "titan_pro", label: "Busca Heurística", desc: "Busca por jogos com maior aderência aos critérios estruturais escolhidos", category: "ai" },
 ];
 
 function isPrime(n: number): boolean {

@@ -264,7 +264,7 @@ export function runTemporalPatternScore(stats: NumberStats[], config: LotteryCon
   normalizeAndRank(scored);
   return {
     name: "TemporalPatternScore",
-    description: "TemporalPatternScore: Decomposição não-linear estatística com attention em gaps",
+    description: "Heurística de recência e intervalos (gaps) entre aparições no histórico",
     predictions: scored,
     performanceScore: null,
 
@@ -302,7 +302,7 @@ export function runBayesianScore(stats: NumberStats[], config: LotteryConfig): M
   normalizeAndRank(scored);
   return {
     name: "BayesianScore",
-    description: "Atualização bayesiana (antigo Bayesian Inference) com priors de ciclo e momentum",
+    description: "Pontuação com priors históricos de ciclo e momentum (heurística descritiva)",
     predictions: scored,
     performanceScore: null,
 
@@ -336,7 +336,7 @@ export function runTransitionScore(stats: NumberStats[], _config: LotteryConfig)
   normalizeAndRank(scored);
   return {
     name: "TransitionScore",
-    description: "Transições de estado (antigo Markov Chain) com detecção de periodicidade",
+    description: "Frequência histórica de transições entre concursos e periodicidade observada",
     predictions: scored,
     performanceScore: null,
 
@@ -371,7 +371,7 @@ export function runMultiDimensionalPatternScore(stats: NumberStats[], config: Lo
   normalizeAndRank(scored);
   return {
     name: "MultiDimensionalPatternScore",
-    description: "Detecção de padrões multi-dimensionais (antigo Quantum) usando ressonância",
+    description: "Heurística de padrões multi-dimensionais sobre frequência, atraso e dispersão",
     predictions: scored,
     performanceScore: null,
 
@@ -462,7 +462,7 @@ export function runEnsembleVoting(stats: NumberStats[], config: LotteryConfig, m
 
   return {
     name: "Votação por Consenso",
-    description: `Consenso de modelos com pesos calibrados por Lift histórico: ${weightDesc}`,
+    description: `Consenso das heurísticas com pesos pelo lift no backtest passado (não é vantagem futura): ${weightDesc}`,
     predictions: scored,
     performanceScore: null,
     confidence: 0,

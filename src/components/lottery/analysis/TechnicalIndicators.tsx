@@ -83,7 +83,7 @@ export const TechnicalIndicators = ({ analytics }: { analytics: AnalyticsSnapsho
         label="Saturação Global" 
         value={analytics.saturationScore.toFixed(1)} 
         suffix="%"
-        description="Percentual de esgotamento das tendências atuais. Sinaliza reversão iminente."
+        description="Medida descritiva de concentração do recorte recente. Não sinaliza reversão nem prevê sorteio."
         icon={Target}
       />
       <Indicator 
@@ -93,10 +93,10 @@ export const TechnicalIndicators = ({ analytics }: { analytics: AnalyticsSnapsho
         icon={BarChart}
       />
       <Indicator 
-        label="Confiança Alpha" 
+        label="Índice descritivo" 
         value={(100 - analytics.saturationScore).toFixed(1)} 
         suffix="α"
-        description="Confiança do sinal teórico baseado na ineficiência estatística detectada."
+        description="Índice derivado da saturação do recorte. Não é confiança nem probabilidade de acerto."
         icon={TrendingUp}
       />
     </div>
