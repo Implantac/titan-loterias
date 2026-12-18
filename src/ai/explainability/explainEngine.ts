@@ -30,17 +30,33 @@ export function explainGame(game: ScoredGame, lotteryId: string): string {
   return lines.join("\n");
 }
 
-export function explainWheeling(result: WheelingResult): string {
+export function explainWheeling(
+  result: WheelingResult & {
+    requestedGuarantee?: number;
+    guaranteeMet?: boolean;
+    exhaustiveValidation?: boolean;
+  },
+): string {
+  // O texto reflete o ENTREGUE, não o pedido: garantia só é chamada de
+  // garantia quando provada exaustivamente; abaixo do pedido ou amostral
+  // é dito explicitamente.
+  const requested = result.requestedGuarantee;
+  const guaranteeLine = result.exhaustiveValidation
+    ? result.guaranteeMet === false && requested !== undefined
+      ? `🎯 Garantia condicional provada: ${result.guarantee} acertos — ABAIXO do pedido de ${requested} (se todos os sorteados caírem na base)`
+      : `🎯 Garantia condicional provada: ${result.guarantee} acertos mínimos se todos os sorteados caírem na base`
+    : `🎯 Sem garantia provada (validação amostral): pior caso observado de ${result.guarantee} acertos` +
+      (requested !== undefined ? `; pedido de ${requested} não comprovado` : "");
   const lines = [
-    `🔒 **Fechamento Matemático**`,
+    `🔒 **Fechamento com cobertura condicional**`,
     `📋 Base: ${formatNumber(result.baseNumbers.length)} dezenas → ${formatNumber(result.totalGames)} jogos`,
-    `🎯 Garantia: ${formatNumber(result.guarantee)} pontos mínimos`,
+    guaranteeLine,
     `💰 Custo estimado: ${formatCurrency(result.estimatedCost)}`,
     "",
-    `**Validação de cobertura:**`,
-    `• Cobertura: ${formatNumber(result.coverageValidation.coveragePercent)}%`,
+    `**Validação de cobertura${result.exhaustiveValidation ? " (exaustiva)" : " (amostral — não comprova garantia)"}:**`,
+    `• Cobertura na faixa pedida: ${formatNumber(result.coverageValidation.coveragePercent)}% dos cenários condicionais`,
     `• Pior caso: ${formatNumber(result.coverageValidation.worstCase)} acertos`,
-    `• Combinações testadas: ${formatNumber(result.coverageValidation.testedCombinations)}`,
+    `• Cenários condicionais testados: ${formatNumber(result.coverageValidation.testedCombinations)}`,
     "",
     result.explanation,
     "",

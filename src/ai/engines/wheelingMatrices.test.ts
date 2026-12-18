@@ -53,16 +53,16 @@ describe('garantias provadas exaustivamente (pior caso condicional)', () => {
     expect(v.coveragePercent).toBe(100);
   });
 
-  it('PLAN GF e PLAN 18X24 anunciam 13, não 14 (pior caso real)', () => {
+  it('PLAN GF anuncia 13 (pior caso real) e PLAN 18X24 foi corrigida para garantir 14', () => {
     expect(WHEELING_MATRICES.lotofacil_gf.guarantee).toBe(13);
-    expect(WHEELING_MATRICES.lotofacil_18_14.guarantee).toBe(13);
+    expect(WHEELING_MATRICES.lotofacil_18_14.guarantee).toBe(14);
     // 14 é frequente mas não garantido: distribuição exaustiva completa.
     const gf = WHEELING_MATRICES.lotofacil_gf;
     const gfDist = validateWheelCoverage(gf.games, 18, 15, 15, 14, binomial(18, 15));
     expect(gfDist.distribution).toEqual({ 13: 396, 14: 408, 15: 12 });
     const m18 = WHEELING_MATRICES.lotofacil_18_14;
     const dist18 = validateWheelCoverage(m18.games, 18, 15, 15, 14, binomial(18, 15));
-    expect(dist18.distribution).toEqual({ 13: 110, 14: 682, 15: 24 });
+    expect(dist18.distribution).toEqual({ 14: 792, 15: 24 });
   });
 
   it('PLAN 21X50 é fixa e determinística: distribuição exaustiva exata', () => {

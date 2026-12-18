@@ -1,5 +1,5 @@
 import { LOTTERY_BET_COST } from "@/engine/betting-budget";
-import { getMatricesForLottery } from "@/ai/engines/wheelingMatrices";
+import { getMatricesForLottery, isUsableWheelingMatrix } from "@/ai/engines/wheelingMatrices";
 
 interface PickMatrixParams {
   lotteryId: string;
@@ -28,7 +28,10 @@ export function pickBestMatrix({
   targetGuarantee: _targetGuarantee = 14
 }: PickMatrixParams): { best: MatrixSuggestion | null; alternatives: MatrixSuggestion[]; reason: string } {
   const costPerGame = LOTTERY_BET_COST[lotteryId] || 3.0;
-  const available = getMatricesForLottery(lotteryId);
+  // Só matrizes utilizáveis com garantia condicional provada (pior caso
+  // exaustivo); legadas bloqueadas/sem prova nunca são sugeridas.
+  const available = getMatricesForLottery(lotteryId)
+    .filter(m => isUsableWheelingMatrix(m.id) && m.guarantee > 0);
 
   // Filter matrices that fit within budget and use no more than available base size
   const affordable = available
@@ -77,6 +80,6 @@ export function pickBestMatrix({
       guarantee: a.guarantee,
       cost: a.cost
     })),
-    reason: "Matriz otimizada para o seu orçamento atual."
+    reason: "Matriz fixa com garantia condicional provada (se os sorteados caírem na base), dentro do orçamento."
   };
 }
