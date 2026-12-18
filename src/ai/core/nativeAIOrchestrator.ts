@@ -60,7 +60,7 @@ export class NativeAIOrchestrator {
     const enginesUsed: string[] = ["intentClassifier"];
     let response: AIResponse;
 
-    const userProfile = (request.userProfile ?? null) as any;
+    const userProfile = (request.userProfile ?? null) as { totalGamesGenerated?: number } | null;
 
     switch (parsedIntent.intent) {
       case "generate_games":
@@ -105,7 +105,7 @@ export class NativeAIOrchestrator {
 
   private async handleGenerate(
     intent: ParsedIntent, lotteryId: string, draws: DrawResult[], stats: NumberStats[], engines: string[],
-    userProfile?: any,
+    userProfile?: { totalGamesGenerated?: number } | null | undefined,
   ): Promise<AIResponse> {
     engines.push("universalGenerator", "rankingEngine", "patternEngine");
     if (userProfile && userProfile.totalGamesGenerated >= 5) engines.push("userLearning");
@@ -189,7 +189,7 @@ export class NativeAIOrchestrator {
 
   private async handleSimulate(
     intent: ParsedIntent, lotteryId: string, draws: DrawResult[], stats: NumberStats[], engines: string[],
-    userProfile?: any,
+    userProfile?: { totalGamesGenerated?: number } | null | undefined,
   ): Promise<AIResponse> {
     engines.push("simulationEngine", "universalGenerator");
 
@@ -241,14 +241,14 @@ export class NativeAIOrchestrator {
   private async handleRank(
     intent: ParsedIntent, lotteryId: string, draws: DrawResult[], stats: NumberStats[],
     existingGames: number[][] | undefined, engines: string[],
-    userProfile?: any,
+    userProfile?: { totalGamesGenerated?: number } | null | undefined,
   ): Promise<AIResponse> {
     engines.push("rankingEngine");
 
     const gamesToRank = existingGames || generateGames({
       lotteryId, count: intent.quantity, riskProfile: intent.riskProfile,
       filters: intent.filters, stats, draws,
-      userProfile,
+      userProfile: userProfile as never,
     }).map(g => g.numbers);
 
     const ranked = rankGames(gamesToRank, lotteryId, stats, draws, intent.riskProfile);
