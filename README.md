@@ -66,7 +66,7 @@ Os IDs de produto/preço do Stripe têm fallback em
 | `npm run dev` | Servidor de desenvolvimento |
 | `npm run build` | Build de produção (com heap elevado — ver abaixo) |
 | `npm run preview` | Serve o build localmente |
-| `npm test` | Vitest (78 arquivos, 318 testes) |
+| `npm test` | Vitest (83 arquivos, 469 testes) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint 9 (flat config) |
 | `npm run test:e2e` | Playwright contra a URL publicada |
@@ -191,8 +191,8 @@ src/
   ai/          orquestrador e engines estatísticas (Markov, Bayes, HMM, padrões)
   core/        contratos/DTOs de borda (AI, worker, subscription, auth)
   engine/      domínio: fechamentos, estatística, evidência, backtest, banca
-  components/  UI (246 componentes)
-  pages/       40 páginas
+  components/  UI (254 componentes)
+  pages/       45 páginas
   hooks/       efeitos colaterais de dados
   workers/     7 arquivos de Web Worker (monte-carlo.worker e montecarlo.worker
                são dois Monte Carlo distintos — ver a nota abaixo)
