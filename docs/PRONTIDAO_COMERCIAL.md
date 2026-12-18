@@ -83,3 +83,14 @@ arquitetura/produto, documentados e não forçados:
 5. Backup com restauração testada.
 6. Termos e aviso de jogo de azar visíveis no cadastro, nos planos e no
    gerador — sem promessa de prêmio em nenhum material.
+
+## Atualização 18/12/2026 — código pronto para cobrar (branch pronto-para-cobrar)
+Corrigido no código, com testes: trigger de plano libera `service_role`
+(webhook grava plano; usuário comum segue bloqueado); webhook trata
+`charge.refunded` e `charge.dispute.created` e a varredura do vitalício
+exclui cobrança reembolsada/disputada; `past_due` mantém acesso (graça),
+`unpaid`/`canceled` rebaixam; evento sem vínculo grava alerta consultável
+em `billing_alerts` + log estruturado; checkout do vitalício aceita
+cartão+Pix (anual só cartão). Passo a passo manual em
+`docs/CHECKLIST_COBRANCA.md`. Continuam manuais: preços/webhook/Pix no
+Stripe live, secrets, deploy das migrations/functions e teste ponta a ponta.
