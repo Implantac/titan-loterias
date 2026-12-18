@@ -89,7 +89,7 @@ export function PricingSection() {
 
               <div className="p-4 rounded-xl bg-background/40 border border-white/5 mb-6">
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-3xl font-black font-mono text-foreground">R$ 69,90</span>
+                  <span className="text-3xl font-black tracking-tight whitespace-nowrap text-foreground">R$ 69,90</span>
                   <span className="text-xs text-muted-foreground">/ ano</span>
                 </div>
                 <p className="text-[11px] text-muted-foreground mt-1">
@@ -155,7 +155,7 @@ export function PricingSection() {
               {/* Price Callout with Anchoring */}
               <div className="p-4 sm:p-5 rounded-xl bg-primary/5 border border-primary/25 mb-6 relative">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-4xl sm:text-5xl font-black font-mono tracking-tight text-foreground">R$ 99,90</span>
+                  <span className="text-4xl sm:text-5xl font-black tracking-tight whitespace-nowrap text-foreground">R$ 99,90</span>
                   <span className="text-xs text-muted-foreground font-medium">pagamento único; confirme valor e métodos no checkout</span>
                 </div>
                 <p className="mt-3 border-t border-primary/15 pt-2 text-xs text-muted-foreground">Sem renovação automática neste plano. O anual é uma assinatura com renovação automática.</p>
