@@ -116,7 +116,7 @@ function idealRepeatCount(config: LotteryConfig): [number, number] {
 function frameBalance(game: number[], lotteryId: string): number {
   if (lotteryId !== "lotofacil") return 1;
   const frameCount = game.filter((n) => LOTOFACIL_FRAME.has(n)).length;
-  const centerCount = game.filter((n) => LOTOFACIL_CENTER.has(n)).length;
+  const _centerCount = game.filter((n) => LOTOFACIL_CENTER.has(n)).length;
   const rules = getLotteryRules(lotteryId);
   const idealFrame = rules.idealFrameRange || [8, 11];
   if (frameCount >= idealFrame[0] && frameCount <= idealFrame[1]) return 1;
@@ -168,7 +168,6 @@ function fibRatio(game: number[]): number {
 
 // Local helper types were centralized to '@/core/nativeAnalysisTypes'.
 // Keeping them here would increase duplication during future modularization.
-
 
 export function generatePatternAnalysis(
   report: NativePatternAnalysisReport,
@@ -262,7 +261,6 @@ export function generatePatternAnalysis(
 
 // Simulation types centralized to '@/core/nativeAnalysisTypes'.
 
-
 export function generateSimulationAnalysis(
   simulationData: SimulationData,
   config: LotteryConfig
@@ -315,7 +313,6 @@ export function generateSimulationAnalysis(
 // ═══════════════════════════════════════════
 
 // Massive simulation types centralized to '@/core/nativeAnalysisTypes'.
-
 
 export function generateMassiveSimAnalysis(
   topGames: MassiveTopGame[],
@@ -392,7 +389,6 @@ export function generateMassiveSimAnalysis(
 // ═══════════════════════════════════════════
 
 // Autonomous analysis types centralized to '@/core/nativeAnalysisTypes'.
-
 
 export function generateAutonomousAnalysis(
   report: AutonomousReport,

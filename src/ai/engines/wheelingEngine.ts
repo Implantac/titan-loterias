@@ -25,7 +25,7 @@ function findMatchingMatrix(lotteryId: string, baseSize: number, guarantee: numb
  */
 export function generateWheeling(request: WheelingRequest & { rng?: Rng }): WheelingResult {
   const rules = getLotteryRules(request.lotteryId);
-  const rng = request.rng;
+  const _rng = request.rng;
 
   const { baseNumbers, guarantee, pick } = request;
 
@@ -112,7 +112,6 @@ function generateCombinations(arr: number[], k: number): number[][] {
     return sampleCombinations(arr, k, 50000);
   }
 
-
   function backtrack(start: number, current: number[]) {
     if (current.length === k) {
       result.push([...current]);
@@ -143,7 +142,6 @@ function sampleCombinations(arr: number[], k: number, count: number, rng?: Rng):
   const seen = new Set<string>();
   const rnd = rng ?? { next: () => Math.random() };
 
-
   for (let i = 0; i < count * 2 && result.length < count; i++) {
     const combo: number[] = [];
     const pool = [...arr];
@@ -161,7 +159,6 @@ function sampleCombinations(arr: number[], k: number, count: number, rng?: Rng):
   }
   return result;
 }
-
 
 /**
  * Greedy covering algorithm — select minimum games to cover
@@ -258,7 +255,6 @@ function validateCoverage(
     testedCombinations: possibleDraws.length,
   };
 }
-
 
 /** Get recommended wheeling sizes for a lottery */
 export function getWheelingOptions(lotteryId: string): { base: number; estimatedGames: number; guarantee: number }[] {

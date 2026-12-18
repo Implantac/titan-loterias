@@ -48,7 +48,7 @@ export function AblationRankingPanel({ results, running, onRun }: Props) {
           </div>
         ) : (
           <div className="space-y-3">
-            {results.map((r, i) => (
+            {results.map((r, _i) => (
               <div key={r.indicator} className="space-y-1">
                 <div className="flex items-center justify-between text-[11px]">
                   <div className="flex items-center gap-2">

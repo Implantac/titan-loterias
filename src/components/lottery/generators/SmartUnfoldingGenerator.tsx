@@ -4,7 +4,7 @@ import { LotteryConfig } from "@/data/lotteries";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Dices, Copy, Sparkles, Check, Info, ShieldCheck, Trophy, SearchCheck, AlertCircle, RefreshCw } from "lucide-react";
+import { Dices, Copy, Sparkles, Check, Info, ShieldCheck, SearchCheck, AlertCircle, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { WHEEL_TEMPLATES, WheelTemplate, auditWheelTemplate, WheelGuaranteeAudit } from "@/engine/lottery-wheels";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";

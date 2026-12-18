@@ -2,22 +2,15 @@ import { useState, useMemo } from "react";
 import { NumberStats } from "@/engine/stats/statistics";
 import { LotteryConfig, DrawResult } from "@/data/lotteries";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  FlaskConical, Loader2, Plus, Trash2, Play, Trophy, Target,
-  BarChart3, TrendingUp, Medal, ChevronDown, ChevronUp, Brain
-} from "lucide-react";
+import { FlaskConical, Loader2, Plus, Trash2, Play, Trophy, Target, BarChart3, Medal, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLotteryContext } from "@/contexts/LotteryContext";
 import { AIAnalystBriefing } from "@/components/lottery/AIAnalystBriefing";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip,
-  ResponsiveContainer, Cell
-} from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, ResponsiveContainer } from "recharts";
 import { PRIZE_MAP } from "@/engine/simulators/lib/simulation-utils";
 
 interface SimGame {
@@ -37,7 +30,6 @@ interface SimResult {
   aiEvaluation?: { confidence: number; reasons: string[] };
 }
 
-
 interface Props {
   stats: NumberStats[];
   config: LotteryConfig;
@@ -46,7 +38,7 @@ interface Props {
 
 // PRIZE_MAP centralized in @/engine/simulators/lib/simulation-utils
 
-export function ComparativeSimulatorPanel({ stats, config, draws }: Props) {
+export function ComparativeSimulatorPanel({ stats: _stats, config, draws }: Props) {
   const { farol } = useLotteryContext();
   const [games, setGames] = useState<SimGame[]>([]);
 
@@ -58,8 +50,8 @@ export function ComparativeSimulatorPanel({ stats, config, draws }: Props) {
 
   const addGame = () => {
     const nums = inputValue
-      .replace(/[^\d,\s\-]/g, "")
-      .split(/[\s,\-]+/)
+      .replace(/[^\d,\s-]/g, "")
+      .split(/[\s,-]+/)
       .map(Number)
       .filter(n => n >= 1 && n <= config.numbers);
 
@@ -155,7 +147,7 @@ export function ComparativeSimulatorPanel({ stats, config, draws }: Props) {
 
   const chartData = useMemo(() => {
     if (!results) return [];
-    return results.map((r, i) => ({
+    return results.map((r, _i) => ({
       name: r.game.label,
       média: r.avgHits,
       melhor: r.bestHit,
@@ -163,7 +155,7 @@ export function ComparativeSimulatorPanel({ stats, config, draws }: Props) {
     }));
   }, [results]);
 
-  const COLORS = ["hsl(var(--primary))", "hsl(var(--accent))", "#22c55e", "#f59e0b", "#ef4444", "#8b5cf6"];
+  const _COLORS = ["hsl(var(--primary))", "hsl(var(--accent))", "#22c55e", "#f59e0b", "#ef4444", "#8b5cf6"];
 
   return (
     <div className="rounded-xl bg-card border border-border p-5">
@@ -338,7 +330,6 @@ export function ComparativeSimulatorPanel({ stats, config, draws }: Props) {
                 ))}
               </div>
             </div>
-
 
             {/* Chart toggle */}
             <button

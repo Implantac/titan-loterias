@@ -9,18 +9,12 @@
 
 import { DrawResult, LotteryConfig } from "@/data/lotteries";
 import { NumberStats, computeFrequencyStats } from "@/engine/stats/statistics";
-import { validateLotteryData, DataQualityReport } from "@/engine/validation/DataQuality";
+import { validateLotteryData } from "@/engine/validation/DataQuality";
 import { LeakageDetector } from "@/engine/validation/leakage-detector";
-import { analyzeEvidence, EvidenceReport } from "@/engine/stats/evidence-engine";
 import { BenchmarkEngine, StrategyBenchmarkResult } from "@/engine/stats/benchmark-engine";
 import { StressTestEngine, StressTestResult } from "@/engine/evidence/StressTestEngine";
 import { AblationEngine } from "@/engine/evidence/ablation-engine";
-import { 
-  QuantitativeDecisionResult, 
-  DecisionVerdict, 
-  RobustnessReport,
-  EvidenceGrade
-} from "@/engine/contracts/quant";
+import { QuantitativeDecisionResult, DecisionVerdict, EvidenceGrade } from "@/engine/contracts/quant";
 
 export interface DecisionRequest {
   lotteryId: string;
@@ -49,7 +43,7 @@ export class QuantitativeDecisionPipeline {
     
     // Leakage detection (Phase 2 integration)
     const hasLeakage = LeakageDetector.detect(
-      (historicalDraws) => generatedGames[0] || [], // Mock model function for leakage check
+      (_historicalDraws) => generatedGames[0] || [], // Mock model function for leakage check
       draws,
       draws.length - 2
     );
@@ -75,7 +69,6 @@ export class QuantitativeDecisionPipeline {
       () => generatedGames[0] || [],
       { windowSize: 30, testSize: 10, mode: "rolling" }
     );
-
 
     // 4. ABLATION ANALYSIS (Indicator Contribution)
     const ablationResults = await AblationEngine.runAblation(
@@ -116,7 +109,6 @@ export class QuantitativeDecisionPipeline {
         lift: benchmark.lift / 100 + 1,
         zScore: benchmark.zScore
       },
-
 
       benchmark: {
         lift: benchmark.lift,

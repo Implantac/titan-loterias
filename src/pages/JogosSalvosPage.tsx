@@ -1,11 +1,8 @@
-import { useState, useMemo } from "react";
-import { LOTTERIES, LotteryConfig } from "@/data/lotteries";
+import { useState } from "react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Bookmark, Loader2, Trash2, Target, Download, FileSpreadsheet, Zap, Ticket, Repeat } from "lucide-react";
 import { isSimpleResultLottery, countSavedGameMatches } from "../../supabase/functions/_shared/result-comparison";
 import { useSavedBets, SavedBet } from "@/hooks/useSavedBets";
@@ -20,7 +17,6 @@ import { ExportCaixaDialog } from "@/components/lottery/ExportCaixaDialog";
 import { PhysicalTicketCheckerDialog } from "@/components/lottery/PhysicalTicketCheckerDialog";
 import { TeimosinhaCycleTrackerDialog } from "@/components/lottery/TeimosinhaCycleTrackerDialog";
 import { toast } from "sonner";
-
 
 const DRAW_RANGE_OPTIONS = [
   { value: "10", label: "Últimos 10" },

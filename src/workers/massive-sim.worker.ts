@@ -78,7 +78,7 @@ function bitsetIntersectionCount(a: Uint32Array, b: Uint32Array): number {
 }
 
 // ─── Pattern analysis ───
-function analyzePattern(numbers: number[], maxNumber: number) {
+function analyzePattern(numbers: number[], _maxNumber: number) {
   let evenCount = 0, sum = 0, consecutivePairs = 0, clusters = 1;
   for (let i = 0; i < numbers.length; i++) {
     const n = numbers[i]; sum += n;

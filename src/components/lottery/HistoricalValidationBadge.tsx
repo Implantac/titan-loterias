@@ -1,9 +1,8 @@
 import { useMemo } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Trophy, TrendingUp } from "lucide-react";
+import { Trophy } from "lucide-react";
 import { DrawResult, LotteryConfig } from "@/data/lotteries";
-import { validateAgainstHistory, HistoricalValidation } from "@/engine/generation-filters";
+import { validateAgainstHistory } from "@/engine/generation-filters";
 
 interface Props {
   bet: number[];

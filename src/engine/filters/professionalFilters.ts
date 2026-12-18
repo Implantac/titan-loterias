@@ -209,7 +209,7 @@ export function filterMaxDelay(
   };
 }
 
-export function filterPrimes(bet: number[], profile: LotteryProfile): FilterResult {
+export function filterPrimes(bet: number[], _profile: LotteryProfile): FilterResult {
   const primes = bet.filter(isPrime).length;
   const expected = bet.length * 0.3; // ~30% dos números até 100 são primos
   const score = clamp01(1 - Math.abs(primes - expected) / expected);

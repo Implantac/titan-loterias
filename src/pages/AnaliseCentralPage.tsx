@@ -1,12 +1,8 @@
 import { useState, lazy, Suspense } from "react";
 import { useLotteryContext } from "@/contexts/LotteryContext";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { LotteryContextBanner } from "@/components/LotteryContextBanner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  PieChart, Zap, Grid3X3, Brain, Bot, 
-  BarChart3, Activity, TrendingUp, Search, Info
-} from "lucide-react";
+import { PieChart, Zap, Grid3X3, Brain, Bot } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { m, AnimatePresence } from "framer-motion";
 import { LotterySyncStatus } from "@/components/lottery/LotterySyncStatus";
@@ -32,7 +28,7 @@ const LazyFallback = () => (
 );
 
 const AnaliseCentralPage = () => {
-  const { config } = useLotteryContext();
+  const { config: _config } = useLotteryContext();
   const [activeTab, setActiveTab] = useState("farol");
 
   return (
@@ -83,7 +79,6 @@ const AnaliseCentralPage = () => {
             </TabsTrigger>
           </TabsList>
         </div>
-
 
         <div className="mt-6">
           <AnimatePresence mode="wait">

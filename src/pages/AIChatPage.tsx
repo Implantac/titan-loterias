@@ -5,10 +5,7 @@ import { useLotteryContext } from "@/contexts/LotteryContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUserLearning } from "@/hooks/useUserLearning";
 import { useSavedBets } from "@/hooks/useSavedBets";
-import {
-  MessageCircle, Send, Trash2, Sparkles, Bot, User, StopCircle, Copy, Check,
-  Brain, Zap, Cloud, Layers, BookmarkCheck, ArrowRight, Volume2, VolumeX, Mic, MicOff, Share2
-} from "lucide-react";
+import { Send, Trash2, Sparkles, Bot, User, StopCircle, Copy, Check, Brain, Zap, Cloud, Layers, BookmarkCheck, ArrowRight, Volume2, VolumeX, Mic, MicOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
@@ -154,7 +151,7 @@ const AIChatPage = () => {
   const [gamesToExport, setGamesToExport] = useState<number[][]>([]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const _textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const assistantBufferRef = useRef("");
 

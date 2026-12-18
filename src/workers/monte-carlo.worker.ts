@@ -12,7 +12,7 @@ interface StatInput {
 }
 
 interface ConfigInput { id: string; name: string; numbers: number; pick: number; color: string; icon: string; }
-interface DrawInput { concurso: number; date: string; numbers: number[]; }
+interface _DrawInput { concurso: number; date: string; numbers: number[]; }
 
 function generateSmartDraw(stats: StatInput[], config: ConfigInput): number[] {
   const sorted = [...stats].sort((a, b) => {
@@ -151,7 +151,7 @@ type MonteCarloJob = {
   };
 };
 
-type MonteCarloProgress = {
+type _MonteCarloProgress = {
   type: "progress";
   data: { completed: number; total: number; strategy: string };
 };
@@ -187,7 +187,6 @@ type MonteCarloResult = {
 };
 
 type WorkerRunMCTypedMsg = { type: "run_monte_carlo"; job: MonteCarloJob };
-
 
 // ─── Simulation logic ───
 
@@ -233,7 +232,6 @@ self.onmessage = (e: MessageEvent) => {
     const performances: MonteCarloResult["data"]["performances"] = [];
     const convergenceData: MonteCarloResult["data"]["convergenceData"] = [];
 
-
     const strategiesToRun = simConfig.compareWithRandom
       ? [...new Set([...simConfig.strategies, "smart"])]
       : [...new Set(simConfig.strategies)];
@@ -266,7 +264,6 @@ self.onmessage = (e: MessageEvent) => {
           strategy: label,
         });
       });
-
 
       const avgHits = totalHits / iterPerStrategy;
       const hitRate4Plus = Object.entries(hitDist).filter(([h]) => Number(h) >= 4).reduce((s, [, c]) => s + c, 0) / iterPerStrategy;
@@ -307,7 +304,6 @@ self.onmessage = (e: MessageEvent) => {
       expectedFullHits: Math.round((p.hitRateFull / 100) * gamesPerYear * 10000) / 10000,
       roi: Math.round(p.expectedValue * 100) / 100,
     }));
-
 
     self.postMessage({
       type: "result",

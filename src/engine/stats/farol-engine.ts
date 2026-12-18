@@ -49,7 +49,7 @@ export function computeFarolStats(
   let currentCycle = 1;
   let missingInCycle = new Set(Array.from({ length: totalNumbers }, (_, i) => i + 1));
   const drawsToClose: number[] = [];
-  const cycleCount = 0;
+  const _cycleCount = 0;
   let currentCycleDraws = 0;
 
   // Process draws from oldest to newest to track cycles
@@ -159,7 +159,6 @@ export function computeFarolStats(
         logisticsScore * 0.10
       )
     )));
-
 
     const titanGrade = 
       titanScore >= 90 ? "Elite" :

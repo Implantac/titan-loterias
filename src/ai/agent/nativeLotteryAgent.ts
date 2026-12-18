@@ -11,8 +11,7 @@
 
 import { DrawResult, LotteryConfig } from "@/data/lotteries";
 import { NumberStats } from "@/engine/stats/statistics";
-import { LOTTERY_RULES, getLotteryRules, PRIMES, FIBONACCI, LOTOFACIL_FRAME } from "../knowledge/lotteriesKnowledge";
-import { STRATEGIES } from "../knowledge/strategiesKnowledge";
+import { getLotteryRules, PRIMES, FIBONACCI, LOTOFACIL_FRAME } from "../knowledge/lotteriesKnowledge";
 import { generateGames } from "../generators/universalGameGenerator";
 import { detectIntent } from "../intent/detectIntent";
 import { createXorshift32, hashStringToSeed } from "../core/rng";
@@ -320,7 +319,7 @@ export class NativeLotteryAgent {
     return lines.join("\n");
   }
 
-  private buildBudgetResponse(rules: any, rawBudget: string, draws: DrawResult[]): string {
+  private buildBudgetResponse(rules: any, rawBudget: string, _draws: DrawResult[]): string {
     const budget = parseFloat(rawBudget.replace(",", "."));
     const price = LOTTERY_BET_COST[rules.id] || rules.ticketPrice || 3.5;
     const maxGames = Math.floor(budget / price);
@@ -474,7 +473,7 @@ export class NativeLotteryAgent {
     return lines.join("\n");
   }
 
-  private buildDueNumbersResponse(rules: any, stats: NumberStats[], draws: DrawResult[]): string {
+  private buildDueNumbersResponse(rules: any, stats: NumberStats[], _draws: DrawResult[]): string {
     const sorted = [...stats].sort((a, b) => b.lastSeen - a.lastSeen);
     const mostDelayed = sorted.slice(0, 10);
 
@@ -546,7 +545,7 @@ export class NativeLotteryAgent {
     return lines.join("\n");
   }
 
-  private buildWheelingExplanation(rules: any): string {
+  private buildWheelingExplanation(_rules: any): string {
     const lines: string[] = [
       `### 🔒 O que são Fechamentos Matemáticos & Matrizes Titan?`,
       `Um **fechamento (wheeling)** é uma técnica combinatória avançada que permite apostar em um conjunto maior de dezenas do que o permitido em uma única aposta, garantindo um piso mínimo de premiação por uma fração do custo de um jogo desdobrado convencional.`,
@@ -567,7 +566,7 @@ export class NativeLotteryAgent {
     return lines.join("\n");
   }
 
-  private buildSplitAvoidanceExplanation(rules: any): string {
+  private buildSplitAvoidanceExplanation(_rules: any): string {
     const lines: string[] = [
       `### 🛡️ Estratégia Anti-Divisão de Prêmio (Split-Avoidance)`,
       `**A maior frustração de um apostador não é apenas errar — é acertar a Sena ou os 15 pontos e ter que dividir o prêmio com dezenas de pessoas.**`,
@@ -643,7 +642,7 @@ export class NativeLotteryAgent {
     return lines.join("\n");
   }
 
-  private buildBestApproachResponse(rules: any, draws: DrawResult[]): string {
+  private buildBestApproachResponse(rules: any, _draws: DrawResult[]): string {
     const lines: string[] = [
       `### 🎯 Guia Tático Recomendado — ${rules.name}`,
       `Para maximizar a consistência e eliminar erros amadores no próximo concurso, siga este checklist quantitativo:`,

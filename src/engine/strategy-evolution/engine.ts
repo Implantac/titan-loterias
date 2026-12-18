@@ -6,20 +6,11 @@ import { LOTTERY_BET_COST } from "@/engine/betting-budget";
  */
 
 import { DrawResult, LotteryConfig } from "@/data/lotteries";
-import { NumberStats, computeFrequencyStats } from "@/features/statistics/engine";
-import { generateByStrategy, Strategy } from "@/engine/strategies";
+import { computeFrequencyStats } from "@/features/statistics/engine";
+import { generateByStrategy } from "@/engine/strategies";
 import { analyzeEvidence, runMonteCarloSim } from "@/engine/stats/evidence-engine";
 
-import {
-  StrategyDefinition,
-  StrategyMetrics,
-  RankingEntry,
-  EvolutionSuggestion,
-  LabConfig,
-  LabResult,
-  StrategyParams,
-  StrategyGames,
-} from "./types";
+import { StrategyDefinition, StrategyMetrics, RankingEntry, EvolutionSuggestion, LabConfig, LabResult, StrategyGames } from "./types";
 import { getStrategiesForLottery, getStrategy, STRATEGY_REGISTRY } from "./strategies-registry";
 
 // ═══════════════════════════════════════════════════════
@@ -130,7 +121,6 @@ function backtestStrategy(
     evidenceExplanation: evidence.explanation
   };
 }
-
 
 function getCostForLottery(lotteryId: string): number {
   const costs: Record<string, number> = LOTTERY_BET_COST;

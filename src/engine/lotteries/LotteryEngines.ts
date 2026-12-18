@@ -1,4 +1,3 @@
-import { DrawResult, LotteryConfig } from "@/data/lotteries";
 
 /**
  * Motor Quantitativo Especializado para Mega-Sena.

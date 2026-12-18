@@ -1,12 +1,5 @@
 import { ModelRegistry } from "./modelRegistry";
-import { 
-  runFrequencyTrendScore, 
-  runMultiFactorScore, 
-  runTemporalPatternScore, 
-  runBayesianScore, 
-  runTransitionScore, 
-  runMultiDimensionalPatternScore 
-} from "../ai/ml-models";
+import { runFrequencyTrendScore, runMultiFactorScore, runTemporalPatternScore } from "../ai/ml-models";
 
 export function initializeModelRegistry() {
   ModelRegistry.register({
@@ -17,7 +10,7 @@ export function initializeModelRegistry() {
     version: "2.1.0",
     requiresTrainingData: false,
     predict: (stats, config) => runFrequencyTrendScore(stats, config),
-    evaluate: (pred, truth) => ({ hits: 0 })
+    evaluate: (_pred, _truth) => ({ hits: 0 })
   });
 
   ModelRegistry.register({
@@ -28,7 +21,7 @@ export function initializeModelRegistry() {
     version: "2.1.0",
     requiresTrainingData: false,
     predict: (stats, config) => runMultiFactorScore(stats, config),
-    evaluate: (pred, truth) => ({ hits: 0 })
+    evaluate: (_pred, _truth) => ({ hits: 0 })
   });
 
   ModelRegistry.register({
@@ -39,7 +32,7 @@ export function initializeModelRegistry() {
     version: "2.1.0",
     requiresTrainingData: true,
     predict: (stats, config) => runTemporalPatternScore(stats, config),
-    evaluate: (pred, truth) => ({ hits: 0 })
+    evaluate: (_pred, _truth) => ({ hits: 0 })
   });
   
   // Register others...

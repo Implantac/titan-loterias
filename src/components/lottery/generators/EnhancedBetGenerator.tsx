@@ -6,7 +6,6 @@ import { GenerationFilters, DEFAULT_FILTERS, generateWithFilters } from "@/engin
 import { GeneratorFiltersPanel } from "@/components/lottery/generators/GeneratorFiltersPanel";
 import { HistoricalValidationBadge } from "@/components/lottery/HistoricalValidationBadge";
 import { GameAnalysisBlock } from "@/components/lottery/analysis/GameAnalysisBlock";
-import { AnimatePresence } from "framer-motion";
 import { Sparkles, RefreshCw, Flame, Snowflake, Shuffle, Hash, Sigma, Ratio, Grid3X3, Clock, BarChart3, TrendingUp, Repeat, Layers, Brain, Zap, Binary, Microscope, Globe, Activity, Cpu, Network, Database, LayoutGrid } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -32,7 +31,6 @@ const ICON_MAP: Record<string, any> = {
   frequencyTrend: TrendingUp, multiFactor: Layers, temporalPattern: Clock,
   bayesianScore: Microscope, transitionScore: Activity, multiDimensionalPattern: Database
 };
-
 
 const CATEGORY_LABELS = { basic: "Básicas", math: "Matemáticas", ai: "Inteligência Artificial" };
 

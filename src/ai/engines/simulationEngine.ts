@@ -3,9 +3,8 @@
  * High-performance simulation for game testing
  */
 
-import { DrawResult } from "@/data/lotteries";
 import { getLotteryRules } from "../knowledge/lotteriesKnowledge";
-import type { SimulationResult, SimulatedGameResult, StrategyComparison } from "../core/aiTypes";
+import type { SimulationResult, SimulatedGameResult } from "../core/aiTypes";
 
 let _seed = 1;
 function fastRandom(): number {

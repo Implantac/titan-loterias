@@ -1,18 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { m, AnimatePresence } from 'framer-motion';
-import { 
-  Brain, 
-  Sparkles, 
-  Target, 
-  ChevronRight, 
-  X, 
-  CheckCircle2, 
-  ArrowRight,
-  Zap,
-  Trophy
-} from 'lucide-react';
+import { m } from 'framer-motion';
+import { Brain, Sparkles, Target, X, ArrowRight, Zap, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 import { useLotteryContext } from '@/contexts/LotteryContext';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -65,7 +54,6 @@ export function GuidedOnboarding() {
     }
   ];
 
-
   const handleNext = () => {
     if (currentStep < steps.length - 1) {
       setCurrentStep(prev => prev + 1);
@@ -79,8 +67,6 @@ export function GuidedOnboarding() {
     setIsOpen(false);
     navigate('/gerador', { state: { fromOnboarding: true, lotteryId: config.id } });
   };
-
-
 
   const handleSkip = () => {
     localStorage.setItem('titan_onboarding_completed', 'true');

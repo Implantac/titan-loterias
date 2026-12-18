@@ -1,7 +1,7 @@
 import { NumberStats } from "@/engine/stats/statistics";
 import { LotteryConfig, DrawResult } from "@/data/lotteries";
 import { generateByStrategy, Strategy, STRATEGIES } from "@/engine/strategies";
-import { calculateConsistency, calculateWinRate, PRIZE_MAP } from "./lib/simulation-utils";
+import { calculateConsistency, PRIZE_MAP } from "./lib/simulation-utils";
 
 // ═══════════════════════════════════════════════════════
 // Simulador Massivo de Monte Carlo

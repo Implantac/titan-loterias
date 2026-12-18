@@ -1,15 +1,7 @@
 import React from "react";
 import { useLotteryContext } from "@/contexts/LotteryContext";
 import { motion } from "framer-motion";
-import { 
-  Flame, 
-  Snowflake, 
-  TrendingUp, 
-  TrendingDown, 
-  CircleDot,
-  Activity,
-  Zap
-} from "lucide-react";
+import { TrendingUp, TrendingDown, Activity } from "lucide-react";
 import { 
   Tooltip,
   TooltipContent,
@@ -19,7 +11,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 
 export function HeatmapInteligente() {
-  const { farol, config } = useLotteryContext();
+  const { farol, config: _config } = useLotteryContext();
 
   if (!farol || farol.length === 0) return null;
 

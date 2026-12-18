@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { ShieldCheck, TrendingUp, AlertTriangle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 

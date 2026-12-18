@@ -4,10 +4,9 @@ import { PlanGate } from "@/components/PlanGate";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
 import { LotteryContextBanner } from "@/components/LotteryContextBanner";
-import { ComplianceDisclaimer } from "@/components/common/ComplianceDisclaimer";
 import { ComparativeSimulatorPanel } from "@/components/lottery/simulators/ComparativeSimulatorPanel";
 import { StrategyBriefingPanel } from "@/components/lottery/analysis/StrategyBriefingPanel";
-import { FlaskConical, Loader2, Calculator } from "lucide-react";
+import { FlaskConical, Loader2 } from "lucide-react";
 import { InvestmentSimulator } from "@/components/lottery/simulators/InvestmentSimulator";
 
 const HistoricalSimulatorPanel = lazy(() => import("@/components/lottery/simulators/HistoricalSimulatorPanel").then(m => ({ default: m.HistoricalSimulatorPanel })));

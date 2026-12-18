@@ -1,12 +1,8 @@
 import { useState, lazy, Suspense } from "react";
 import { useLotteryContext } from "@/contexts/LotteryContext";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { LotteryContextBanner } from "@/components/LotteryContextBanner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  History, ClipboardCheck, Star, 
-  Calendar, Trophy, Search, FileText
-} from "lucide-react";
+import { ClipboardCheck, Star, Calendar } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { m, AnimatePresence } from "framer-motion";
 
@@ -23,7 +19,7 @@ const LazyFallback = () => (
 );
 
 const HistoricoUnificadoPage = () => {
-  const { config } = useLotteryContext();
+  const { config: _config } = useLotteryContext();
   const [activeTab, setActiveTab] = useState("resultados");
 
   return (
@@ -68,7 +64,6 @@ const HistoricoUnificadoPage = () => {
             </TabsTrigger>
           </TabsList>
         </div>
-
 
         <div className="mt-6">
           <AnimatePresence mode="wait">

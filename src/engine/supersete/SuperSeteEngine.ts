@@ -1,4 +1,4 @@
-import { DrawResult, LotteryConfig } from "@/data/lotteries";
+import { DrawResult } from "@/data/lotteries";
 
 export class SuperSeteEngine {
   static validateIntegrity(game: number[]): boolean {

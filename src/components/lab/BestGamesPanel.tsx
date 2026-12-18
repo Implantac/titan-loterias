@@ -18,7 +18,7 @@ import {
 import { SmartPickCard } from "./SmartPickCard";
 import { DrawTestDialog } from "@/components/lottery/DrawTestDialog";
 
-export function BestGamesPanel({ rankedGames, lotteryId, lotteryName, pick, maxNum }: {
+export function BestGamesPanel({ rankedGames, lotteryId, lotteryName: _lotteryName, pick: _pick, maxNum }: {
   rankedGames: GameQuality[];
   lotteryId: string;
   lotteryName: string;

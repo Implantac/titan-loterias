@@ -1,5 +1,5 @@
-import { NumberStats, PairStats } from "@/engine/stats/statistics";
-import { DrawResult, LotteryConfig } from "@/data/lotteries";
+import { NumberStats } from "@/engine/stats/statistics";
+import { DrawResult } from "@/data/lotteries";
 
 /**
  * Analytics Core - Centralized intelligence engine for Titan Loterias.

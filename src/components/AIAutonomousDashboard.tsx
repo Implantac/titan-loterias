@@ -9,17 +9,9 @@ import { NumberStats } from "@/engine/stats/statistics";
 import { runAutonomousAnalysis, AutonomousAIReport } from "@/engine/ai/autonomous-ai";
 import { generateAutonomousAnalysis } from "@/engine/ai/native-analysis";
 import { useToast } from "@/hooks/use-toast";
-import {
-  Brain, TrendingUp, TrendingDown, Zap, Target, RefreshCw, Sparkles,
-  AlertTriangle, CheckCircle, ArrowUp, ArrowDown, Minus, Loader2,
-  Activity, Trophy, GitBranch, Link2, Timer, Gauge, Dice1, TriangleAlert, FlaskConical, Snowflake
-} from "lucide-react";
-import { m, AnimatePresence } from "framer-motion";
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
-  PieChart, Pie, Cell, Legend, ScatterChart, Scatter, ZAxis, LineChart, Line
-} from "recharts";
+import { Brain, TrendingUp, TrendingDown, Zap, Target, RefreshCw, Sparkles, CheckCircle, ArrowUp, ArrowDown, Minus, Loader2, Activity, Trophy, GitBranch, Link2, Timer, Gauge, Dice1, TriangleAlert, FlaskConical } from "lucide-react";
+import { m } from "framer-motion";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, PieChart, Pie, Cell, Legend, ScatterChart, Scatter, ZAxis } from "recharts";
 import { AutonomousGamesPanel } from "./ai-autonomous/AutonomousGamesPanel";
 
 interface Props {
@@ -375,7 +367,7 @@ export function AIAutonomousDashboard({ config, draws, stats }: Props) {
                     </tr>
                   </thead>
                   <tbody>
-                    {report.rankings.slice(0, 40).map((r, i) => (
+                    {report.rankings.slice(0, 40).map((r, _i) => (
                       <tr key={r.number} className="border-b border-white/[0.02] hover:bg-primary/5 transition-all duration-300 group/row cursor-default">
                         <td className="py-4 px-6 font-mono text-[10px] text-muted-foreground group-hover/row:text-primary transition-colors italic">{r.rank}</td>
                         <td className="py-4 px-6">
@@ -459,7 +451,6 @@ export function AIAutonomousDashboard({ config, draws, stats }: Props) {
                 </CardContent>
               </Card>
             </div>
-
 
           <div className="grid lg:grid-cols-1 gap-6">
             <Card className="glass-card border-white/10 shadow-xl rounded-[2rem] overflow-hidden group/chart-card">

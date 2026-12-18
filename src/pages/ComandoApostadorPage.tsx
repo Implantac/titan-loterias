@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
-import { Command, Trophy, Wallet, Target, TrendingUp, Info as InfoIcon, Loader2, ShieldCheck, AlertCircle, Search } from "lucide-react";
+import { Command, Trophy, Wallet, Target, TrendingUp, Loader2, ShieldCheck, AlertCircle, Search } from "lucide-react";
 import { useLotteryContext } from "@/contexts/LotteryContext";
 import { CycleThermometer } from "@/components/lottery/analysis/CycleThermometer";
 import { DataHealthPanel } from "@/components/lottery/analysis/DataHealthPanel";
@@ -35,8 +35,6 @@ import { QuantitativeDecisionResult } from "@/engine/contracts/quant";
 import { generateGames } from "@/ai/generators/universalGameGenerator";
 import { computeFrequencyStats } from "@/engine/stats/statistics";
 import { createXorshift32, hashStringToSeed } from "@/ai/core/rng";
-
-
 
 export default function ComandoApostadorPage() {
   const { selectedLottery, config: lotteryConfig, draws, stats } = useLotteryContext();
@@ -137,7 +135,6 @@ export default function ComandoApostadorPage() {
       budget,
     });
   }, [selectedLottery, baseSize, budget]);
-
 
   if (!lotteryConfig) return null;
 
@@ -247,7 +244,6 @@ export default function ComandoApostadorPage() {
           )}
         </div>
       </div>
-
 
       <div className="grid lg:grid-cols-2 gap-4">
         <QuickCompareBet

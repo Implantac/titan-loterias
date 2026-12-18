@@ -6,20 +6,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
-import {
-  Search, Brain, Loader2, TrendingUp, TrendingDown, BarChart3, Zap, Target,
-  GitBranch, Layers, RefreshCw, AlertTriangle, Sparkles, ArrowRight, Clock, Hash,
-} from "lucide-react";
+import { Search, Brain, Loader2, TrendingUp, TrendingDown, BarChart3, Zap, Target, GitBranch, Layers, RefreshCw, AlertTriangle, Sparkles, ArrowRight, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { DrawResult, LotteryConfig } from "@/data/lotteries";
 import { NumberStats } from "@/engine/stats/statistics";
 import { detectPatterns, PatternReport } from "@/engine/ai/pattern-detector";
 import { generatePatternAnalysis } from "@/engine/ai/native-analysis";
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
-  ScatterChart, Scatter, ZAxis, LineChart, Line,
-} from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ScatterChart, Scatter, ZAxis } from "recharts";
 
 interface Props {
   config: LotteryConfig;

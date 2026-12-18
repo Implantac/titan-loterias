@@ -69,7 +69,7 @@ export function strategyFrequency(
   const candidates = sorted.slice(0, topN).map(s => s.number);
   const weights = new Map<number, number>();
   
-  sorted.forEach((s, idx) => {
+  sorted.forEach((s, _idx) => {
     // Weight based on frequency rank + recent frequency boost
     const recentFreq = computeRecentFrequency(s.number, draws, 20);
     const totalWeight = s.frequency * 0.6 + recentFreq * 0.4;
@@ -283,7 +283,7 @@ export function strategyCoverage(
   lotteryId: string,
   topN: number = 22
 ): StrategyResult {
-  const rules = getLotteryRules(lotteryId);
+  const _rules = getLotteryRules(lotteryId);
   
   // Select maximum coverage pool
   // Mix: top frequency + top delayed + primes + fibonacci
@@ -525,7 +525,6 @@ export function strategyLotofacilJackpot(
   // Alvo de repetição — constante centralizada (mediana da faixa 7-11)
   const repTarget = LOTOFACIL_REPEAT_TARGET;
 
-
   // ═══ Fechamento de ciclo 1-25: dezenas ausentes nos últimos ~12 sorteios têm
   // altíssima pressão estatística (ciclo médio Lotofácil ≈ 28-32 sorteios) ═══
   const cycleWindow = draws.slice(0, 12);
@@ -628,7 +627,6 @@ export function strategyLotofacilJackpot(
   enforceAxis(lotofacilCol, "col");
   enforceAxis(lotofacilRow, "row");
   candidates = candidates.sort((a, b) => a - b);
-
 
   const weights = new Map<number, number>();
   scored.forEach(s => {
@@ -1085,13 +1083,6 @@ export function strategyLotomaniaJackpot(
   };
 }
 
-
-
-
-
-
-
-
 // ═══════════════════════════════════════════
 // PIPELINE DE GERAÇÃO INTELIGENTE (6 ETAPAS)
 // ═══════════════════════════════════════════
@@ -1189,7 +1180,6 @@ export function runIntelligentPipeline(
   }
   pipeline.push({ step: "Seleção", detail: `${selected.length} jogos finais`, count: selected.length });
 
-
   return {
     strategy,
     games: selected.map(s => s.game),
@@ -1226,7 +1216,6 @@ function generateAIEvaluation(game: number[], stats: NumberStats[], rules: Lotte
 
   return reasons;
 }
-
 
 // ═══════════════════════════════════════════
 // HELPERS
@@ -1285,13 +1274,12 @@ function executeStrategy(
 
 }
 
-
 function computeRecentFrequency(num: number, draws: DrawResult[], window: number): number {
   const recent = draws.slice(0, window);
   return recent.filter(d => d.numbers.includes(num)).length;
 }
 
-function computeSequencePenalty(num: number, draws: DrawResult[], totalNumbers: number): number {
+function computeSequencePenalty(num: number, draws: DrawResult[], _totalNumbers: number): number {
   let seqCount = 0;
   for (const d of draws.slice(0, 50)) {
     const sorted = [...d.numbers].sort((a, b) => a - b);
@@ -1462,7 +1450,7 @@ function computeGameScore(
   game: number[],
   stats: NumberStats[],
   rules: LotteryRules,
-  avgSum: number
+  _avgSum: number
 ): number {
   let score = 0;
   const pick = game.length;
@@ -1570,8 +1558,6 @@ export function getAllStrategyIds(): string[] {
     "lotomania_jackpot",
   ];
 
-
-
 }
 
 /** Get strategy info by ID */
@@ -1594,7 +1580,6 @@ export function getStrategyInfo(id: string): { id: string; name: string; descrip
     diadesorte_jackpot: { name: "☀️ Dia de Sorte Jackpot (7 acertos)", description: "Exclusiva Dia de Sorte: pool de 16 dezenas balanceado nas metades do volante 31, primos e Fibonacci." },
     lotomania_jackpot: { name: "🔥 Lotomania Jackpot (20 acertos)", description: "Exclusiva Lotomania: pool amplo de 65 dezenas distribuído pelas 10 dezenas do volante 100, boost de repetição alta." },
   };
-
 
   return { id, ...(map[id] || map.hot_cold) };
 }

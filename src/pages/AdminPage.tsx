@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -17,25 +17,18 @@ import {
 import {
   Tabs, TabsContent, TabsList, TabsTrigger,
 } from "@/components/ui/tabs";
-import {
-  Users, Crown, TrendingUp, Search, Shield, Loader2, RefreshCw, Ban, CheckCircle2,
-  ShieldCheck, AlertTriangle, History, UserCog, Eye, Grid3X3, DollarSign,
-  ArrowUpRight, Target, FlaskConical, Smartphone, UserPlus
-} from "lucide-react";
+import { Users, Crown, TrendingUp, Search, Shield, Loader2, RefreshCw, ShieldCheck, AlertTriangle, History, UserCog, Grid3X3, DollarSign, ArrowUpRight, Target, FlaskConical, Smartphone, UserPlus } from "lucide-react";
 import { AdminBacktestPanel } from "@/components/admin/AdminBacktestPanel";
 import { PWAAnalyticsPanel } from "@/components/admin/PWAAnalyticsPanel";
 
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { isFullAccessEmail } from "@/core/fullAccess";
-import { Profile, AuditLog, UserRole, UserWithRole } from "@/types/database";
-import { profileService } from "@/services/profiles/profileService";
+import { Profile, AuditLog, UserRole } from "@/types/database";
 import { adminService } from "@/services/admin/adminService";
 import { UserRow } from "@/components/admin/UserRow";
 import { AuditLogTable } from "@/components/admin/AuditLogTable";
 import { AccountManager } from "@/components/admin/AccountManager";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-
 
 const PLAN_COLORS: Record<string, string> = {
   free: "bg-muted text-muted-foreground",
@@ -278,7 +271,6 @@ export default function AdminPage() {
     return acc;
   }, {} as Record<string, number>);
 
-
   const stats = [
     { label: "Total Usuários", value: formatNumber(profiles.length), icon: Users, color: "text-primary" },
     { label: "Premium", value: formatNumber(planCounts["premium"] || 0), icon: Crown, color: "text-primary" },
@@ -342,7 +334,6 @@ export default function AdminPage() {
           <TabsTrigger value="pwa" className="gap-1.5"><Smartphone className="w-4 h-4" /> PWA</TabsTrigger>
           <TabsTrigger value="backtest" className="gap-1.5"><FlaskConical className="w-4 h-4" /> Backtest</TabsTrigger>
         </TabsList>
-
 
         <TabsContent value="accounts">
           <AccountManager profiles={profiles} onChanged={fetchData} />
@@ -658,7 +649,6 @@ export default function AdminPage() {
           <AdminBacktestPanel />
         </TabsContent>
       </Tabs>
-
 
       {/* Confirmation Dialog */}
       <Dialog open={confirmDialog.open} onOpenChange={(o) => setConfirmDialog(prev => ({ ...prev, open: o }))}>

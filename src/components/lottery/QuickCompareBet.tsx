@@ -33,7 +33,7 @@ function parseNums(raw: string, max: number): number[] {
   return Array.from(
     new Set(
       raw
-        .split(/[\s,;\-\.\/|]+/)
+        .split(/[\s,;\-./|]+/)
         .map((s) => parseInt(s, 10))
         .filter((n) => Number.isFinite(n) && n >= 1 && n <= max),
     ),

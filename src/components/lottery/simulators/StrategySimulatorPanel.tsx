@@ -5,15 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { NumberStats } from "@/engine/stats/statistics";
 import { DrawResult, LotteryConfig } from "@/data/lotteries";
-import {
-  runIntelligentPipeline,
-  IntelligentPipelineResult,
-} from "@/ai/knowledge/strategiesLibrary";
+import { runIntelligentPipeline } from "@/ai/knowledge/strategiesLibrary";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Crosshair, Play, Trophy, TrendingUp, Zap, Target, BarChart3,
-  CheckCircle2, XCircle, Minus, FileDown,
-} from "lucide-react";
+import { Crosshair, Play, Trophy, TrendingUp, Zap, Target, BarChart3, CheckCircle2, FileDown } from "lucide-react";
 import { exportToPdf } from "@/engine/pdf-export";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, RadarChart,

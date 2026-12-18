@@ -4,7 +4,7 @@
  */
 
 import { DrawResult } from "@/data/lotteries";
-import { getLotteryRules, LOTOFACIL_FRAME, LOTOFACIL_CENTER, PRIMES, FIBONACCI } from "../knowledge/lotteriesKnowledge";
+import { getLotteryRules, LOTOFACIL_FRAME, PRIMES, FIBONACCI } from "../knowledge/lotteriesKnowledge";
 
 export interface PatternProfile {
   parityBalance: number;      // 0-1 how balanced even/odd
@@ -24,7 +24,6 @@ export interface PatternProfile {
   rootDigitBalance: number;    // 0-1 digital-root spread
   overallScore: number;        // weighted composite
 }
-
 
 export function computePatternProfile(
   numbers: number[],
@@ -205,7 +204,6 @@ export function computePatternProfile(
     overallScore,
   };
 }
-
 
 /** Analyze how often specific patterns appear across history */
 export function detectHistoricalPatterns(draws: DrawResult[], lotteryId: string): string[] {

@@ -10,7 +10,7 @@ export const TitanCommandCenter = () => {
   const draws = ctx?.draws ?? [];
   const stats = ctx?.stats ?? [];
 
-  const entropyData = useMemo(() => {
+  const _entropyData = useMemo(() => {
     return calculatePredictiveEntropy(stats, draws);
   }, [stats, draws]);
 

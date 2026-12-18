@@ -5,21 +5,20 @@
 
 import { DrawResult } from "@/data/lotteries";
 import { NumberStats } from "@/engine/stats/statistics";
-import type { AIRequest, AIResponse, AIIntent, ParsedIntent, ResponseMetadata } from "../core/aiTypes";
+import type { AIRequest, AIResponse, ParsedIntent } from "../core/aiTypes";
 import { detectIntent } from "../intent/detectIntent";
 import { isAIRequest, isWheelingResult } from "../core/aiTypes";
 import { generateGames } from "../generators/universalGameGenerator";
-import { generateWheeling, getWheelingOptions } from "../engines/wheelingEngine";
+import { generateWheeling } from "../engines/wheelingEngine";
 import { simulateGames } from "../engines/simulationEngine";
 import { analyzeHistory } from "../engines/statisticsEngine";
-import { rankGames, scoreGame } from "../engines/rankingEngine";
+import { rankGames } from "../engines/rankingEngine";
 
 import { createXorshift32, hashStringToSeed } from "../core/rng";
 
-import { explainGame, explainWheeling, explainSimulation, explainAnalysis, explainStrategy } from "../explainability/explainEngine";
+import { explainWheeling, explainSimulation, explainAnalysis, explainStrategy } from "../explainability/explainEngine";
 import { AI_CONFIG } from "../core/aiConfig";
 import { AI_POLICIES } from "../core/aiPolicies";
-
 
 export class NativeAIOrchestrator {
   async process(request: AIRequest): Promise<AIResponse> {
@@ -51,7 +50,7 @@ export class NativeAIOrchestrator {
     const seed = hashStringToSeed(`${request.lotteryId || "lotofacil"}::${request.input}`);
 
     // Deterministic local RNG (no global Math.random overwrite)
-    const rng = createXorshift32(seed);
+    const _rng = createXorshift32(seed);
 
     const lotteryId = parsedIntent.lotteryId || request.lotteryId || "lotofacil";
 
@@ -104,8 +103,6 @@ export class NativeAIOrchestrator {
 
   }
 
-
-
   private async handleGenerate(
     intent: ParsedIntent, lotteryId: string, draws: DrawResult[], stats: NumberStats[], engines: string[],
     userProfile?: any,
@@ -123,7 +120,6 @@ export class NativeAIOrchestrator {
       rng: createXorshift32(hashStringToSeed(`${lotteryId}::generate::${intent.quantity}::${intent.rawInput}`)),
       userProfile,
     });
-
 
     const suggestions = [
       "Simular esses jogos para avaliar desempenho",
@@ -204,7 +200,6 @@ export class NativeAIOrchestrator {
       rng: createXorshift32(hashStringToSeed(`${lotteryId}::simulate::${intent.quantity}::${intent.rawInput}`)),
       userProfile,
     });
-
 
     const iterations = Math.min(AI_CONFIG.maxSimulations, Math.max(1000, intent.quantity * 1000));
     const simulation = simulateGames(games.map(g => g.numbers), lotteryId, iterations);

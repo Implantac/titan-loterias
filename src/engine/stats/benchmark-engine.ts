@@ -1,5 +1,5 @@
 import { DrawResult, LotteryConfig } from "@/data/lotteries";
-import { generateRandomGames, buildBenchmarkReport, BenchmarkReport } from "@/engine/stats/baseline-benchmark";
+import { generateRandomGames } from "@/engine/stats/baseline-benchmark";
 import { analyzeEvidence } from "@/engine/stats/evidence-engine";
 import { createXorshift32, hashStringToSeed } from "@/ai/core/rng";
 

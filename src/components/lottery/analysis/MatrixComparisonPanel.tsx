@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/table";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from "recharts";
 import { CHART_TOOLTIP_STYLE, CHART_AXIS_TICK, CHART_COLORS } from "@/lib/chart-theme";
-import { BarChart3, Shield, Coins, Hash, Layers, TrendingUp, CheckCircle2, AlertTriangle } from "lucide-react";
+import { BarChart3, Shield, Coins, Hash, Layers, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Props {

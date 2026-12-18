@@ -32,7 +32,7 @@ interface Cota {
   cost: number;
 }
 
-function splitGames(participants: Participant[], gameCount: number): Cota[] {
+function _splitGames(participants: Participant[], gameCount: number): Cota[] {
   const totalShares = participants.reduce((a, p) => a + p.shares, 0);
   if (totalShares <= 0) return participants.map(p => ({ participant: p, gameIndices: [], cost: 0 }));
   const perShare = gameCount / totalShares;

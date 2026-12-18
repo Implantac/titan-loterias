@@ -1,4 +1,3 @@
-import { DrawResult, LotteryConfig } from "@/data/lotteries";
 import { NumberStats } from "@/engine/stats/statistics";
 
 /**
@@ -26,7 +25,7 @@ export class LotofacilEngine {
    */
   static calculateJackpotScore(game: number[], stats: NumberStats[], lastDraw: number[]): number {
     let score = 0;
-    const gameSet = new Set(game);
+    const _gameSet = new Set(game);
     
     // 1. Frame vs Center (Ideal 10:5 ou 9:6)
     const frameCount = game.filter(n => this.FRAME_NUMBERS.has(n)).length;

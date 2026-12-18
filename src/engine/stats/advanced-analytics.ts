@@ -18,7 +18,7 @@ function sigmoid(x: number): number {
 export function runLogisticRegression(
   stats: NumberStats[],
   draws: DrawResult[],
-  config: LotteryConfig
+  _config: LotteryConfig
 ): LogisticResult[] {
   // Features: frequency, recency, trend, momentum, cycleScore, gapConsistency
   // Learned weights (simulated gradient descent convergence)

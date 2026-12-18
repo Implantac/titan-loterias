@@ -1,7 +1,5 @@
 import { NumberStats } from "@/engine/stats/statistics";
 import { LotteryConfig, DrawResult } from "@/data/lotteries";
-import { ModelRegistry, ModelDefinition } from "../ml/modelRegistry";
-
 
 export interface ScoreBreakdown {
   frequency: number;
@@ -118,7 +116,7 @@ export function backtestModel(
   };
 }
 
-function computeAccuracyFromBacktest(bt: BacktestMetrics, config: LotteryConfig): { performanceScore: number | null; confidence: number } {
+function computeAccuracyFromBacktest(bt: BacktestMetrics, _config: LotteryConfig): { performanceScore: number | null; confidence: number } {
   if (bt.totalDrawsTested < 20) {
     return { performanceScore: null, confidence: 0 };
   }
@@ -177,7 +175,6 @@ export function runFrequencyTrendScore(
     const parityBonus = excludedFeatures.includes("parity") ? 0 : (s.number % 2 === 0 ? 1 : 0);
     const rangeBonus = excludedFeatures.includes("range") ? 0 : (s.number <= config.numbers * 0.6 ? 1.5 : 0);
     const consecutiveBonus = excludedFeatures.includes("consecutive") ? 0 : s.consecutivePairs * 0.5;
-
 
     const raw = Math.max(0, freqScore + recencyScore + recentTrend + trendBonus + cycleBonus +
       momentumBonus + gapConsistency + parityBonus + rangeBonus + consecutiveBonus);
@@ -314,7 +311,7 @@ export function runBayesianScore(stats: NumberStats[], config: LotteryConfig): M
 }
 
 // Markov Chain — transition probabilities with cycle detection
-export function runTransitionScore(stats: NumberStats[], config: LotteryConfig): ModelResult {
+export function runTransitionScore(stats: NumberStats[], _config: LotteryConfig): ModelResult {
   const scored: MLPrediction[] = stats.map(s => {
     const transitionProb = s.lastSeen <= 3 ? 0.75 : s.lastSeen <= 10 ? 0.5 : s.lastSeen <= 20 ? 0.25 : 0.1;
     const steadyState = s.percentage / 100;

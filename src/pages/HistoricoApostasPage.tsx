@@ -4,13 +4,12 @@ import { useSavedBets } from "@/hooks/useSavedBets";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { LotteryContextBanner } from "@/components/LotteryContextBanner";
 import { EmptyState } from "@/components/common/EmptyState";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getPrizeTiers } from "@/services/api/lottery";;
-import { ClipboardCheck, Trophy, TrendingUp, BarChart3, Calendar, ArrowUpRight, ArrowDownRight, Minus, Filter } from "lucide-react";
+import { ClipboardCheck, Trophy, TrendingUp, BarChart3, Calendar, ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { parseDrawDate } from "@/lib/draw-date";
 

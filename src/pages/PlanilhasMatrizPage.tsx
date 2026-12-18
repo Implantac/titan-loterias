@@ -1,28 +1,6 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import {
-  Grid3X3,
-  FileSpreadsheet,
-  CheckCircle2,
-  Save,
-  Sparkles,
-  Target,
-  AlertTriangle,
-  Table2,
-  Copy,
-  Download,
-  Flame,
-  ArrowRight,
-  Calculator,
-  ChevronDown,
-  ChevronUp,
-  Percent,
-  TrendingUp,
-  DollarSign,
-  Info,
-  ShieldCheck,
-} from "lucide-react";
+import { Grid3X3, FileSpreadsheet, CheckCircle2, Save, Sparkles, Target, AlertTriangle, Table2, Copy, Download, Flame, ArrowRight, Calculator, ChevronDown, ChevronUp, TrendingUp, Info, ShieldCheck } from "lucide-react";
 import { useLotteryContext } from "@/contexts/LotteryContext";
 import { useSavedBets } from "@/hooks/useSavedBets";
 import { computeMatrixAnalysis } from "@/engine/matrix-analysis";
@@ -189,7 +167,7 @@ export default function PlanilhasMatrizPage() {
 
   // Identificação de fixas / pool para modelos híbridos
   const fixedCount = preset.fixedCount || 0;
-  const eliminatedCount = preset.eliminatedCount || 0;
+  const _eliminatedCount = preset.eliminatedCount || 0;
 
   // Atalhos de Seleção
   const autoSelect = () => {

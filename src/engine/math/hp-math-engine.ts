@@ -287,7 +287,7 @@ export function runHPOptimization(config: HPOptConfig): HPOptResult {
   seedRNG(Date.now() | 0);
 
   // Initialize population
-  const pool = new Uint8Array(maxNumber);
+  const _pool = new Uint8Array(maxNumber);
   let population: { bet: Uint8Array; score: number }[] = [];
 
   for (let i = 0; i < populationSize; i++) {
@@ -400,7 +400,7 @@ export function runBenchmark(maxNumber: number, pick: number): BenchmarkResult {
   const mcCount = 50000;
   const t3 = performance.now();
   const mcResult = runHPMonteCarlo({ maxNumber, pick, iterations: mcCount, lotteryId: "", weights: null });
-  const mcMs = performance.now() - t3;
+  const _mcMs = performance.now() - t3;
 
   return {
     drawGenOpsPerSec: Math.round(drawCount / (drawGenMs / 1000)),

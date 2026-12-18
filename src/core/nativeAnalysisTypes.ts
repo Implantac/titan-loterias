@@ -1,4 +1,3 @@
-import type { LotteryConfig } from "@/data/lotteries";
 
 export type NativePatternAnalysisReport = {
   summary?: { avgSum?: number; sumStdDev?: number; overallScore?: number };
@@ -20,7 +19,6 @@ export type NativePatternAnalysisReport = {
     avgCycle: number;
   }>;
 };
-
 
 export type SimulationBetSummary = {
   avgHits: number;

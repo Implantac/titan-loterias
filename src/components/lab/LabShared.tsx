@@ -1,4 +1,3 @@
-import { Badge } from "@/components/ui/badge";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { EvolutionProfile } from "@/engine/strategy-evolution";

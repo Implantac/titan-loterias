@@ -6,8 +6,7 @@ import {
   ResponsiveContainer, ReferenceLine, AreaChart, Area 
 } from "recharts";
 import { RankingEntry } from "@/engine/strategy-evolution/types";
-import { TrendingUp, AlertCircle, Info, CheckCircle2, ShieldAlert, Plus } from "lucide-react";
-import { formatNumber } from "@/utils/formatters";
+import { TrendingUp, Info, CheckCircle2, ShieldAlert, Plus } from "lucide-react";
 import {
   Select,
   SelectContent,

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Zap, Loader2, Mail, Lock, User, ArrowRight, Phone } from "lucide-react";
+import { Loader2, Mail, Lock, User, ArrowRight, Phone } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { mapAuthError } from "@/lib/authErrors";
 import { motion } from "framer-motion";
@@ -28,7 +28,6 @@ export default function SignupPage() {
   const navigate = useNavigate();
   const [urlParams] = useSearchParams();
   const nextPath = safeNext(urlParams.get("next"));
-
 
   // Get referral code from URL
   const searchParams = new URLSearchParams(window.location.search);

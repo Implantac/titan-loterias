@@ -14,10 +14,7 @@ import {
   Rocket, Play, Trophy, TrendingUp, BarChart3,
   Calendar, Zap, CheckCircle2
 } from "lucide-react";
-import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
-  LineChart, Line, CartesianGrid, Legend,
-} from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid, Legend } from "recharts";
 
 interface Props {
   stats: NumberStats[];

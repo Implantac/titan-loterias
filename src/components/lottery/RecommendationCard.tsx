@@ -1,7 +1,7 @@
 import { m } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Bot, History, Info, RefreshCw, Sparkles } from "lucide-react";
+import { Bot, History, Info, RefreshCw } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface RecommendationCardProps {

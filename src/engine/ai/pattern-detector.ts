@@ -287,7 +287,7 @@ function analyzeFrequencyTrends(draws: DrawResult[], stats: NumberStats[], confi
     const expectedPer10 = (config.pick / config.numbers) * 10;
     const ratio10 = last10 / expectedPer10;
     const ratio30 = (last30 / 3) / expectedPer10;
-    const ratio100 = draws.length >= 100 ? (last100 / 10) / expectedPer10 : ratio30;
+    const _ratio100 = draws.length >= 100 ? (last100 / 10) / expectedPer10 : ratio30;
     const direction: "up" | "down" | "stable" =
       ratio10 > ratio30 * 1.2 ? "up" : ratio10 < ratio30 * 0.8 ? "down" : "stable";
     const momentum = Math.round((ratio10 - ratio30) * 100) / 100;
@@ -341,7 +341,7 @@ function analyzeHotStreaks(draws: DrawResult[], stats: NumberStats[]): HotStreak
 
 // ─── v2: Transition Analysis ────────────────────────────────────
 
-function analyzeTransitions(draws: DrawResult[], config: LotteryConfig): TransitionAnalysis {
+function analyzeTransitions(draws: DrawResult[], _config: LotteryConfig): TransitionAnalysis {
   const repeatCounts: number[] = [];
   const pairCounts = new Map<string, number>();
   const followCounts = new Map<string, number>();
@@ -400,7 +400,7 @@ function analyzeTransitions(draws: DrawResult[], config: LotteryConfig): Transit
 
 // ─── v2: Co-occurrence Analysis ─────────────────────────────────
 
-function analyzeCooccurrence(draws: DrawResult[], config: LotteryConfig): CooccurrencePair[] {
+function analyzeCooccurrence(draws: DrawResult[], _config: LotteryConfig): CooccurrencePair[] {
   const pairCount = new Map<string, number>();
   const singleCount = new Map<number, number>();
   const total = draws.length;
@@ -435,7 +435,7 @@ function analyzeCooccurrence(draws: DrawResult[], config: LotteryConfig): Cooccu
 
 // ─── v2: Cycle Detection ────────────────────────────────────────
 
-function analyzeCycles(draws: DrawResult[], stats: NumberStats[], config: LotteryConfig): CyclePattern[] {
+function analyzeCycles(draws: DrawResult[], stats: NumberStats[], _config: LotteryConfig): CyclePattern[] {
   const cycles: CyclePattern[] = [];
 
   for (const s of stats) {
@@ -628,7 +628,7 @@ function detectRarePatterns(draws: DrawResult[], config: LotteryConfig): RarePat
 
 // ─── v2: Number Clustering ──────────────────────────────────────
 
-function clusterNumbers(cooccurrences: CooccurrencePair[], config: LotteryConfig): NumberCluster[] {
+function clusterNumbers(cooccurrences: CooccurrencePair[], _config: LotteryConfig): NumberCluster[] {
   if (cooccurrences.length === 0) return [];
 
   const adjacency = new Map<number, Map<number, number>>();

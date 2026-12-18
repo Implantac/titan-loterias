@@ -38,7 +38,7 @@ export interface WheelTemplate {
 /**
  * Standard combinations helper (nCr)
  */
-function combinations(arr: number[], k: number): number[][] {
+function _combinations(arr: number[], k: number): number[][] {
   const result: number[][] = [];
   function backtrack(start: number, current: number[]) {
     if (current.length === k) {

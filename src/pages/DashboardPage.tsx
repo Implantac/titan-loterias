@@ -1,14 +1,13 @@
 import { useState, useMemo } from "react";
 import { useLotteryContext } from "@/contexts/LotteryContext";
 import { useBetGenerator } from "@/hooks/logic/useBetGenerator";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import { AIAnalystBriefing } from "@/components/lottery/AIAnalystBriefing";
 import { TitanCommandCenter } from "@/components/common/TitanCommandCenter";
-import { DashboardHeader } from "@/components/layout/dashboard/DashboardHeader";
 import { RecommendationCard } from "@/components/lottery/RecommendationCard";
 import { TitanAIModule } from "@/components/lottery/TitanAIModule";
 import { TitanStatsModule } from "@/components/lottery/TitanStatsModule";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Sparkles, BrainCircuit, Target, History, Calendar, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,18 +25,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel
 } from "@/components/ui/dropdown-menu";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
 
 const DashboardPage = () => {
   const { 
-    stats, 
-    draws, 
-    selectedLottery, 
+    stats: _stats, 
+    draws: _draws, 
+    selectedLottery: _selectedLottery, 
     timeRange, 
     setTimeRange, 
-    customInterval, 
-    setCustomInterval 
+    customInterval: _customInterval, 
+    setCustomInterval: _setCustomInterval 
   } = useLotteryContext();
   const { luckyGame, generating, generateGame } = useBetGenerator();
   const [showBriefing, setShowBriefing] = useState(false);

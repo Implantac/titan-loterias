@@ -7,10 +7,7 @@
 
 import { greedyCover } from "./GreedyOptimizer";
 import { makeRng } from "../../rng";
-import {
-  makeContext, coveragePct, pruneRedundant, randomGame,
-  type CoverContext,
-} from "../core/CoverEval";
+import { makeContext, coveragePct, pruneRedundant, randomGame } from "../core/CoverEval";
 
 export interface HCOptions {
   maxGames?: number;

@@ -6,15 +6,7 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  ShieldCheck,
-  Zap,
-  BarChart3,
-  Dna,
-  History,
-  AlertTriangle,
-  FileSearch,
-} from "lucide-react";
+import { ShieldCheck, Zap, BarChart3, Dna, History, FileSearch } from "lucide-react";
 import { QuantitativeDecisionResult } from "@/engine/contracts/quant";
 
 interface DecisionAuditDialogProps {

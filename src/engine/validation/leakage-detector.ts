@@ -1,4 +1,4 @@
-import { LotteryConfig, DrawResult } from "@/data/lotteries";
+import { DrawResult } from "@/data/lotteries";
 
 /**
  * Data Leakage Detector

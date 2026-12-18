@@ -1,7 +1,7 @@
 import { ExtremeBet } from "@/engine/extreme-generator";
 import { NumberStats } from "@/engine/stats/statistics";
 import { LotteryConfig } from "@/data/lotteries";
-import { Flame, Snowflake, Trophy, TrendingUp, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
   onClose: () => void;
 }
 
-export function ExtremeComparisonPanel({ bets, stats, config, onClose }: Props) {
+export function ExtremeComparisonPanel({ bets, stats, config: _config, onClose }: Props) {
   const getCombined = (b: ExtremeBet) =>
     Math.round(b.score * 0.7 + b.backtest.winRate * 0.2 + b.backtest.consistency * 0.1);
 

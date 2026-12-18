@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { NumberStats } from "@/engine/stats/statistics";
 import { LotteryConfig, DrawResult } from "@/data/lotteries";
 import { GameOrchestrator, OrchestratedGame } from "@/engine/core/GameOrchestrator";
@@ -6,8 +6,7 @@ import { BetCard } from "@/components/lottery/BetCard";
 import { useLotteryContext } from "@/contexts/LotteryContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Trophy, Sparkles, Shield, Zap, Loader2, Copy, Download } from "lucide-react";
+import { Trophy, Zap, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 interface Props {

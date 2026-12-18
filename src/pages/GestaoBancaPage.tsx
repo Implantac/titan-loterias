@@ -7,7 +7,6 @@ import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import {
   AlertTriangle, Wallet, ShieldCheck, TrendingDown, TrendingUp,
@@ -15,18 +14,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LOTTERIES } from "@/data/lotteries";
-import {
-  buildBankrollPlan,
-  computeSessionStats,
-  DEFAULT_BANKROLL_CONFIG,
-  loadBankrollState,
-  projectBankroll,
-  saveBankrollState,
-  suggestReserveByRisk,
-  type BankrollConfig,
-  type BankrollSession,
-  type RiskProfile,
-} from "@/engine/bankroll/bankrollEngine";
+import { buildBankrollPlan, computeSessionStats, loadBankrollState, projectBankroll, saveBankrollState, suggestReserveByRisk, type BankrollConfig, type BankrollSession, type RiskProfile } from "@/engine/bankroll/bankrollEngine";
 import { useROIByLottery } from "@/hooks/useROIByLottery";
 import { toast } from "sonner";
 import {
@@ -483,7 +471,6 @@ export default function GestaoBancaPage() {
           </div>
         </CardContent>
       </Card>
-
 
       {/* Session Tracking */}
       <Card className="glass-card">

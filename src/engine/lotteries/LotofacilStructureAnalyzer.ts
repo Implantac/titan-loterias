@@ -1,4 +1,3 @@
-import { DrawResult, LotteryConfig } from "@/data/lotteries";
 
 /**
  * Analisador Estrutural Específico para Lotofácil.

@@ -91,7 +91,7 @@ export function computeMatrixAnalysis(draws: DrawResult[], totalNumbers: number)
 
     const w1Rate = w1[n] / 10;
     const w2Rate = w2[n] / 20;
-    const w3Rate = w3[n] / 30;
+    const _w3Rate = w3[n] / 30;
     const trendValue = (w1Rate - w2Rate) * 50;
     const trend: "up" | "stable" | "down" = trendValue > 1 ? "up" : trendValue < -1 ? "down" : "stable";
 
@@ -206,7 +206,7 @@ export function generateUnfolding(
   return games;
 }
 
-export function computeCoverage(games: number[][], baseNumbers: number[]): {
+export function computeCoverage(games: number[][], _baseNumbers: number[]): {
   totalCombinations: number;
   coveredNumbers: number;
   avgRepetition: number;

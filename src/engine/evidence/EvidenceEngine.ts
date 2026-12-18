@@ -1,6 +1,4 @@
 import { LotteryConfig, DrawResult } from "@/data/lotteries";
-import { NumberStats, computeFrequencyStats } from "../stats/statistics";
-import { runMonteCarloSimulation } from "../stats/statistics";
 
 export interface EvidenceReport {
   isSignificant: boolean;
@@ -49,7 +47,6 @@ export class EvidenceEngine {
     });
   }
 
-
   /**
    * Generates a random baseline using Monte Carlo simulations
    */
@@ -59,7 +56,7 @@ export class EvidenceEngine {
     const p = pick / totalNumbers;
     
     // Theoretical mean for selection of 'pick' numbers
-    const mean = pick * p; 
+    const _mean = pick * p; 
     
     // For hit counts in a simulation:
     const hits: number[] = [];

@@ -1,5 +1,4 @@
 import React from "react";
-import { motion } from "framer-motion";
 import { Activity, Zap, TrendingUp, BarChart, Target, Info } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { AnalyticsSnapshot } from "@/engine/stats/analytics-core";
@@ -53,7 +52,6 @@ const Indicator = ({ label, value, suffix = "", description, trend, icon: Icon }
     )}
   </div>
 );
-
 
 export const TechnicalIndicators = ({ analytics }: { analytics: AnalyticsSnapshot }) => {
   return (

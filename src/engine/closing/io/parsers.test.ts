@@ -17,7 +17,7 @@ function fileFrom(content: string, name: string): File {
   } as unknown as File;
 }
 
-async function blobText(blob: Blob): Promise<string> {
+async function _blobText(blob: Blob): Promise<string> {
   const buf = await new Response(blob).text();
   return buf;
 }

@@ -3,9 +3,7 @@ import { NumberStats } from "@/engine/stats/statistics";
 import { generateGames } from "@/ai/generators/universalGameGenerator";
 import { scoreGame } from "@/ai/engines/rankingEngine";
 import { evaluateBetQuality, BetQualityReport } from "@/engine/stats/bet-quality";
-import { GameSimilarityEngine } from "@/engine/portfolio/GameSimilarityEngine";
 import type { RiskProfile, IntentFilters, ScoredGame } from "@/ai/core/aiTypes";
-import { getLotteryRules } from "@/ai/knowledge/lotteriesKnowledge";
 
 export interface OrchestratedGame extends ScoredGame {
   quality: BetQualityReport;

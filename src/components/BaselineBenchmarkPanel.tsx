@@ -34,7 +34,7 @@ const RISK_OPTIONS: { value: RiskProfile; label: string }[] = [
   { value: "conservative", label: "Conservador" },
 ];
 
-export function BaselineBenchmarkPanel({ stats, config, draws }: Props) {
+export function BaselineBenchmarkPanel({ stats: _stats, config, draws }: Props) {
   const [sampleSize, setSampleSize] = useState(1000);
   const [risk, setRisk] = useState<RiskProfile>("balanced");
   const [baselineWindow, setBaselineWindow] = useState(200);

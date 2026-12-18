@@ -11,17 +11,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Copy,
-  Check,
-  Download,
-  ExternalLink,
-  Printer,
-  Zap,
-  FileText,
-  Info,
-  FileDown,
-} from "lucide-react";
+import { Copy, Check, Download, ExternalLink, Printer, Zap, FileText, FileDown } from "lucide-react";
 import { toast } from "sonner";
 import {
   formatGamesToCologaTxt,

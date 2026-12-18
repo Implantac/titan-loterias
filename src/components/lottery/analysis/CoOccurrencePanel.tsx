@@ -55,7 +55,7 @@ export function CoOccurrencePanel({ draws, totalNumbers, window = 100 }: Props) 
     });
 
     const N = recent.length || 1;
-    const toArr = (map: Map<string, number>, lastMap: Map<string, number>, size: number): Combo[] =>
+    const toArr = (map: Map<string, number>, lastMap: Map<string, number>, _size: number): Combo[] =>
       Array.from(map.entries()).map(([k, count]) => {
         const nums = k.split("-").map(Number);
         // freq esperada assumindo independência aproximada

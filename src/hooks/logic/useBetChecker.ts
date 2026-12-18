@@ -3,9 +3,7 @@ import { DrawResult } from "@/data/lotteries";
 import { MatchResult } from "@/services/api/lottery";;
 import { DrawResultWithPrizes } from "@/hooks/useLotteryDraws";
 import { toast } from "sonner";
-import { computeFrequencyStats } from "@/engine/stats/statistics";
-import { generateNativeImprovements } from "@/engine/ai/native-analysis";
-import { useSavedBets, SavedBet } from "@/hooks/useSavedBets";
+import { useSavedBets } from "@/hooks/useSavedBets";
 import { 
   matchBetAgainstDraw, 
   getEstimatedPrize, 
@@ -22,12 +20,12 @@ interface UseBetCheckerProps {
   pick: number;
 }
 
-export function useBetChecker({ draws, drawsWithPrizes, lotteryId, maxNumbers, pick }: UseBetCheckerProps) {
+export function useBetChecker({ draws, drawsWithPrizes, lotteryId, maxNumbers: _maxNumbers, pick }: UseBetCheckerProps) {
   const [selectedNumbers, setSelectedNumbers] = useState<number[]>([]);
   const [results, setResults] = useState<MatchResult[] | null>(null);
   const [performances, setPerformances] = useState<any[]>([]);
-  const [aiImprovements, setAiImprovements] = useState<any[]>([]);
-  const [loadingAI, setLoadingAI] = useState(false);
+  const [aiImprovements, _setAiImprovements] = useState<any[]>([]);
+  const [loadingAI, _setLoadingAI] = useState(false);
   const [drawRange, setDrawRange] = useState<number>(10);
   const [activeTab, setActiveTab] = useState<"check" | "performance" | "improve">("check");
   const [hasRunPerformance, setHasRunPerformance] = useState(false);
@@ -89,7 +87,7 @@ export function useBetChecker({ draws, drawsWithPrizes, lotteryId, maxNumbers, p
 
     if (allBets.length === 0 || selectedDraws.length === 0) return;
 
-    const maxHits = getMaxPossibleHits(lotteryId, pick);
+    const _maxHits = getMaxPossibleHits(lotteryId, pick);
     const perfs = allBets.map(bet => {
       let totalPrizeValue = 0;
       const betResults = selectedDraws.map(draw => {

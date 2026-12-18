@@ -9,9 +9,8 @@ import {
   runHistoricalSimulation,
 } from "@/engine/simulators/historical-simulator";
 import { motion, AnimatePresence } from "framer-motion";
-import { History, Play, Trophy, BarChart3, Lightbulb, Plus, Trash2, Shuffle, FileDown, ChevronDown, ChevronUp, Eye } from "lucide-react";
+import { History, Play, Trophy, Lightbulb, Plus, Trash2, Shuffle, FileDown, ChevronDown, ChevronUp, Eye } from "lucide-react";
 import { getPrizeTiers } from "@/services/api/lottery";;
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -19,9 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell,
-} from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { toast } from "sonner";
 
 function exportSimulationPdf(simResults: { results: GameResult[]; summary: SimulationSummary }, config: LotteryConfig) {
@@ -450,7 +447,7 @@ export function HistoricalSimulatorPanel({ config, draws, stats }: Props) {
                   {prizeChartData.length > 0 && (
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                       {prizeChartData.map(({ label, count }) => {
-                        const tier = getPrizeTiers(config.id).find(t => t.label === label);
+                        const _tier = getPrizeTiers(config.id).find(t => t.label === label);
                         return (
                           <div key={label} className="bg-card border border-border rounded-lg p-2.5 text-center">
                             <p className="text-xl font-bold text-primary">{count}</p>
@@ -529,7 +526,7 @@ function GameDetailsList({ results, config }: { results: GameResult[]; config: L
     <div className="max-h-[500px] overflow-auto space-y-2">
       {results.slice(0, 30).map((r, i) => {
         const isExpanded = expandedGame === r.gameId;
-        const prizeDraws = r.results.filter(cr => prizeTiers.some(t => cr.hits >= t.hits));
+        const _prizeDraws = r.results.filter(cr => prizeTiers.some(t => cr.hits >= t.hits));
         const totalPrizes = Object.values(r.totalPrizes).reduce((s, v) => s + v, 0);
 
         return (

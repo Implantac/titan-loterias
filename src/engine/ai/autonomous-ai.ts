@@ -118,7 +118,7 @@ export interface AutonomousAIReport {
 }
 
 // === MARKOV TRANSITION MATRIX ===
-function computeMarkovTransitions(draws: DrawResult[], config: LotteryConfig): MarkovTransition[] {
+function computeMarkovTransitions(draws: DrawResult[], _config: LotteryConfig): MarkovTransition[] {
   const transitions: Record<string, number> = {};
   const fromCounts: Record<number, number> = {};
 
@@ -147,7 +147,7 @@ function computeMarkovTransitions(draws: DrawResult[], config: LotteryConfig): M
 }
 
 // === CO-OCCURRENCE MATRIX ===
-function computeCooccurrences(draws: DrawResult[], config: LotteryConfig): CooccurrencePair[] {
+function computeCooccurrences(draws: DrawResult[], _config: LotteryConfig): CooccurrencePair[] {
   const pairCounts: Record<string, number> = {};
   const singleCounts: Record<number, number> = {};
   const total = Math.min(draws.length, 300);
@@ -179,7 +179,7 @@ function computeCooccurrences(draws: DrawResult[], config: LotteryConfig): Coocc
 }
 
 // === TRIPLET DETECTION ===
-function computeTriplets(draws: DrawResult[], config: LotteryConfig): TripletPattern[] {
+function computeTriplets(draws: DrawResult[], _config: LotteryConfig): TripletPattern[] {
   const tripletCounts: Record<string, { count: number; lastSeen: number }> = {};
   const total = Math.min(draws.length, 200);
   const singleCounts: Record<number, number> = {};
@@ -491,7 +491,7 @@ function computeRankings(
 }
 
 // === ENHANCED SHIFT DETECTION ===
-function detectShifts(stats: NumberStats[], draws: DrawResult[], config: LotteryConfig): StatisticalShift[] {
+function detectShifts(stats: NumberStats[], draws: DrawResult[], _config: LotteryConfig): StatisticalShift[] {
   const shifts: StatisticalShift[] = [];
   const windows = [
     { label: "10vs30", recent: 10, older: 30 },

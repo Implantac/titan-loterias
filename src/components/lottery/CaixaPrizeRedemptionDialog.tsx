@@ -10,23 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Landmark,
-  ShieldCheck,
-  AlertTriangle,
-  Clock,
-  ArrowRight,
-  Calculator,
-  Coins,
-  FileCheck2,
-} from "lucide-react";
+import { Landmark, ShieldCheck, AlertTriangle, Clock, Calculator, Coins, FileCheck2 } from "lucide-react";
 import { formatCurrency, formatNumber } from "@/utils/formatters";
-import {
-  calculateNetPrize,
-  calculateBolaoShareSplit,
-  getCaixaRedemptionGuidance,
-  CAIXA_TAX_RULES,
-} from "@/utils/caixaTaxCalculator";
+import { calculateNetPrize, calculateBolaoShareSplit, getCaixaRedemptionGuidance } from "@/utils/caixaTaxCalculator";
 
 interface CaixaPrizeRedemptionDialogProps {
   open: boolean;

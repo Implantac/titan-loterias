@@ -1,4 +1,4 @@
-import { NumberStats, computeFrequencyStats, computeSumDistribution } from "@/engine/stats/statistics";
+import { computeFrequencyStats, computeSumDistribution } from "@/engine/stats/statistics";
 import { computeFarolStats } from "@/engine/stats/farol-engine";
 import { DrawResult, LotteryConfig } from "@/data/lotteries";
 

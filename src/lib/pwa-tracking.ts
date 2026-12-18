@@ -8,7 +8,6 @@ export async function trackPWAEvent(eventType: PWAEventType, platform: string | 
   // Deduplication logic: exactly once per session for the same event type
   const eventKey = `${eventType}`;
   if (sessionEvents.has(eventKey)) {
-    console.log(`[PWA Tracking] Event ${eventType} already tracked this session, skipping.`);
     return;
   }
   
@@ -29,8 +28,6 @@ export async function trackPWAEvent(eventType: PWAEventType, platform: string | 
       console.warn('[PWA Tracking] Error recording event:', error.message);
       // Optional: remove from set to allow retry on failure
       sessionEvents.delete(eventKey);
-    } else {
-      console.log(`[PWA Tracking] Event recorded: ${eventType}`);
     }
   } catch (err) {
     console.error('[PWA Tracking] Unexpected error:', err);

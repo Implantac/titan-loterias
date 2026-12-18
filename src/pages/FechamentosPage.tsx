@@ -1,13 +1,10 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLotteryContext } from "@/contexts/LotteryContext";
-import { PageHeader } from "@/components/layout/PageHeader";
-import { PlanGate } from "@/components/PlanGate";
 import { LotteryContextBanner } from "@/components/LotteryContextBanner";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import {
   WHEELING_MATRICES,
   WheelingMatrixId,
@@ -16,10 +13,7 @@ import {
   isUsableWheelingMatrix,
 } from "@/ai/engines/wheelingMatrices";
 import { formatCurrency, formatNumber } from "@/utils/formatters";
-import { 
-  Grid3X3, Layers, Target, ChevronRight, ChevronLeft, 
-  CheckCircle2, Hash, Shield, Coins, Brain, Play, Save, Download, Loader2, Users, AlertTriangle
-} from "lucide-react";
+import { Grid3X3, Layers, Target, ChevronRight, ChevronLeft, CheckCircle2, Hash, Shield, Brain, Play, Save, Download, Loader2, Users, AlertTriangle } from "lucide-react";
 import { m, AnimatePresence } from "framer-motion";
 import { useSavedBets } from "@/hooks/useSavedBets";
 import { toast } from "sonner";

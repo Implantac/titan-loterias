@@ -7,7 +7,7 @@ import { LOTTERIES } from "@/data/lotteries";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Bell, BellRing, BellOff, Trophy, X, ChevronDown, ChevronUp } from "lucide-react";
+import { Bell, BellRing, Trophy, X, ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 
@@ -44,7 +44,6 @@ export function DrawNotificationChecker() {
     const checkKey = `${selectedLottery}-${latestDraw.concurso}-${betsSignature}`;
     if (lastCheckedKeyRef.current === checkKey) return;
     lastCheckedKeyRef.current = checkKey;
-
 
     // Use a Set for faster lookups
     const drawSet = new Set(latestDraw.numbers);
@@ -188,7 +187,6 @@ export function DrawNotificationChecker() {
               </div>
             </CardTitle>
           </CardHeader>
-
 
           {expanded && (
             <CardContent className="pt-0 px-4 pb-3 space-y-2">

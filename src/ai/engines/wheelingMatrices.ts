@@ -170,9 +170,9 @@ function generateLotofacil18_14(): number[][] {
 // ═══════════════════════════════════════════
 // OTHER MATRICES (Mega, Quina, etc)
 // ═══════════════════════════════════════════
-function generateMegaSena10_5(): number[][] {
+function _generateMegaSena10_5(): number[][] {
   const all10 = Array.from({ length: 10 }, (_, i) => i);
-  const draws = sampleCombos(all10, 6, 100);
+  const _draws = sampleCombos(all10, 6, 100);
   const selected: number[][] = [];
   while (selected.length < 36) {
     selected.push(shuffle([...all10]).slice(0, 6).sort((a, b) => a - b));
@@ -270,7 +270,6 @@ export const WHEELING_MATRICES = {
     games: generateLotofacil18_14(),
   },
 
-
   // ─── Matrizes matemáticas reais (garantia demonstrada por combinatória) ───
   lotofacil_16_16: {
     name: "MATH 16X16",
@@ -349,7 +348,6 @@ export function getMatricesForLottery(lotteryId: string) {
     .filter(([_, m]) => m.lottery === lotteryId)
     .map(([id, m]) => ({ ...m, id: id as WheelingMatrixId }));
 }
-
 
 export function applyWheelingMatrix(
   matrixId: WheelingMatrixId,

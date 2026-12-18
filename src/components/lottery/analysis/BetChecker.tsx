@@ -1,15 +1,9 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { DrawResult } from "@/data/lotteries";
-import { checkBetAgainstDraws, MatchResult, getPrizeTiers } from "@/services/api/lottery";;
+import { MatchResult, getPrizeTiers } from "@/services/api/lottery";;
 import { DrawResultWithPrizes, DrawPrizeData } from "@/hooks/useLotteryDraws";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Search, Trophy, X, TrendingUp, Zap, Brain, Loader2,
-  BarChart3, Target, ArrowUpRight, ChevronDown, ChevronUp,
-  Award, DollarSign, Sparkles, CheckCircle2, AlertTriangle,
-  Copy, Save, Grid3X3, ArrowDown, ArrowUp, Minus, ListChecks,
-  FileDown
-} from "lucide-react";
+import { Search, Trophy, X, TrendingUp, Zap, Brain, Loader2, BarChart3, Target, ArrowUpRight, ChevronDown, ChevronUp, Award, DollarSign, Sparkles, CheckCircle2, AlertTriangle, Copy, Save, Grid3X3, ArrowDown, ArrowUp, Minus, ListChecks } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -160,13 +154,13 @@ export function BetChecker({ draws, drawsWithPrizes, lotteryId, maxNumbers, pick
   }, [drawRange, selectedDraws]);
 
   const prizeTiers = getPrizeTiers(lotteryId);
-  const minPrizeHits = prizeTiers.length > 0
+  const _minPrizeHits = prizeTiers.length > 0
     ? Math.max(1, Math.min(...prizeTiers.map(t => t.hits).filter(h => h > 0)))
     : 3;
 
   const handleInput = (val: string) => {
     setInputValue(val);
-    const nums = val.split(/[,\s\-]+/).map(n => parseInt(n.trim(), 10)).filter(n => !isNaN(n) && n >= 1 && n <= maxNumbers);
+    const nums = val.split(/[,\s-]+/).map(n => parseInt(n.trim(), 10)).filter(n => !isNaN(n) && n >= 1 && n <= maxNumbers);
     if (nums.length > 0 && (val.endsWith(" ") || val.endsWith(",") || val.endsWith("-"))) {
       const unique = [...new Set([...selectedNumbers, ...nums])].sort((a, b) => a - b);
       if (unique.length <= pick) {
@@ -178,7 +172,7 @@ export function BetChecker({ draws, drawsWithPrizes, lotteryId, maxNumbers, pick
   };
 
   const addFromInput = () => {
-    const nums = inputValue.split(/[,\s\-]+/).map(n => parseInt(n.trim(), 10)).filter(n => !isNaN(n) && n >= 1 && n <= maxNumbers);
+    const nums = inputValue.split(/[,\s-]+/).map(n => parseInt(n.trim(), 10)).filter(n => !isNaN(n) && n >= 1 && n <= maxNumbers);
     if (nums.length === 0) return;
     const unique = [...new Set([...selectedNumbers, ...nums])].sort((a, b) => a - b);
     if (unique.length > pick) { toast.error(`Máximo de ${pick} números`); return; }

@@ -1,4 +1,3 @@
-import { DrawResult, LotteryConfig } from "@/data/lotteries";
 
 export class QuinaEngine {
   static validateIntegrity(game: number[]): boolean {

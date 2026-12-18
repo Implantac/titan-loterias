@@ -9,7 +9,7 @@ import { getLotteryRules } from "../knowledge/lotteriesKnowledge";
 import { formatCurrency, formatNumber } from "../../utils/formatters";
 
 export function explainGame(game: ScoredGame, lotteryId: string): string {
-  const rules = getLotteryRules(lotteryId);
+  const _rules = getLotteryRules(lotteryId);
   const lines = [
     `🎯 **Jogo: ${game.numbers.join(" - ")}**`,
     `📊 Score: ${game.totalScore}/100 (Grau ${game.grade})`,
@@ -50,7 +50,7 @@ export function explainWheeling(result: WheelingResult): string {
 }
 
 export function explainSimulation(result: SimulationResult, lotteryId: string): string {
-  const rules = getLotteryRules(lotteryId);
+  const _rules = getLotteryRules(lotteryId);
   const lines = [
     `🎲 **Resultado da Simulação**`,
     `📊 ${formatNumber(result.totalSimulations)} simulações realizadas`,
@@ -73,7 +73,7 @@ export function explainSimulation(result: SimulationResult, lotteryId: string): 
   return lines.join("\n");
 }
 
-export function explainAnalysis(analysis: HistoricalAnalysis, lotteryId: string): string {
+export function explainAnalysis(analysis: HistoricalAnalysis, _lotteryId: string): string {
   const lines = [
     `📊 **Análise Histórica — Últimos ${analysis.window} concursos**`,
     "",

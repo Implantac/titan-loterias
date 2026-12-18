@@ -4,7 +4,7 @@ import { LotteryConfig } from "@/data/lotteries";
 import { BetCard } from "@/components/lottery/BetCard";
 import { useLotteryContext } from "@/contexts/LotteryContext";
 import { Button } from "@/components/ui/button";
-import { Sparkles, RefreshCw } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { evaluateBetQuality } from "@/engine/stats/bet-quality";
 import { generateSmartBet } from "@/engine/stats/statistics";
 
@@ -50,7 +50,6 @@ export function BetGenerator({ stats, config, onSaveBet }: Props) {
           </Button>
         ))}
       </div>
-
 
       <div className="grid gap-4">
         {bets.map((bet, i) => (

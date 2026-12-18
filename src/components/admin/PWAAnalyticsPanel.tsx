@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, PieChart, Pie
 } from "recharts";
 import { Smartphone, Download, XCircle, Eye, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const COLORS = ['#3b82f6', '#10b981', '#ef4444', '#f59e0b'];
+const _COLORS = ['#3b82f6', '#10b981', '#ef4444', '#f59e0b'];
 
 export const PWAAnalyticsPanel = () => {
   const [data, setData] = useState<any[]>([]);

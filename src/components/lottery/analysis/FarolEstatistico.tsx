@@ -1,24 +1,13 @@
 import React from "react";
 import { useLotteryContext } from "@/contexts/LotteryContext";
-import { FarolStats } from "@/engine/stats/farol-engine";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { 
-  Flame, 
-  Snowflake, 
-  TrendingUp, 
-  TrendingDown, 
-  CircleDot, 
-  Zap,
-  Activity,
-  History,
-  Repeat
-} from "lucide-react";
+import { TrendingUp, TrendingDown, CircleDot, Zap, Activity, History, Repeat } from "lucide-react";
 import { motion } from "framer-motion";
 
 export function FarolEstatistico() {
-  const { farol, cycle, config } = useLotteryContext();
+  const { farol, cycle, config: _config } = useLotteryContext();
 
   const getGradeColor = (grade: string) => {
     switch (grade) {

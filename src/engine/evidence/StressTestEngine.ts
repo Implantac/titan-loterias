@@ -1,6 +1,4 @@
 import { DrawResult, LotteryConfig } from "@/data/lotteries";
-import { EvidenceEngine, EvidenceReport } from "./EvidenceEngine";
-import { EvidenceGrade } from "@/engine/contracts/quant";
 import { WalkForwardBacktest, BacktestOptions } from "./backtest";
 
 export interface StressTestResult {

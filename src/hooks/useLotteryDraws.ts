@@ -5,7 +5,6 @@ import { LotteryService, DrawResultWithPrizes, DrawPrizeData, PrizeTierInfo } fr
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { DataProvider, DataOrigin } from "@/engine/data-provider/DataProvider";
 
-
 export type { PrizeTierInfo, DrawPrizeData, DrawResultWithPrizes };
 
 /**
@@ -47,7 +46,7 @@ export function useLotteryDraws(lotteryId: string, origin: DataOrigin = "officia
   });
 
   const syncMutation = useMutation({
-    mutationFn: (isSilent: boolean = false) => {
+    mutationFn: (_isSilent: boolean = false) => {
       if (origin !== "official") {
         throw new Error(`Sincronização não disponível para origem: ${origin}`);
       }
@@ -100,7 +99,7 @@ export function useLotteryDraws(lotteryId: string, origin: DataOrigin = "officia
       await LotteryService.syncLottery(undefined, false);
       queryClient.invalidateQueries({ queryKey: ["lottery-draws"] });
       toast.success("Sincronização iniciada");
-    } catch (e) {
+    } catch {
       toast.error("Erro ao sincronizar tudo");
     } finally {
       setSyncing(false);

@@ -6,7 +6,7 @@
 
 import { NumberStats } from "@/engine/stats/statistics";
 import { LotteryConfig, DrawResult } from "@/data/lotteries";
-import { seedRNG, fastGenerateDraw, fastWeightedDraw, fastCountHits } from "@/engine/math/hp-math-engine";
+import { seedRNG, fastGenerateDraw, fastWeightedDraw } from "@/engine/math/hp-math-engine";
 
 // ─── Types ───────────────────────────────────────────────────────
 
@@ -141,7 +141,7 @@ function buildWeights(stats: NumberStats[], config: LotteryConfig, mode: Generat
 
 // ─── Pattern Analysis ────────────────────────────────────────────
 
-function analyzePattern(numbers: number[], maxNumber: number): {
+function analyzePattern(numbers: number[], _maxNumber: number): {
   evenCount: number; oddCount: number; sum: number;
   consecutivePairs: number; rangeSpread: number; clusters: number;
 } {

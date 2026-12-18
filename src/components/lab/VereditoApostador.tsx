@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ShieldAlert, ShieldCheck, TrendingDown, Info, AlertTriangle } from "lucide-react";
+import { ShieldAlert, ShieldCheck, Info, AlertTriangle } from "lucide-react";
 import { EvidenceGrade } from '@/engine/contracts/quant';
 
 interface VereditoApostadorProps {

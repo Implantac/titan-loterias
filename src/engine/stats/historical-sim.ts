@@ -5,7 +5,7 @@ export function runHistoricalSimulation(
   stats: NumberStats[],
   draws: DrawResult[],
   strategy: string,
-  gameCount: number = 100
+  _gameCount: number = 100
 ) {
   // Mock simulation for now
   return {

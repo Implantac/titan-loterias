@@ -1,7 +1,6 @@
-import { DrawResult, LotteryConfig } from "@/data/lotteries";
 
 export class DiaDeSorteEngine {
-  static validateIntegrity(game: number[], month?: number): boolean {
+  static validateIntegrity(game: number[], _month?: number): boolean {
     return game.length === 7;
   }
 }

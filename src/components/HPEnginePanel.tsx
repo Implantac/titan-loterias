@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatCurrency, formatNumber, formatPercent } from "@/utils/formatters";
+import { formatNumber } from "@/utils/formatters";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

@@ -1,12 +1,11 @@
 import { createContext, useContext, useState, useMemo, useCallback, ReactNode, useEffect, useRef } from "react";
 import { LOTTERIES, DrawResult } from "@/data/lotteries";
-import { computeFrequencyStats, computeSumDistribution, NumberStats } from "@/engine/stats/statistics";
+import { computeSumDistribution, NumberStats } from "@/engine/stats/statistics";
 import { FarolStats, CycleStats } from "@/engine/stats/farol-engine";
 import { useLotteryDraws, DrawResultWithPrizes } from "@/hooks/useLotteryDraws";
 import { useLotteryStats } from "@/hooks/lottery/useLotteryStats";
 import { DataProvider, DataOrigin } from "@/engine/data-provider/DataProvider";
 import { OfficialProvider, LocalCacheProvider, ImportProvider } from "@/engine/data-provider/Providers";
-
 
 import { TimeRange } from "@/hooks/lottery/useLotteryStats";
 
@@ -66,7 +65,6 @@ export function LotteryProvider({ children }: { children: ReactNode }) {
 
   const config = useMemo(() => LOTTERIES.find(l => l.id === selectedLottery) || LOTTERIES[0], [selectedLottery]);
   const { draws, drawsWithPrizes, loading, syncing, lastSyncAt, syncError, count, syncDraws, syncAllLotteries, addDraw } = useLotteryDraws(selectedLottery, dataOrigin);
-
 
   // Auto-sync: roda uma vez por loteria (com cooldown) e depois a cada 5 min.
   // Nunca depende de identidades instáveis para não entrar em loop de render.
@@ -133,7 +131,6 @@ export function LotteryProvider({ children }: { children: ReactNode }) {
     </LotteryContext.Provider>
   );
 }
-
 
 export function useLotteryContext() {
   const ctx = useContext(LotteryContext);

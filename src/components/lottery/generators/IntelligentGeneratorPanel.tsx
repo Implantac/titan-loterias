@@ -5,11 +5,10 @@ import { GameOrchestrator, OrchestratedGame } from "@/engine/core/GameOrchestrat
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Brain, Sparkles, Trophy, Target, Lightbulb, BarChart3, Zap, ChevronDown, ChevronUp, History } from "lucide-react";
+import { Brain, Sparkles, Zap, ChevronDown, ChevronUp, History } from "lucide-react";
 import { toast } from "sonner";
 import { BetCard } from "@/components/lottery/BetCard";
 import { LotteryExtraCard } from "@/components/lottery/LotteryExtraCard";
@@ -26,7 +25,6 @@ const WINDOW_OPTIONS: { value: HistoryWindow; label: string; hint: string }[] = 
   { value: "50", label: "Últimos 50", hint: "Médio prazo" },
   { value: "all", label: "Histórico Total", hint: "Probabilidade real" },
 ];
-
 
 interface Props {
   stats: NumberStats[];

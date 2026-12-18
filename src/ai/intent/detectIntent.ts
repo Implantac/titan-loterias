@@ -3,7 +3,6 @@
  * Parses natural language input into structured intent
  */
 
-import { LOTTERIES } from "@/data/lotteries";
 import type { AIIntent, RiskProfile, ParsedIntent, IntentFilters } from "../core/aiTypes";
 
 const LOTTERY_ALIASES: Record<string, string> = {

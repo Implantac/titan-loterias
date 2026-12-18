@@ -2,15 +2,13 @@ import { useState } from "react";
 import { LotteryConfig, DrawResult } from "@/data/lotteries";
 import { NumberStats } from "@/engine/stats/statistics";
 import { motion, AnimatePresence } from "framer-motion";
-import { Brain, Loader2, Copy, Check, Star, Sparkles, RefreshCw, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
+import { Brain, Loader2, Copy, Check, Star, Sparkles } from "lucide-react";
 import { GameAnalysisBlock } from "@/components/lottery/analysis/GameAnalysisBlock";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { generateNativeBets } from "@/engine/ai/native-analysis";
 import { AIAnalystBriefing } from "@/components/lottery/AIAnalystBriefing";
-
-
 
 interface Props {
   config: LotteryConfig;
@@ -28,7 +26,6 @@ export function AIPredictionPanel({ config, stats, draws, onSaveBet }: Props) {
   const [count, setCount] = useState(3);
   const [quality, setQuality] = useState<{ avgScore: number; scores: number[]; details?: string[][]; grade: string } | null>(null);
   const [expandedBet, setExpandedBet] = useState<number | null>(null);
-
 
   const generate = async () => {
     setLoading(true);
@@ -112,7 +109,6 @@ export function AIPredictionPanel({ config, stats, draws, onSaveBet }: Props) {
           </div>
         </div>
 
-
         {/* Count selector + Generate */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 bg-secondary/10 p-4 rounded-2xl border border-border/40">
           <div className="flex items-center gap-2 bg-background/50 p-1.5 rounded-xl border border-border/40 shrink-0">
@@ -150,7 +146,6 @@ export function AIPredictionPanel({ config, stats, draws, onSaveBet }: Props) {
           </Button>
         </div>
 
-
         {/* Analysis text */}
         {analysis && (
           <motion.div
@@ -165,7 +160,6 @@ export function AIPredictionPanel({ config, stats, draws, onSaveBet }: Props) {
             </p>
           </motion.div>
         )}
-
 
         {/* Loading state */}
         {loading && (

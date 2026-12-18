@@ -41,7 +41,7 @@ interface Dim {
 
 function parseNumbers(raw: string, max: number): number[] {
   const nums = raw
-    .split(/[\s,;\-\.\/|]+/)
+    .split(/[\s,;\-./|]+/)
     .map((s) => parseInt(s, 10))
     .filter((n) => Number.isFinite(n) && n >= 1 && n <= max);
   return Array.from(new Set(nums)).sort((a, b) => a - b);

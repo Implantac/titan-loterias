@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Brain, Shield, Zap, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Shield, Zap, Sparkles, Users } from "lucide-react";
 import { FloatingLotteryBalls } from "@/components/lottery/FloatingLotteryBalls";
 
 interface HeroSectionProps {
@@ -21,7 +21,7 @@ export function HeroSection({
   handleCtaClick,
   fadeUp,
 }: HeroSectionProps) {
-  const { t } = useTranslation();
+  const { t: _t } = useTranslation();
 
   return (
     <section 

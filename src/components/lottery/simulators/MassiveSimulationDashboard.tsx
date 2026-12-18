@@ -15,11 +15,7 @@ import MassiveSimWorker from "@/workers/massive-sim.worker?worker";
 import { isWorkerMessage, isWorkerProgress, isWorkerResult } from "@/core/workerContracts";
 
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Rocket, Play, Trophy, TrendingUp, BarChart3,
-  Zap, Brain, Target, ArrowUpRight, ArrowDownRight,
-  Minus, Sparkles, AlertCircle, Loader2,
-} from "lucide-react";
+import { Rocket, Play, Trophy, BarChart3, Zap, Brain, Target, ArrowUpRight, ArrowDownRight, Minus, Sparkles, Loader2 } from "lucide-react";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
@@ -98,7 +94,6 @@ export function MassiveSimulationDashboard({ stats, config, draws }: Props) {
       setProgress(null);
     }
   }, [config.id]);
-
 
   const runSimulation = async () => {
     if (draws.length === 0) {

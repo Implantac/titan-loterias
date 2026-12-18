@@ -1,7 +1,7 @@
 import { DataProvider } from "./DataProvider";
 import { OfficialProvider, MockProvider } from "./Providers";
 
-async function testDataProvider() {
+async function _testDataProvider() {
   DataProvider.register(OfficialProvider);
   DataProvider.register(MockProvider);
 

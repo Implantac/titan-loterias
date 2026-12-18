@@ -7,7 +7,7 @@ interface FeaturesSectionProps {
   fadeUp: any;
 }
 
-export function FeaturesSection({ featuresRef, fadeUp }: FeaturesSectionProps) {
+export function FeaturesSection({ featuresRef, fadeUp: _fadeUp }: FeaturesSectionProps) {
   const features = [
     {
       icon: Layers,

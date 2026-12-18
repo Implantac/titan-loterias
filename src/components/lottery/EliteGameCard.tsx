@@ -1,5 +1,5 @@
 import { m } from "framer-motion";
-import { Copy, Check, Star, ShieldCheck, TrendingUp, Info } from "lucide-react";
+import { Copy, Check, Star, ShieldCheck, TrendingUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";

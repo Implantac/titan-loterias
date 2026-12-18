@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BrainCircuit, MessageSquare, Sparkles, TrendingUp } from "lucide-react";

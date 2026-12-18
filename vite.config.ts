@@ -6,9 +6,8 @@ import { VitePWA } from "vite-plugin-pwa";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 import { supabaseDefine } from "./supabase-env";
 
-
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode: _mode }) => ({
   // Fallback dos valores públicos do backend. Vive em `supabase-env.ts`, que o
   // `vitest.config.ts` também importa — ter isso num lugar só é o que impede o
   // build de funcionar enquanto os testes quebram.

@@ -33,7 +33,7 @@ test.describe("Gerador de apostas — fluxo E2E", () => {
     await page.getByRole("button", { name: /Configurar Engine/i }).click();
 
     // Etapa 02 → 03: escolher a primeira estratégia da grade avança automaticamente
-    const strategyButtons = page.locator('button:has-text("Configurar Algoritmo") ~ * button, button:has(h4)').first();
+    const _strategyButtons = page.locator('button:has-text("Configurar Algoritmo") ~ * button, button:has(h4)').first();
     // Fallback robusto: clica no primeiro cartão de estratégia visível (contém <h4>)
     await page.locator("button").filter({ has: page.locator("h4") }).first().click();
 
@@ -111,7 +111,7 @@ test.describe("Gerador de apostas — fluxo E2E", () => {
     await expect(page.getByText(/Total Retorno/i)).toBeVisible();
 
     // Card do ROI: label + valor percentual assinado (+X.X% ou -X.X%)
-    const roiCard = page
+    const _roiCard = page
       .locator("div")
       .filter({ hasText: /^ROI$/ })
       .locator("xpath=ancestor::*[contains(@class,'Card') or self::*][1]")

@@ -5,15 +5,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Users, Link as LinkIcon, DollarSign, Award, ArrowUpRight, Copy, Check } from "lucide-react";
+import { Users, Link as LinkIcon, DollarSign, Award, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
 
 export function AffiliateDashboard() {
   const { user } = useAuth();
   const [copied, setCopied] = useState(false);
   
-  const { data: affiliate, isLoading } = useQuery({
+  const { data: affiliate, isLoading: _isLoading } = useQuery({
     queryKey: ["affiliate_program", user?.id],
     queryFn: async () => {
       if (!user) return null;

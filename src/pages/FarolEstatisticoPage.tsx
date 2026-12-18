@@ -1,17 +1,12 @@
 import { useState, useMemo } from "react";
 import { useLotteryContext } from "@/contexts/LotteryContext";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { LotteryContextBanner } from "@/components/LotteryContextBanner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { 
-  BarChart3, Flame, Snowflake, TrendingUp, Clock, 
-  Target, Filter, Brain, Zap, Shield, Info,
-  Search, ArrowUpRight, ArrowDownRight, Activity, Crown
-} from "lucide-react";
+import { BarChart3, TrendingUp, Clock, Target, Filter, Brain, Info, Search, ArrowUpRight, ArrowDownRight, Activity, Crown } from "lucide-react";
 
-import { m, AnimatePresence } from "framer-motion";
+import { m } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { 
   Tooltip,
@@ -21,11 +16,8 @@ import {
 import { cn } from "@/lib/utils";
 import { HeatmapIntensity } from "@/components/lottery/HeatmapIntensity";
 import { CorrelationNetwork } from "@/components/lottery/CorrelationNetwork";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-
-
-const PERIOD_OPTIONS = [
+const _PERIOD_OPTIONS = [
   { label: "Todos", value: 0 },
   { label: "Últimos 30", value: 30 },
   { label: "Últimos 100", value: 100 },
@@ -38,14 +30,12 @@ const FILTER_MODES = [
   { label: "Frequência", value: "freq", icon: BarChart3 },
 ] as const;
 
-
 export default function FarolEstatisticoPage() {
-  const { config, stats, farol, cycle, draws } = useLotteryContext();
-  const [period, setPeriod] = useState(0);
+  const { config: _config, stats: _stats, farol, cycle, draws } = useLotteryContext();
+  const [_period, _setPeriod] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeTab, setActiveTab] = useState("scores");
+  const [_activeTab, _setActiveTab] = useState("scores");
   const [filterMode, setFilterMode] = useState<string>("elite");
-
 
   const aiInsight = useMemo(() => {
     if (!farol) return "";
@@ -54,7 +44,6 @@ export default function FarolEstatisticoPage() {
     
     return `Análise Titan: Foco nas dezenas de elite [${topScorers}]. Alerta para dezenas em atraso crítico: [${highDelay}]. O ciclo ${cycle?.currentCycle} sugere fechamento iminente.`;
   }, [farol, cycle]);
-
 
   const filteredFarol = useMemo(() => {
     let result = farol || [];
@@ -70,7 +59,6 @@ export default function FarolEstatisticoPage() {
       default: return result.sort((a, b) => b.titanScore - a.titanScore);
     }
   }, [farol, searchTerm, filterMode]);
-
 
   const container = {
     hidden: { opacity: 0 },

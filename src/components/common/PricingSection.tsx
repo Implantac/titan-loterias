@@ -1,4 +1,4 @@
-import { Crown, CheckCircle2, Loader2, ShieldCheck, TrendingUp, Zap, Users, Sparkles, ArrowRight, Clock } from "lucide-react";
+import { Crown, CheckCircle2, ShieldCheck, TrendingUp, Zap, Users, Sparkles, ArrowRight, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";

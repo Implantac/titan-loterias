@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { useLotteryContext } from "@/contexts/LotteryContext";
 import { PlanGate } from "@/components/PlanGate";
 import { LotteryContextBanner } from "@/components/LotteryContextBanner";
-import { formatCurrency, formatNumber } from "@/utils/formatters";
+import { formatNumber } from "@/utils/formatters";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,17 +27,7 @@ import {
 import { rankAllGames, exportGamesCSV, analyzeCombination, CombinationAnalysis } from "@/engine/strategy-evolution/game-quality";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  FlaskConical, Trophy, TrendingUp, TrendingDown,
-  Zap, BarChart3, Lightbulb, Target,
-  Play, ChevronDown, Sparkles, Crown,
-  Gauge, Layers, Award,
-  Star, Hash, Dices,
-  Settings2,
-  Activity, CircleDot, Brain, FileDown, RefreshCw,
-  Microscope, Database, Binary, Search, Wallet,
-  ShieldCheck, ArrowRightLeft, Percent, Scale, ShieldAlert
-} from "lucide-react";
+import { FlaskConical, Trophy, TrendingUp, TrendingDown, BarChart3, Lightbulb, Target, Play, ChevronDown, Sparkles, Crown, Gauge, Layers, Star, Dices, Activity, CircleDot, Brain, FileDown, RefreshCw, Microscope, Database, Binary, Wallet, ShieldCheck, Scale, ShieldAlert } from "lucide-react";
 
 import { QuantMasterOrchestrator } from "@/engine/core/QuantMasterOrchestrator";
 import { PortfolioOutput } from "@/engine/portfolio/PortfolioEngine";
@@ -82,8 +72,8 @@ export default function StrategyLabPage() {
   const [activeTab, setActiveTab] = useState("ranking");
   const [backtestResults, setBacktestResults] = useState<BacktestResult[]>([]);
   const [showDetails, setShowDetails] = useState<string | null>(null);
-  const [detailStrategy, setDetailStrategy] = useState<RankingEntry | null>(null);
-  const [isDetailDialogOpen, setIsDetailDialogOpen] = useState(false);
+  const [_detailStrategy, _setDetailStrategy] = useState<RankingEntry | null>(null);
+  const [_isDetailDialogOpen, _setIsDetailDialogOpen] = useState(false);
   const [labHistory, setLabHistory] = useState<{ timestamp: number; winner: string; score: number }[]>([]);
   const [configOpen, setConfigOpen] = useState(true);
   const [customDrawRange, setCustomDrawRange] = useState<[number, number] | null>(null);
@@ -96,8 +86,6 @@ export default function StrategyLabPage() {
   const [riskProfile, setRiskProfile] = useState<'CONSERVADOR' | 'EQUILIBRADO' | 'AGRESSIVO'>('EQUILIBRADO');
   const [stressResult, setStressResult] = useState<StressTestResult | null>(null);
   const [runningStress, setRunningStress] = useState(false);
-
-
 
   const available = useMemo(() => getStrategiesForLottery(config.id), [config.id]);
 
@@ -383,7 +371,7 @@ export default function StrategyLabPage() {
     result?.generatedGames.reduce((t, sg) => t + sg.games.length, 0) || 0
   , [result]);
 
-  const bestGamesCount = useMemo(() =>
+  const _bestGamesCount = useMemo(() =>
     rankedGames.filter(g => g.grade === "S" || g.grade === "A").length
   , [rankedGames]);
 
@@ -661,7 +649,6 @@ export default function StrategyLabPage() {
                   </div>
                 </div>
 
-
                 {/* Run button */}
                 <div className="space-y-3">
                   <Button
@@ -829,7 +816,6 @@ export default function StrategyLabPage() {
                   </TabsList>
                 </div>
 
-
                 <TabsContent value="hypotheses" className="mt-6 space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <Card className="bg-card/40 border-border/40 backdrop-blur-md">
@@ -946,7 +932,7 @@ export default function StrategyLabPage() {
                               );
                               setAblationResults(results);
                               toast.success("Feature Ablation concluído!");
-                            } catch (e) {
+                            } catch {
                               toast.error("Erro no ablation engine");
                             } finally {
                               setRunningAblation(false);
@@ -967,7 +953,7 @@ export default function StrategyLabPage() {
                       <CardContent className="space-y-4">
                         {ablationResults.length > 0 ? (
                           <div className="space-y-3">
-                            {ablationResults.map((r, i) => (
+                            {ablationResults.map((r, _i) => (
                               <div key={r.indicator} className="space-y-1.5">
                                 <div className="flex justify-between text-[10px] uppercase font-black tracking-wider">
                                   <span className="text-muted-foreground">{r.indicator}</span>
@@ -1076,7 +1062,6 @@ export default function StrategyLabPage() {
                     </Card>
                   </div>
                 </TabsContent>
-
 
                 <TabsContent value="backtest" className="mt-6 space-y-6">
                   <BacktestDashboard results={backtestResults} />
@@ -1236,7 +1221,6 @@ export default function StrategyLabPage() {
                     </Card>
                   )}
                 </TabsContent>
-
 
                 {/* Evolution Suggestions Tab */}
                 <TabsContent value="suggestions" className="space-y-2.5 mt-4">

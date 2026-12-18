@@ -1,23 +1,14 @@
 import { useMemo, useState, lazy, Suspense } from "react";
 import { formatDrawDate } from "@/lib/draw-date";
 import { useLotteryContext } from "@/contexts/LotteryContext";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { LotteryContextBanner } from "@/components/LotteryContextBanner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { 
-  BarChart3, Brain, Target, Zap, Clock, TrendingUp, 
-  Search, Crown, History, Activity, Sparkles, LayoutGrid,
-  Filter, Award, Database, RefreshCw, Layers, Loader2,
-  TrendingDown, Shield, FileText, Share2 as Share, Play,
-  Cpu, Terminal as TerminalIcon, AlertCircle, CheckCircle2,
-  Table2, Save, FileSpreadsheet, Download, ChevronRight
-} from "lucide-react";
-import { m, AnimatePresence } from "framer-motion";
+import { Brain, Target, Zap, Clock, TrendingUp, Crown, History, Activity, Sparkles, LayoutGrid, Filter, Database, RefreshCw, Layers, Loader2, Cpu, Terminal as TerminalIcon, CheckCircle2, Table2, Save, FileSpreadsheet, Download, ChevronRight } from "lucide-react";
+import { m } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { LotterySyncStatus } from "@/components/lottery/LotterySyncStatus";
-import { StatsCard } from "@/components/common/StatsCard";
 import { StrategyBriefingPanel } from "@/components/lottery/analysis/StrategyBriefingPanel";
 import { BettingBudgetPlanner } from "@/components/BettingBudgetPlanner";
 import { InsightsCenter } from "@/components/InsightsCenter";
@@ -74,7 +65,7 @@ const LazyFallback = () => (
 );
 
 export default function LotofacilPremiumPage() {
-  const { config, draws, drawsWithPrizes, stats, farol, cycle, loading, syncing, lastSyncAt, syncDraws, selectedLottery } = useLotteryContext();
+  const { config, draws, drawsWithPrizes, stats, farol, cycle, loading: _loading, syncing, lastSyncAt: _lastSyncAt, syncDraws: _syncDraws, selectedLottery } = useLotteryContext();
   const { saveBet } = useSavedBets(selectedLottery);
   const [activeTab, setActiveTab] = useState("overview");
   const [presetId, setPresetId] = useState(LOTOFACIL_WORKSHEET_PRESETS[0].id);
@@ -335,7 +326,6 @@ export default function LotofacilPremiumPage() {
                   ))}
                 </div>
               </div>
-
 
               {/* FAROL SUMMARY (REFACTORED) */}
               <div className="space-y-4">

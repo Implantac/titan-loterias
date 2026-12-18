@@ -1,5 +1,4 @@
 import { DrawResult, LotteryConfig } from "@/data/lotteries";
-import { makeRng } from '../rng';
 
 export interface NumberStats {
   number: number;
@@ -20,7 +19,6 @@ export interface NumberStats {
   hotStreak: number; // current consecutive appearances
 }
 
-
 export function computeFrequencyStats(draws: DrawResult[], totalNumbers: number): NumberStats[] {
   const freq = new Array(totalNumbers + 1).fill(0);
   const lastSeen = new Array(totalNumbers + 1).fill(draws.length);
@@ -38,8 +36,8 @@ export function computeFrequencyStats(draws: DrawResult[], totalNumbers: number)
   // Consecutive pair tracking
   const consecutivePairCount = new Array(totalNumbers + 1).fill(0);
 
-  const streak = new Array(totalNumbers + 1).fill(0);
-  const lastDrawNumbers = draws[0]?.numbers || [];
+  const _streak = new Array(totalNumbers + 1).fill(0);
+  const _lastDrawNumbers = draws[0]?.numbers || [];
   
   const filterDraws = draws.filter(d => d && Array.isArray(d.numbers));
   const filterCount = filterDraws.length;

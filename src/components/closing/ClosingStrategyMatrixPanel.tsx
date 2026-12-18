@@ -55,8 +55,6 @@ export function ClosingStrategyMatrixPanel({ results, windowSize = 20, onPick }:
     }).sort((a, b) => b.roi - a.roi);
   }, [results, drawsWithPrizes, windowSize, config.id]);
 
-
-
   return (
     <Card>
       <CardHeader>
@@ -88,7 +86,7 @@ export function ClosingStrategyMatrixPanel({ results, windowSize = 20, onPick }:
               </tr>
             </thead>
             <tbody>
-              {rows.map((row, i) => {
+              {rows.map((row, _i) => {
                 const r = row.result;
                 const positive = row.roi >= 0;
 

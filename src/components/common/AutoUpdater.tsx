@@ -32,12 +32,6 @@ export function AutoUpdater({ lotteryId, onNewDraw, latestConcurso, syncDraws }:
           setIsOnline(true);
           
           // result.results is the array returned by sync-lottery-draws Edge Function
-          const results = syncResult.result?.results || [];
-          const lotteryResult = results.find((r: any) => r.lottery === lotteryId);
-          
-          if (lotteryResult && lotteryResult.inserted > 0) {
-             console.log(`[AutoUpdater] ${lotteryResult.inserted} new draws inserted for ${lotteryId}`);
-          }
         } else {
           setIsOnline(false);
         }

@@ -1,5 +1,4 @@
 import { LotteryConfig, DrawResult } from "@/data/lotteries";
-import { EvidenceEngine, EvidenceReport } from "./EvidenceEngine";
 import { WalkForwardBacktest, BacktestOptions } from "./backtest";
 
 export interface AblationReport {

@@ -23,9 +23,9 @@ import { bolaoWhatsAppUrl } from "@/utils/bolaoWhatsApp";
 import { megaBolaoAdvisory } from "@/utils/megaBolaoAdvisory";
 import { normalizeShareCount } from "@/utils/bolaoParticipants";
 import { scrubLegacyBolaoStorage } from "@/utils/bolaoLocalPrivacy";
-import { LOTTERIES, LotteryConfig } from "@/data/lotteries";
+import { LOTTERIES } from "@/data/lotteries";
 import { LOTTERY_BET_COST } from "@/engine/betting-budget";
-import { generateWithSplitAvoidance, generateByStrategy } from "@/engine/strategies";
+import { generateWithSplitAvoidance } from "@/engine/strategies";
 import { WHEELING_MATRICES, WheelingMatrixId, applyWheelingMatrix, validateMatrix, isUsableWheelingMatrix, getMatricesForLottery } from "@/ai/engines/wheelingMatrices";
 import { useSavedBets } from "@/hooks/useSavedBets";
 import { toast } from "sonner";
@@ -93,7 +93,7 @@ export default function BolaoPage() {
 
 function BolaoPageForLottery() {
   const location = useLocation();
-  const navigate = useNavigate();
+  const _navigate = useNavigate();
   const { config: activeConfig, stats, draws, setSelectedLottery } = useLotteryContext();
   const { saveBet, savedBets: savedBetsList, remaining, isAtLimit } = useSavedBets(activeConfig.id);
 
@@ -146,7 +146,7 @@ function BolaoPageForLottery() {
   // Dados PIX só vivem nesta sessão de tela; não persistir chave ou titular no navegador.
   const [pixKey, setPixKey] = useState("");
   const [pixName, setPixName] = useState("");
-  const [pixCity, setPixCity] = useState("SAO PAULO");
+  const [pixCity, _setPixCity] = useState("SAO PAULO");
   const [pixQrCodeUrl, setPixQrCodeUrl] = useState<string>("");
   const [exportCaixaOpen, setExportCaixaOpen] = useState(false);
   const [redemptionOpen, setRedemptionOpen] = useState(false);
@@ -1138,7 +1138,7 @@ function BolaoPageForLottery() {
                 </div>
 
                 <div className="space-y-2.5 max-h-80 overflow-y-auto pr-2 scrollbar-thin">
-                  {cotas.map((cota, index) => (
+                  {cotas.map((cota, _index) => (
                     <div
                       key={cota.participant.id}
                       className="rounded-xl border border-border/40 bg-card/60 p-3 space-y-2.5 transition-all hover:border-primary/30"

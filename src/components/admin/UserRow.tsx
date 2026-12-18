@@ -1,9 +1,9 @@
-import { Profile, AppRole } from "@/types/database";
+import { Profile } from "@/types/database";
 import { Badge } from "@/components/ui/badge";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Ban, CheckCircle2, Eye, Loader2, UserCog } from "lucide-react";
+import { Ban, CheckCircle2, Eye, Loader2 } from "lucide-react";
 
 interface UserRowProps {
   profile: Profile;

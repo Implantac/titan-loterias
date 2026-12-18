@@ -4,10 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
-import { Brain, Play, Plus, Trash2, Trophy, BarChart3, Sparkles, Loader2, Target, TrendingUp, Bookmark, BookmarkCheck } from "lucide-react";
+import { Brain, Play, Plus, Trash2, Trophy, BarChart3, Sparkles, Loader2, Target, Bookmark, BookmarkCheck } from "lucide-react";
 import { useSavedBets } from "@/hooks/useSavedBets";
 import { toast } from "sonner";
 import { DrawResult, LotteryConfig } from "@/data/lotteries";
@@ -45,7 +44,7 @@ const CHART_COLORS = [
   "hsl(30, 90%, 55%)", "hsl(320, 70%, 55%)",
 ];
 
-export function IntelligentSimulatorPanel({ config, draws, stats }: Props) {
+export function IntelligentSimulatorPanel({ config, draws, stats: _stats }: Props) {
   const [bets, setBets] = useState<SimulationBet[]>([]);
   const [textInput, setTextInput] = useState("");
   const [drawCount, setDrawCount] = useState("100");

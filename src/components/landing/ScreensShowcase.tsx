@@ -1,10 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useCallback } from "react";
-import {
-  BarChart3, Brain, Target, Dices, TrendingUp,
-  Shield, ChevronLeft, ChevronRight, Sparkles, Activity,
-  PieChart, Cpu, LineChart, Zap, Settings, Users,
-} from "lucide-react";
+import { BarChart3, Brain, Target, Dices, TrendingUp, ChevronLeft, ChevronRight, Sparkles, PieChart, Zap, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface ScreenSlide {

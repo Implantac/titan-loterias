@@ -43,7 +43,7 @@ export function CorrelationNetwork() {
           <svg viewBox="0 0 100 100" className="w-full h-full">
             {/* Lines first so they are behind nodes */}
             {correlations.map((node) => 
-              node.topCorrelations.map((rel, idx) => {
+              node.topCorrelations.map((rel, _idx) => {
                 const target = correlations.find(c => c.number === rel.number);
                 if (!target) return null;
                 

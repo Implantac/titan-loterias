@@ -9,7 +9,7 @@ import { runGeneticAlgorithm, GeneticResult, RiskLevel } from "@/engine/ai/genet
 import { runSimulatedAnnealing, AnnealingResult } from "@/engine/simulated-annealing";
 import { exportToPdf } from "@/engine/pdf-export";
 import { motion, AnimatePresence } from "framer-motion";
-import { Dna, Flame, Shield, Zap, Target, Cpu, Download, CheckCircle2, AlertTriangle, Copy } from "lucide-react";
+import { Dna, Flame, Shield, Target, Cpu, Download, CheckCircle2, Copy } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Area, AreaChart } from "recharts";
 import { toast } from "sonner";
 

@@ -1,5 +1,4 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { formatNumber } from "@/utils/formatters";
 import { useLotteryContext } from "@/contexts/LotteryContext";
 import { PlanGate } from "@/components/PlanGate";
 import { LotteryContextBanner } from "@/components/LotteryContextBanner";
@@ -13,7 +12,6 @@ import { Slider } from "@/components/ui/slider";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { nativeAI } from "@/ai/core/nativeAIOrchestrator";
 import { STRATEGIES } from "@/ai/knowledge/strategiesKnowledge";
-import { getLotteryRules } from "@/ai/knowledge/lotteriesKnowledge";
 import type { AIResponse, ScoredGame, RiskProfile } from "@/ai/core/aiTypes";
 import { Brain, Send, Sparkles, Shield, FlaskConical, Zap, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -54,7 +52,7 @@ const AIAnalystPage = () => {
         draws, stats, config,
       });
       setChatHistory(prev => [...prev, { role: "ai", content: response.explanation, response }]);
-    } catch (e) {
+    } catch {
       setChatHistory(prev => [...prev, { role: "ai", content: "Erro ao processar. Tente novamente." }]);
     } finally {
       setLoading(false);

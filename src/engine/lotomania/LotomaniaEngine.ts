@@ -1,4 +1,3 @@
-import { DrawResult, LotteryConfig } from "@/data/lotteries";
 
 export class LotomaniaEngine {
   static validateIntegrity(game: number[]): boolean {

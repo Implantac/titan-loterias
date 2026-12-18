@@ -8,10 +8,8 @@ import { DrawResult, LotteryConfig } from "@/data/lotteries";
 import { STRATEGIES, Strategy } from "@/engine/strategies";
 import { runBacktest, BacktestResult } from "@/engine/simulators/backtesting";
 import { motion, AnimatePresence } from "framer-motion";
-import { FlaskConical, Play, Trophy, TrendingUp, Zap } from "lucide-react";
-import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, Cell,
-} from "recharts";
+import { FlaskConical, Play, Trophy, Zap } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from "recharts";
 
 interface Props {
   stats: NumberStats[];

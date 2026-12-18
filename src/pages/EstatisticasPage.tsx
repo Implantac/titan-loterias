@@ -6,7 +6,7 @@ import { LotteryContextBanner } from "@/components/LotteryContextBanner";
 import { StatsCard } from "@/components/common/StatsCard";
 import { computeFrequencyStats, computeSumDistribution } from "@/engine/stats/statistics";
 import { m } from "framer-motion";
-import { PieChart, Flame, Snowflake, TrendingUp, BarChart3, Clock, Target, Sigma, Filter } from "lucide-react";
+import { PieChart, Flame, Snowflake, TrendingUp, Clock, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -17,7 +17,7 @@ const HeatmapGrid = lazy(() => import("@/components/lottery/analysis/HeatmapGrid
 const SumChart = lazy(() => import("@/components/lottery/charts/SumChart").then(m => ({ default: m.SumChart })));
 const ParityChart = lazy(() => import("@/components/lottery/charts/ParityChart").then(m => ({ default: m.ParityChart })));
 const ConsecutiveChart = lazy(() => import("@/components/lottery/charts/ConsecutiveChart").then(m => ({ default: m.ConsecutiveChart })));
-const RangeDistribution = lazy(() => import("@/components/lottery/charts/RangeDistribution").then(m => ({ default: m.RangeDistribution })));
+const _RangeDistribution = lazy(() => import("@/components/lottery/charts/RangeDistribution").then(m => ({ default: m.RangeDistribution })));
 const DelayChart = lazy(() => import("@/components/lottery/charts/DelayChart").then(m => ({ default: m.DelayChart })));
 
 const PERIOD_OPTIONS = [
@@ -64,7 +64,7 @@ const EstatisticasPage = () => {
     return { hotCount, coldCount, avgDelay, maxDelay, mostFrequent, avgSum };
   }, [stats, sumData]);
 
-  const { hotCount, coldCount, avgDelay, maxDelay, mostFrequent, avgSum } = derivedStats;
+  const { hotCount, coldCount, avgDelay, maxDelay, mostFrequent: _mostFrequent, avgSum: _avgSum } = derivedStats;
 
   if (draws.length === 0) {
     return (

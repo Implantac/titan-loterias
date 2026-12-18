@@ -1,9 +1,9 @@
-import { useState, lazy, Suspense, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useLotteryContext } from "@/contexts/LotteryContext";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { LotteryContextBanner } from "@/components/LotteryContextBanner";
 import { m, AnimatePresence } from "framer-motion";
-import { Sparkles, Loader2, ChevronRight, ChevronLeft, Target, Settings2, Hash, Play, Save, History as HistoryIcon, Layers } from "lucide-react";
+import { Loader2, ChevronRight, ChevronLeft, Target, Settings2, Play, Save, History as HistoryIcon, Layers } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -55,9 +55,6 @@ const GeradorPageForLottery = () => {
       setStep(2);
     }
   }, [location.state, selectedLottery, setSelectedLottery]);
-
-
-
 
   const [quantity, setQuantity] = useState(1);
   const [generating, setGenerating] = useState(false);
@@ -113,7 +110,6 @@ const GeradorPageForLottery = () => {
     { id: "aggressive", name: "Aposta IA Premium", desc: "Modelos avançados para busca de convergência máxima." },
     { id: "conservative", name: "Aposta Conservadora", desc: "Baseada em frequência histórica estável e ciclos de retorno." },
   ];
-
 
   const handleGenerate = async () => {
     if (scopedDraws.length === 0) {
@@ -201,7 +197,6 @@ const GeradorPageForLottery = () => {
           </p>
         </div>
       </div>
-
 
       <div>
         <LotteryContextBanner />
@@ -348,7 +343,6 @@ const GeradorPageForLottery = () => {
                 </div>
               </div>
 
-
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {[1, 5, 10, 20].map((q) => (
                   <button
@@ -455,7 +449,6 @@ const GeradorPageForLottery = () => {
                 selectedLottery={selectedLottery}
                 strategies={STRATEGIES}
               />
-
 
               <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
                 <Button variant="premium" size="lg" className="px-8 gap-2" onClick={handleSaveAll}>

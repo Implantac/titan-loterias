@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { DrawResult, LotteryConfig } from "@/data/lotteries";
 import { getLotteryStats } from "@/features/lottery/utils/stats-utils";
-import { startOfToday, startOfWeek, startOfMonth, isWithinInterval, subDays } from "date-fns";
+import { startOfToday, startOfWeek, startOfMonth, isWithinInterval } from "date-fns";
 import { parseDrawDate } from "@/lib/draw-date";
 
 export type TimeRange = "today" | "week" | "month" | "custom" | "all";

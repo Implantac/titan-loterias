@@ -57,7 +57,7 @@ export function computeFrequencyStats(draws: DrawResult[], totalNumbers: number)
   });
 
   const total = draws.length;
-  const avgFreq = total > 0 ? draws[0].numbers.length / totalNumbers : 0;
+  const _avgFreq = total > 0 ? draws[0].numbers.length / totalNumbers : 0;
 
   const stats: NumberStats[] = [];
   for (let n = 1; n <= totalNumbers; n++) {

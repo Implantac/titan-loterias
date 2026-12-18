@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { Camera, Loader2, Save, User, Lock, Volume2, VolumeX, Play, Sun, Moon, Monitor, CreditCard, ExternalLink } from "lucide-react";
+import { Camera, Loader2, Save, Lock, Volume2, VolumeX, Play, Sun, Moon, Monitor, CreditCard, ExternalLink } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useSoundSettings } from "@/hooks/useSoundSettings";
 import { playTierPreview } from "@/lib/alert-sounds";
@@ -45,7 +45,7 @@ export default function PerfilPage() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url || "");
-  const [currentPassword, setCurrentPassword] = useState("");
+  const [_currentPassword, _setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [changingPassword, setChangingPassword] = useState(false);
@@ -140,7 +140,6 @@ export default function PerfilPage() {
       <PushNotificationsCard />
       <AlertsConfigCard />
       <BetResultsCheckerCard />
-
 
       <Card className="glass-card">
         <CardHeader>

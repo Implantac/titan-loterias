@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { useLotteryContext } from "@/contexts/LotteryContext";
 import { SelectedBetsProvider } from "@/contexts/SelectedBetsContext";
 import { computeMatrixAnalysis } from "@/engine/matrix-analysis";
@@ -50,7 +50,6 @@ const SummaryCard = ({ icon, label, value, subtitle, color }: SummaryCardProps) 
     </div>
   </div>
 );
-
 
 const MatrizAnalisePage = () => {
   const { config, draws, stats, syncing, syncDraws, syncAllLotteries, selectedLottery } = useLotteryContext();
@@ -170,7 +169,6 @@ const MatrizAnalisePage = () => {
             ))}
           </div>
         </div>
-
 
         {/* Farol */}
         <FarolDezenas

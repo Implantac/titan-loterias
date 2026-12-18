@@ -1,5 +1,5 @@
 import { LOTTERY_BET_COST } from "@/engine/betting-budget";
-import { getMatricesForLottery, WHEELING_MATRICES } from "@/ai/engines/wheelingMatrices";
+import { getMatricesForLottery } from "@/ai/engines/wheelingMatrices";
 
 interface PickMatrixParams {
   lotteryId: string;
@@ -25,7 +25,7 @@ export function pickBestMatrix({
   lotteryId,
   availableBaseSize,
   budget,
-  targetGuarantee = 14
+  targetGuarantee: _targetGuarantee = 14
 }: PickMatrixParams): { best: MatrixSuggestion | null; alternatives: MatrixSuggestion[]; reason: string } {
   const costPerGame = LOTTERY_BET_COST[lotteryId] || 3.0;
   const available = getMatricesForLottery(lotteryId);

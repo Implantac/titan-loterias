@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BarChart3, Binary, History, Target, Zap } from "lucide-react";
+import { BarChart3, History, Target, Zap } from "lucide-react";
 import { useLotteryContext } from "@/contexts/LotteryContext";
 import { useMemo } from "react";
 

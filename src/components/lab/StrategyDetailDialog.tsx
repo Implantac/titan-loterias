@@ -8,25 +8,10 @@ import {
 } from "@/components/ui/dialog";
 import { RankingEntry } from "@/engine/strategy-evolution";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Activity, 
-  Target, 
-  ShieldCheck, 
-  ShieldAlert, 
-  Info,
-  Zap,
-  BarChart3,
-  TrendingUp,
-  Brain,
-  Binary,
-  Microscope,
-  Database
-} from "lucide-react";
-import { EvidenceDistributionPanel } from "./evidence/EvidenceDistributionPanel";
+import { ShieldCheck, ShieldAlert, BarChart3, Brain, Database } from "lucide-react";
 import { VereditoApostador } from "./VereditoApostador";
 import { MiniMetric } from "./LabShared";
 import { EvidenceGrade } from '@/engine/contracts/quant';
-import { motion } from "framer-motion";
 
 interface StrategyDetailDialogProps {
   entry: RankingEntry | null;

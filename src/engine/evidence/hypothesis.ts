@@ -1,4 +1,3 @@
-import { LotteryConfig } from "@/data/lotteries";
 
 export interface Hypothesis {
   id: string;

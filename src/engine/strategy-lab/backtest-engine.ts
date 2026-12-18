@@ -1,8 +1,6 @@
 import { DrawResult, LotteryConfig } from "@/data/lotteries";
-import { NumberStats } from "@/engine/stats/statistics";
 import { StrategyMetrics } from "./metrics";
 import { analyzeEvidence } from "@/engine/stats/evidence-engine";
-import { generateRandomGames } from "@/engine/stats/baseline-benchmark";
 
 export interface BacktestResult {
   strategyId: string;

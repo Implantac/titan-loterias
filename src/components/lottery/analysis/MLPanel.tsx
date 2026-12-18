@@ -1,9 +1,9 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { NumberStats, computeFrequencyStats } from "@/engine/stats/statistics";
 import { LotteryConfig, DrawResult } from "@/data/lotteries";
 import { runAllModels, getConsensusRanking, ModelResult, MLPrediction, ScoreBreakdown } from "@/engine/ai/ml-models";
 import { motion, AnimatePresence } from "framer-motion";
-import { Brain, Play, Trophy, Target, Percent, Info, BarChart2, Beaker } from "lucide-react";
+import { Brain, Play, Trophy, Target, Percent, Info, Beaker } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";

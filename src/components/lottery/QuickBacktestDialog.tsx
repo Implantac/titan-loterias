@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { History, Sparkles, Trophy, TrendingUp } from "lucide-react";
 import { useLotteryContext } from "@/contexts/LotteryContext";
@@ -114,7 +113,6 @@ export function QuickBacktestDialog({ numbers, lotteryId, trigger }: QuickBackte
               <MetricTile label="Melhor" value={`${report.maxHits}${report.bestConcurso ? ` · #${report.bestConcurso}` : ""}`} />
               <MetricTile label="Faixas possíveis" value={report.prizeCount} highlight={report.prizeCount > 0} />
             </div>
-
 
             <div>
               <h4 className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Distribuição de acertos</h4>

@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Share2, Zap, Shield, Cpu, Activity, Network, BrainCircuit } from "lucide-react";
+import { Share2, Shield, Cpu, Activity, BrainCircuit } from "lucide-react";
 import { AnalyticsSnapshot } from "@/engine/stats/analytics-core";
 import { Badge } from "@/components/ui/badge";
 

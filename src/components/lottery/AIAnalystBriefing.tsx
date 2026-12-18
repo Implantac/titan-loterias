@@ -1,18 +1,6 @@
 import React from 'react';
-import { m, AnimatePresence } from 'framer-motion';
-import { 
-  Brain, 
-  Target, 
-  TrendingUp, 
-  Zap, 
-  ShieldCheck, 
-  ChevronRight, 
-  BarChart3,
-  Cpu,
-  Fingerprint,
-  Info
-} from 'lucide-react';
-import { Card } from '@/components/ui/card';
+import { m } from 'framer-motion';
+import { Brain, Target, ShieldCheck, ChevronRight, BarChart3, Cpu, Fingerprint, Info } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 
@@ -26,7 +14,7 @@ interface BriefingProps {
   onClose?: () => void;
 }
 
-export const AIAnalystBriefing = ({ game, score, confidence, strategy, reasons, lotteryName, onClose }: BriefingProps) => {
+export const AIAnalystBriefing = ({ game: _game, score, confidence, strategy, reasons, lotteryName, onClose: _onClose }: BriefingProps) => {
   const finalScore = score ?? confidence ?? 85;
   const displayStrategy = strategy ?? "Análise Multicritério";
   

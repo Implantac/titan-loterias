@@ -10,7 +10,6 @@ export const ReferralSystem = {
   trackReferral: (code: string | null) => {
     if (code && code.startsWith("TITAN-")) {
       localStorage.setItem("titan_ref_code", code);
-      console.log("[Referral] Code tracked:", code);
     }
   },
 

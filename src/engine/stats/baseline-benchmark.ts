@@ -151,7 +151,7 @@ function giniCoefficient(freqMap: Map<number, number>, totalNumbers: number): nu
 function coverageBlock(games: number[][], totalNumbers: number) {
   const freq = new Map<number, number>();
   for (const g of games) for (const n of g) freq.set(n, (freq.get(n) ?? 0) + 1);
-  const sorted = Array.from(freq.entries()).sort((a, b) => b[1] - a[1]);
+  const _sorted = Array.from(freq.entries()).sort((a, b) => b[1] - a[1]);
   const all: { number: number; count: number }[] = [];
   for (let i = 1; i <= totalNumbers; i++) all.push({ number: i, count: freq.get(i) ?? 0 });
   all.sort((a, b) => b.count - a.count);

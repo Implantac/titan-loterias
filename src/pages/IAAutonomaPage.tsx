@@ -1,10 +1,8 @@
 import { useLotteryContext } from "@/contexts/LotteryContext";
 import { AIAutonomousDashboard } from "@/components/AIAutonomousDashboard";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
 import { LotteryContextBanner } from "@/components/LotteryContextBanner";
 import { PlanGate } from "@/components/PlanGate";
-import { Brain } from "lucide-react";
 
 const IAAutonomaPage = () => {
   const { config, draws, stats } = useLotteryContext();

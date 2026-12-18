@@ -1,4 +1,3 @@
-import { DrawResult, LotteryConfig } from "@/data/lotteries";
 
 export const PRIZE_MAP: Record<string, Record<number, number>> = {
   megasena: { 4: 50, 5: 5000, 6: 500000 },

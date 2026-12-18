@@ -249,8 +249,6 @@ export function runWorksheetBacktest(
   };
 }
 
-
-
 // Sample `count` distinct k-subsets of `arr`, biased toward even usage of each element.
 function sampleDistinctSubsets(arr: number[], k: number, count: number, seed = 42): number[][] {
   if (arr.length < k || k <= 0 || count <= 0) return [];
@@ -330,7 +328,7 @@ function generateGroupedFixedGames(fixed: number[], pool: number[], gameCount: n
   );
 }
 
-function rotate(values: number[], offset: number) {
+function _rotate(values: number[], offset: number) {
   if (values.length === 0) return [];
   const normalized = offset % values.length;
   return [...values.slice(normalized), ...values.slice(0, normalized)];
