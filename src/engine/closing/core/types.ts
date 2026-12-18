@@ -4,6 +4,7 @@
  */
 
 export type ClosingStrategy =
+  | "scenario_cover"  // econômico: cenários-K, mesma garantia, menos jogos
   | "greedy"
   | "genetic"
   | "simulated_annealing"

@@ -15,6 +15,7 @@ import type {
   LotteryParams, ClosingValidation,
 } from "./types";
 import { greedyCover } from "../generators/GreedyOptimizer";
+import { scenarioCover } from "../generators/ScenarioCover";
 import { runHillClimbing } from "../generators/HillClimbing";
 import { runSimulatedAnnealing } from "../generators/SimulatedAnnealingCover";
 import { runGeneticAlgorithm } from "../generators/GeneticOptimizer";
@@ -26,7 +27,7 @@ import { schonheimBound, binomial } from "./combinatorics";
 
 export function generateClosing(request: ClosingRequest): ClosingResult {
   const start = performance.now();
-  const strategy: ClosingStrategy = request.strategy ?? "greedy";
+  const strategy: ClosingStrategy = request.strategy ?? "scenario_cover";
   const base = request.baseNumbers.slice().sort((a, b) => a - b);
   const b = base.length;
   const pick = request.lottery.pick;
@@ -59,6 +60,20 @@ export function generateClosing(request: ClosingRequest): ClosingResult {
   let exhaustiveCandidates = true;
 
   switch (strategy) {
+    case "scenario_cover": {
+      const r = scenarioCover(b, pick, request.guarantee.hitsInBase, m, {
+        maxGames: request.maxGames, seed: request.seed,
+      });
+      idxGames = r.games;
+      exhaustiveUniverse = r.exhaustiveScenarios;
+      exhaustiveCandidates = r.exhaustiveCandidates;
+      notes.push(
+        `Econômico (cenários-K): ${r.coveredScenarios}/${r.scenarioCount} cenários cobertos. ` +
+        `Garantia condicional: se ${request.guarantee.hitsInBase} dezenas sorteadas estiverem na base, ` +
+        `pelo menos um jogo acerta ${m}. Isso não altera a probabilidade do sorteio.`,
+      );
+      break;
+    }
     case "hill_climbing": {
       const r = runHillClimbing(b, pick, m, { maxGames: request.maxGames, seed: request.seed });
       idxGames = r.games;
